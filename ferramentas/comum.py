@@ -25,7 +25,7 @@ def rodar(*comando, pasta=RAIZ, env=None, ler=False):
     """Roda e para com erro se falhar. `ler` devolve o que ele escreveu."""
     comando = [str(c) for c in comando]
     if not ler:
-        print("$", " ".join(comando), flush=True)
+        print("$", " ".join(comando), file=sys.stderr, flush=True)  # a saída é da resposta: a CI a lê
     programa = shutil.which(comando[0]) or comando[0]
     r = subprocess.run([programa, *comando[1:]], cwd=pasta, env={**os.environ, **(env or {})}, text=True, encoding="utf-8", stdout=subprocess.PIPE if ler else None)
     if r.returncode:
