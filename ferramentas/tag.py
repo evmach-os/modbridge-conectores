@@ -5,6 +5,8 @@
 O arquivo tem as tags já publicadas, uma por linha. Recusa um jogo que não existe, uma versão repetida ou mais velha que a já publicada, um
 commit fora da main e um ModBridge preso fora da main dele.
 """
+import contextlib
+import io
 import json
 import sys
 import urllib.request
@@ -52,6 +54,9 @@ if __name__ == "__main__":
             except SystemExit:
                 continue
             raise AssertionError(ruim)
+        with contextlib.redirect_stdout(io.StringIO()) as saida:
+            rodar("git", "merge-base", "--is-ancestor", "HEAD", "HEAD")
+        assert not saida.getvalue(), "a CI lê esta saída: só a resposta pode ir nela"
         print("ok")
         raise SystemExit
     publicadas = open(sys.argv[3], encoding="utf-8").read().split() if sys.argv[2:3] == ["--publicadas"] else []
