@@ -1,0 +1,8 @@
+{
+  "crate": "mb-darksouls3-dll",
+  "provas": [
+    "darksouls3_ao_vivo",
+    "darksouls3_coop_e2e",
+    "darksouls3_e2e"
+  ]
+}

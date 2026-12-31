@@ -1,0 +1,4 @@
+{
+  "script": "scripts/build.ps1",
+  "conferir": "scripts/build-papyrus.ps1 -Check"
+}

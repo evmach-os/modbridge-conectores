@@ -1,0 +1,31 @@
+# --- Compilado: nada disto entra no repositório
+/target/
+/saida/
+/.modbridge/
+/conectores/*/dist/
+/conectores/**/build/
+/conectores/**/.gradle/
+/conectores/**/.kotlin/
+/conectores/**/run/
+/conectores/**/.deps/
+/conectores/**/bin/
+!/conectores/**/src/bin/
+/conectores/**/obj/
+/conectores/**/dist-avatar-*/
+!**/gradle/wrapper/gradle-wrapper.jar
+__pycache__/
+
+# --- O modo de desenvolvimento, só deste computador (ferramentas/vizinho.py)
+/.cargo/vizinho.toml
+/.cargo/vizinho.lock
+
+# --- Do sistema, de editores e registros
+.claude/settings.local.json
+.vs/
+.vscode/
+.idea/
+*.user
+*.log
+Thumbs.db
+Desktop.ini
+.DS_Store

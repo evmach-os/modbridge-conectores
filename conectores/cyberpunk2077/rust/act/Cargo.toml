@@ -1,0 +1,19 @@
+[package]
+name = "mb-cyberpunk-act"
+description = "ModBridge: as ações dos scripts no Cyberpunk 2077 (criar e comandar personagens, agir com o jogador)"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[lib]
+doctest = false
+
+[dependencies]
+mb-cyberpunk-rtti.workspace = true
+mb-shim.workspace = true
+tracing.workspace = true
+
+[target.'cfg(windows)'.dependencies]
+mb-cyberpunk-call.workspace = true

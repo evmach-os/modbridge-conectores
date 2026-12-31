@@ -1,0 +1,7 @@
+{
+  "crate": "mb-cyberpunk-dll",
+  "provas": [
+    "cyberpunk_ao_vivo",
+    "cyberpunk_coop_e2e"
+  ]
+}

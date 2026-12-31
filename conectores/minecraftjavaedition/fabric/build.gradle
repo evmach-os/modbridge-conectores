@@ -1,0 +1,105 @@
+plugins {
+	// Minecraft 26.x não é ofuscado: plugin "fabric-loom" sem remapeamento (sem mappings).
+	id 'net.fabricmc.fabric-loom' version "${loom_version}"
+	id 'com.google.protobuf' version '0.10.1'
+}
+
+// A versão vem da tag (docs/VERSOES.md).
+version = providers.environmentVariable('MODBRIDGE_VERSAO').getOrElse('0.0.0-dev')
+group = project.maven_group
+
+base {
+	archivesName = project.archives_base_name
+}
+
+repositories {
+	// O Loom já adiciona os repositórios do Minecraft e do Fabric.
+	mavenCentral()
+}
+
+loom {
+	splitEnvironmentSourceSets()
+
+	mods {
+		"modbridge" {
+			sourceSet sourceSets.main
+			sourceSet sourceSets.client
+		}
+	}
+
+	runs {
+		// Repassa o endereço do Game Link para runClient/runServer quando informado:
+		//   gradlew runClient -Pmodbridge.gamelink=127.0.0.1:47801
+		//   (ou -Dmodbridge.gamelink=... no Gradle, ou a variável MODBRIDGE_GAMELINK)
+		configureEach {
+			def gamelink = providers.gradleProperty('modbridge.gamelink')
+					.orElse(providers.systemProperty('modbridge.gamelink'))
+					.orElse(providers.environmentVariable('MODBRIDGE_GAMELINK'))
+					.getOrNull()
+			if (gamelink) {
+				vmArg "-Dmodbridge.gamelink=${gamelink}"
+			}
+		}
+	}
+}
+
+// -PwithFabricApi coloca o Fabric API no runtime de desenvolvimento (runClient/runServer),
+// para testar o mod com e sem ele. O jar final nunca depende do Fabric API.
+def withFabricApi = project.findProperty('withFabricApi')
+def fabricApiAtRuntime = withFabricApi != null && withFabricApi.toString() != 'false'
+
+dependencies {
+	minecraft "com.mojang:minecraft:${project.minecraft_version}"
+	implementation "net.fabricmc:fabric-loader:${project.loader_version}"
+
+	// Fabric API: opcional. Só para compilar a integração em com.evmach.modbridge.compat.
+	compileOnly "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+	if (fabricApiAtRuntime) {
+		runtimeOnly "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+	}
+
+	// protobuf-java vai embutido no jar do mod (jar-in-jar).
+	implementation "com.google.protobuf:protobuf-java:${project.protobuf_version}"
+	include "com.google.protobuf:protobuf-java:${project.protobuf_version}"
+}
+
+protobuf {
+	protoc {
+		artifact = "com.google.protobuf:protoc:${project.protobuf_version}"
+	}
+}
+
+// A pasta do ModBridge: a que ferramentas/pacote.py usa ou, compilando à mão, a do repositório ao lado.
+def modbridgeRaiz = file(providers.environmentVariable('MODBRIDGE_RAIZ').getOrElse('../../../../modbridge'))
+if (!new File(modbridgeRaiz, 'proto').directory) {
+	throw new GradleException("o ModBridge não está em ${modbridgeRaiz}: baixe-o ao lado ou use ferramentas/pacote.py")
+}
+
+sourceSets {
+	main {
+		proto {
+			// Fonte da verdade: modbridge/proto (gera com.evmach.modbridge.protocol.v1).
+			// O source set "client" enxerga as classes geradas pela saída do "main".
+			srcDir new File(modbridgeRaiz, 'proto')
+		}
+	}
+}
+
+processResources {
+	def version = project.version
+	inputs.property "version", version
+
+	filesMatching(["fabric.mod.json", "modbridge-versao.txt"]) {
+		expand "version": version
+	}
+}
+
+tasks.withType(JavaCompile).configureEach {
+	it.options.release = 25
+	it.options.encoding = 'UTF-8'
+}
+
+java {
+	sourceCompatibility = JavaVersion.VERSION_25
+	targetCompatibility = JavaVersion.VERSION_25
+}

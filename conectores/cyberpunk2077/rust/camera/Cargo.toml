@@ -1,0 +1,18 @@
+[package]
+name = "mb-cyberpunk-camera"
+description = "ModBridge: a câmera do Cyberpunk 2077 segue a cabeça no headset (VR)"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[lib]
+doctest = false
+
+[dependencies]
+mb-cyberpunk-rtti.workspace = true
+mb-vr.workspace = true
+
+[target.'cfg(windows)'.dependencies]
+mb-loader.workspace = true

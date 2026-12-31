@@ -1,0 +1,48 @@
+[package]
+name = "mb-cyberpunk-dll"
+description = "ModBridge: modbridge_cyberpunk.dll, a DLL que roda dentro do Cyberpunk 2077"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[lib]
+name = "modbridge_cyberpunk"
+crate-type = ["cdylib"]
+doctest = false
+
+[features]
+# Só para teste: nada chega à conta da Steam.
+trava-conquistas = ["dep:mb-steam", "mb-steam/trava-conquistas"]
+
+[target.'cfg(windows)'.dependencies]
+mb-cyberpunk-rtti.workspace = true
+mb-loader.workspace = true
+mb-menu = { workspace = true, features = ["link"] }
+mb-shim.workspace = true
+mb-steam = { workspace = true, optional = true }
+mb-cyberpunk-act.workspace = true
+mb-cyberpunk-call.workspace = true
+mb-cyberpunk-camera.workspace = true
+mb-cyberpunk-coop.workspace = true
+mb-cyberpunk-hands.workspace = true
+mb-cyberpunk-reach.workspace = true
+mb-cyberpunk-stereo.workspace = true
+mb-cyberpunk-touch.workspace = true
+mb-cyberpunk-hud.workspace = true
+mb-dlss.workspace = true
+mb-framegen.workspace = true
+mb-latency.workspace = true
+mb-vr.workspace = true
+mb-vr-api.workspace = true
+mb-vr-d3d12.workspace = true
+mb-vr-rules.workspace = true
+windows-sys = { workspace = true, features = [
+    "Win32_Foundation",
+    "Win32_System_Diagnostics_Debug",
+    "Win32_System_Kernel",
+    "Win32_System_LibraryLoader",
+    "Win32_System_Memory",
+    "Win32_System_Threading",
+] }

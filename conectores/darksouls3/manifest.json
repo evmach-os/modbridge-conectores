@@ -1,0 +1,54 @@
+{
+  "format": 1,
+  "id": "darksouls3",
+  "name": "Dark Souls III",
+  "connector": "0.0.0",
+  "needs": { "modbridge": "0.10.0", "protocol": 15 },
+  "find": { "steam": "374320", "folder": "DARK SOULS III", "exe": "DarkSoulsIII.exe" },
+  "versions": [{ "label": "1.15.2" }],
+  "install": { "kind": "dll", "to": "Game", "proxy": "dinput8.dll", "files": ["dinput8.dll", "modbridge_darksouls3.dll"], "asks": true },
+  "saves": { "pattern": "*.sl2" },
+  "supports": {
+    "coop": true,
+    "progress": 1,
+    "abilities": [
+      "player.query", "player.inventory", "player.equip", "player.movement", "player.look", "player.jump", "player.attack", "player.use_item",
+      "player.teleport", "player.chat",
+      "npc.query", "npc.move_to", "npc.follow", "npc.attack", "npc.look_at", "npc.animation", "npc.say",
+      "world.query", "entity.parameters", "events.entity", "events.quest", "events.location",
+      "coop.pose", "coop.puppet", "coop.combat", "coop.progress", "coop.invite"
+    ]
+  },
+  "words": ["darksouls", "Dark Souls"],
+  "gallery": true,
+  "choices": [
+    {
+      "key": "friend_life",
+      "name": "Vida dos amigos na tela",
+      "hint": "Escolha onde ver a vida de quem joga com você",
+      "values": [
+        { "value": "corner", "name": "No canto" },
+        { "value": "both", "name": "No canto e em cima da cabeça" },
+        { "value": "head", "name": "Só em cima da cabeça" }
+      ]
+    }
+  ],
+  "notice": "Com o mod instalado, o Dark Souls III joga só offline: o ModBridge fecha a internet para ele, porque mods no online podem banir a conta. Para voltar ao online, remova o mod. Os saves de jogar com o mod ficam numa pasta do ModBridge. Na primeira vez ela recebe uma cópia dos seus, e os seus não são mais tocados.",
+  "texts": {
+    "noticeTitle": "Dark Souls III offline",
+    "installed": "Instalado. O jogo fica só offline.",
+    "removed": "O jogo volta a acessar a internet e a usar o seu save normal.",
+    "kept": "Antes de jogar online, confira a pasta do jogo."
+  },
+  "screen": {
+    "art": "faixa.svg",
+    "play": "Jogar offline",
+    "installAndPlay": "Instalar e jogar offline",
+    "fill": true,
+    "note": "Só offline: o ModBridge fecha a internet para o jogo. Se ele mostrar o acordo do serviço online, recuse. Para voltar ao online, remova o mod. O save daqui é separado do seu save normal.",
+    "dlss": "O jogo desenha na resolução do menu dele e a NVIDIA amplia: 1,5 vez em Qualidade, 2 vezes em Desempenho. Escolha no jogo uma resolução menor que a do monitor. Pede uma placa RTX",
+    "dlssFill": "O jogo desenha menor e a NVIDIA amplia até a resolução do monitor; em DLAA, ele já desenha nela. Vale por completo ao abrir o jogo de novo. Pede uma placa RTX",
+    "frames": "O jogo para em 60 por segundo; com um a mais para cada um, chega a 120. A da NVIDIA pede uma RTX 40 ou mais nova. A Reprojeção é nossa, serve a qualquer placa e responde mais rápido. Só em janela ou sem bordas",
+    "removing": "O jogo volta a acessar a internet. Os saves e as suas escolhas ficam."
+  }
+}

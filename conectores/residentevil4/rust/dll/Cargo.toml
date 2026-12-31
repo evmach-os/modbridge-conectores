@@ -1,0 +1,32 @@
+[package]
+name = "mb-re4-2005-dll"
+description = "ModBridge: modbridge_re4_2005.dll, a DLL que roda dentro do Resident Evil 4 (2005), em 32 bits"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[lib]
+name = "modbridge_re4_2005"
+crate-type = ["cdylib"]
+doctest = false
+
+[target.'cfg(windows)'.dependencies]
+mb-coop.workspace = true
+mb-d3d9.workspace = true
+mb-dinput.workspace = true
+mb-loader.workspace = true
+mb-menu = { workspace = true, features = ["link"] }
+mb-shim.workspace = true
+mb-third-person.workspace = true
+
+windows = { workspace = true, features = [
+    "Win32_Graphics_Direct3D9",
+    "Win32_System_Com",
+    "Win32_System_Diagnostics_Debug",
+    "Win32_System_LibraryLoader",
+    "Win32_UI_Input_KeyboardAndMouse",
+    "Win32_UI_Shell",
+    "Win32_UI_WindowsAndMessaging",
+] }

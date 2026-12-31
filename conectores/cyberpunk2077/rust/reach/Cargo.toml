@@ -1,0 +1,22 @@
+[package]
+name = "mb-cyberpunk-reach"
+description = "ModBridge: pegar, usar e tocar as coisas do Cyberpunk 2077 com a mão (VR)"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[lib]
+doctest = false
+
+[dependencies]
+mb-cyberpunk-rtti.workspace = true
+mb-vr.workspace = true
+mb-vr-hands.workspace = true
+
+[target.'cfg(windows)'.dependencies]
+mb-cyberpunk-call.workspace = true
+mb-cyberpunk-hands.workspace = true
+mb-gesture.workspace = true
+mb-loader.workspace = true

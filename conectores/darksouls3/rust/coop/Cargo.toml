@@ -1,0 +1,15 @@
+[package]
+name = "mb-darksouls3-coop"
+description = "ModBridge: o co-op no Dark Souls III (o corpo do amigo, inimigos, vida e progresso)"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[lib]
+doctest = false
+
+[dependencies]
+mb-coop.workspace = true
+mb-shim.workspace = true

@@ -1,0 +1,7 @@
+# SHA-256 das fontes Papyrus (fim de linha LF) e dos .pex compilados. Gerado por conectores/theelderscrolls5skyrimspecialedition/scripts/build-papyrus.ps1.
+# Formato: <sha256 de source/X.psc>  <sha256 de compiled/X.pex>  X. O CI confere (sem o Creation Kit).
+c5b01d8701f1b6f3246307c232c68fa4f510d76818f2809ad78ae059ac8903ab  f91c45a9650ba044229f4d0d5563955df6c8ac97ab1dd4d2df01dab128c8546a  MB_ControlQuest
+17af60e5a0b55692fc573b951656104cb46ed75f9e68e7c230803951c147b27d  cce4830317d91d3e8655115ee901b4d6bd8445e0c79bdb2a041c2417fa5f7a93  MB_Native
+d2df855159f87d274332bdd703d3a388fdcf6369bc92d158c135734b1c45acc4  6da28e6f992da818ddf909a78ad0e6e33f0f6dfa733a977367977bb0453d4cac  MB_PlayerAlias
+b69696a77730baae27b1f8c29ee2166b8df74dbeb8c2c08c8d32dc1daa234181  3afe4b3415aa32ba56f6a54f489e3f0d8ed97a33ccc4efe8def1605708e50ca9  MB_PowerEffect
+ccf4ac579c1901095f718ab3e00fb0cccd2bb7184230752331c904034fc6092b  c173889ed0e38df19776c2aede5c39bf018a49f3d350ff4ab46518b76d3fa36a  MB_SlotAlias

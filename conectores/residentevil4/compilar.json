@@ -1,0 +1,7 @@
+{
+  "crate": "mb-re4-2005-dll",
+  "alvo": "i686-pc-windows-msvc",
+  "programas": {
+    "modbridge-imagem.exe": "mb-image-host"
+  }
+}

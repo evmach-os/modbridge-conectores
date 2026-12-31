@@ -1,0 +1,18 @@
+{
+  "format": 1,
+  "id": "vrchat",
+  "name": "VRChat",
+  "connector": "0.0.0",
+  "needs": { "modbridge": "0.10.0", "protocol": 15 },
+  "find": { "steam": "438100", "folder": "VRChat", "exe": "VRChat.exe" },
+  "versions": [{"label": "atual"}],
+  "install": { "kind": "none", "channel": "OSC" },
+  "supports": {
+    "abilities": ["player.query", "player.movement", "player.look", "player.jump", "player.chat", "player.use_item", "entity.parameters", "npc.animation"]
+  },
+  "help": "https://docs.vrchat.com/docs/osc-overview",
+  "texts": { "installed": "Sem mod. Ative o OSC no Menu de Ação → Opções → OSC" },
+  "words": ["vrchat", "VRC"],
+  "gallery": true,
+  "screen": { "art": "faixa.svg" }
+}

@@ -1,0 +1,28 @@
+[package]
+name = "provas"
+description = "Testes dos conectores com o bridge inteiro e um jogo de mentira"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[lib]
+path = "src/lib.rs"
+doctest = false
+
+[target.'cfg(windows)'.dev-dependencies]
+modbridge-bridge-app.workspace = true
+mb-proto.workspace = true
+mb-peer.workspace = true
+mb-shim.workspace = true
+mb-coop.workspace = true
+mb-cyberpunk-coop.workspace = true
+mb-cyberpunk-rtti.workspace = true
+mb-darksouls3-coop.workspace = true
+serde_json.workspace = true
+tonic.workspace = true
+futures.workspace = true
+toml.workspace = true
+tokio = { workspace = true, features = ["rt", "rt-multi-thread", "macros", "net", "time", "sync", "io-util"] }
+tokio-util = { workspace = true, features = ["codec"] }

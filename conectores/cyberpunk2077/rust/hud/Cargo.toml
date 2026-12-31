@@ -1,0 +1,19 @@
+[package]
+name = "mb-cyberpunk-hud"
+description = "ModBridge: o HUD do Cyberpunk 2077 no mesmo lugar para os dois olhos (VR)"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[lib]
+doctest = false
+
+[dependencies]
+mb-cyberpunk-rtti.workspace = true
+mb-cyberpunk-stereo.workspace = true
+mb-vr.workspace = true
+
+[target.'cfg(windows)'.dependencies]
+mb-loader.workspace = true

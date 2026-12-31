@@ -1,0 +1,14 @@
+{
+	"required": true,
+	"minVersion": "0.8",
+	"package": "com.evmach.modbridge.features.client.mixin",
+	"compatibilityLevel": "JAVA_25",
+	"client": [
+		"EntityRenderersAccessor",
+		"EntityRenderersMixin",
+		"LayerDefinitionsMixin"
+	],
+	"injectors": {
+		"defaultRequire": 1
+	}
+}

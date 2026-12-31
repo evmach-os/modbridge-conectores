@@ -1,0 +1,46 @@
+{
+  "format": 1,
+  "id": "residentevil4remake",
+  "game": "re4",
+  "name": "Resident Evil 4 (remake)",
+  "connector": "0.0.0",
+  "needs": { "modbridge": "0.10.0", "protocol": 15 },
+  "find": { "steam": "2050650", "folder": "RESIDENT EVIL 4  BIOHAZARD RE4", "exe": "re4.exe" },
+  "versions": [{ "stamp": "69A8F652-E405000", "label": "22377325" }],
+  "install": { "kind": "dll", "to": "", "proxy": "dinput8.dll", "files": ["dinput8.dll", "modbridge_re4.dll"] },
+  "saves": { "pattern": "*.bin" },
+  "supports": {
+    "vr": true,
+    "vrInProgress": true,
+    "coop": true,
+    "progress": 1,
+    "abilities": [
+      "player.query", "player.inventory", "player.equip", "player.teleport",
+      "npc.query", "npc.move_to", "npc.attack",
+      "world.query", "world.spawn", "world.despawn",
+      "entity.parameters", "events.entity"
+    ]
+  },
+  "choices": [
+    {
+      "key": "scenes",
+      "name": "Cenas do jogo em VR",
+      "hint": "Escolha entre estar dentro da cena e assistir numa tela. Precisa reabrir o jogo",
+      "values": [{ "value": "3d", "name": "Em volta de você" }, { "value": "screen", "name": "Numa tela parada" }]
+    },
+    {
+      "key": "laser",
+      "name": "Laser na arma",
+      "hint": "Em VR, mostra para onde a arma aponta",
+      "section": "comfort",
+      "values": [{ "value": "false", "name": "Desligado" }, { "value": "true", "name": "Ligado" }]
+    }
+  ],
+  "notice": "Com o mod, você joga no monitor ou em VR, que ainda está em desenvolvimento. Os saves de jogar com o mod ficam numa pasta do ModBridge, fora da nuvem da Steam. Na primeira vez ela recebe uma cópia dos seus, e os seus não são mais tocados.",
+  "screen": {
+    "art": "faixa.svg",
+    "note": "Em desenvolvimento, no monitor e em VR: a campanha inteira ainda não foi jogada. O save daqui é separado do seu, que fica como está na nuvem da Steam.",
+    "dlss": "Tira o serrilhado e o borrão da imagem. O jogo não traz DLSS: desligado, vale o FSR do menu dele. Pede uma placa RTX",
+    "frames": "Uma imagem a mais para cada uma do jogo. A da NVIDIA pede uma RTX 40 ou mais nova. A Reprojeção é nossa, serve a qualquer placa e responde mais rápido. Use o jogo em janela ou sem bordas"
+  }
+}

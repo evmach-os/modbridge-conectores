@@ -1,0 +1,560 @@
+# ModBridge.esp — descrição em texto do plugin do Skyrim SE (fase 8, v0.4).
+#
+# Gerado por `tools/mb-esp`:  mb-esp build ModBridge.esp.toml
+# O CI confere que o ModBridge.esp versionado bate com esta descrição (mb-esp verify).
+# Formato: tools/mb-esp/README.md. Desenho (form ids, interface com o Papyrus): o README do conector.
+#
+# Referências a formas: o EditorID de um registro daqui; o EditorID de uma forma vanilla (travado em
+# vanilla.lock.toml pelo `mb-esp resolve`, que lê o Skyrim.esm instalado); ou um literal "Skyrim.esm|0x000014".
+# Form ids fixos de 0x800 a 0xFFF (ESL). Nunca renumere: os saves e o plugin C++ guardam esses ids.
+
+[plugin]
+author = "EvMach"
+description = "ModBridge: companheira, quest de controle e poder menor do ModBridge."
+masters = ["Skyrim.esm", "Update.esm"]
+light = true
+
+# --------------------------------------------------------------------------------------------------------------------
+# 0x800 — a companheira
+#
+# Template: Annekke Crag-Jumper (Darkwater Crossing). Nórdica, voz FemaleEvenToned (voz de seguidora, com todas as
+# falas do recrutamento vanilla), seguidora vanilla em potencial. "Usar traços" traz raça, sexo, voz, altura, peso e o
+# rosto do template (o FaceGen vanilla dela, sem "rosto escuro"). Nome, inventário, IA e facções são os daqui.
+# O plugin troca o nome exibido em jogo (SKSE). O avatar próprio vem depois (0x820+). Avatar de esqueleto masculino:
+# o plugin troca a referência pela base 0x830 (no fim deste arquivo); "default" volta sempre para esta.
+# --------------------------------------------------------------------------------------------------------------------
+[[npc]]
+id = 0x800
+edid = "MB_Companion"
+name = "Companheira"
+template = "Annekke"
+template_flags = ["traits"]
+race = "NordRace"
+voice = "FemaleEvenToned"
+class = "CombatWarrior1H"
+flags = ["female", "essential", "unique", "auto_calc", "pc_level_mult"]
+level_mult = 1.0  # nível = o do jogador, entre 6 e 50 (como a Lydia)
+calc_min = 6
+calc_max = 50
+disposition = 35
+bounds = [-22, -14, 0, 22, 14, 128]
+# PotentialFollowerFaction: o diálogo vanilla oferece o recrutamento. CurrentFollowerFaction com rank -1 = "ainda
+# não recrutada" (como as seguidoras vanilla); o DialogueFollower sobe o rank ao recrutar.
+factions = [["PotentialFollowerFaction", 0], ["CurrentFollowerFaction", -1]]
+items = [["IronSword", 1], ["RestoreHealth01", 3]]
+outfit = "ArmorLeatherNoHelmetOutfit"
+# Sem ordem do ModBridge e sem ser seguidora: passeia em volta de onde está (vanilla).
+packages = ["DefaultSandboxCurrentLocation256"]
+ai = { aggression = 1, confidence = 3, energy = 50, morality = 3, mood = 0, assistance = 2 }
+stats = { skill = 15, health = 100, magicka = 50, stamina = 60 }
+height = 1.0
+weight = 50.0
+
+# --------------------------------------------------------------------------------------------------------------------
+# 0x801 — quest de controle
+#
+# Começa com o jogo. Prioridade 70 (> 50 do DialogueFollower): os pacotes dos aliases daqui vencem os do seguidor
+# vanilla enquanto a condição deles vale (rank em MB_OrderFaction); sem ordem, ela volta a ser a seguidora vanilla.
+# Aliases: 0 Player (MB_PlayerAlias), 1 Companion, 2–9 Npc1–Npc8 (vagas de controle de NPC), preenchidos pelo
+# script com ForceRefTo; 10 CompanionDest (destino do pacote de viagem da companheira: o marcador dela ou o objeto). Todas as vagas têm o script MB_SlotAlias (cena, sangramento) e os mesmos pacotes
+# (follow, wait, sandbox).
+# --------------------------------------------------------------------------------------------------------------------
+[[quest]]
+id = 0x801
+edid = "MB_ControlQuest"
+name = "ModBridge"
+flags = ["start_game_enabled", "starts_enabled"]
+priority = 70
+script = "MB_ControlQuest"
+properties = { MB_Power = { form = "MB_Power" }, MB_OrderFaction = { form = "MB_OrderFaction" }, MB_Companion = { form = "MB_Companion" } }
+
+[[quest.alias]]
+id = 0
+name = "Player"
+forced = "Skyrim.esm|0x000014"
+script = "MB_PlayerAlias"
+
+[[quest.alias]]
+id = 1
+name = "Companion"
+flags = ["optional", "allow_disabled"]
+script = "MB_SlotAlias"
+packages = ["MB_PkgFollow", "MB_PkgWait", "MB_PkgSandbox", "MB_PkgTravel", "MB_PkgTravelRun"]
+
+[[quest.alias]]
+id = 2
+name = "Npc1"
+flags = ["optional", "allow_disabled"]
+script = "MB_SlotAlias"
+packages = ["MB_PkgFollow", "MB_PkgWait", "MB_PkgSandbox"]
+
+[[quest.alias]]
+id = 3
+name = "Npc2"
+flags = ["optional", "allow_disabled"]
+script = "MB_SlotAlias"
+packages = ["MB_PkgFollow", "MB_PkgWait", "MB_PkgSandbox"]
+
+[[quest.alias]]
+id = 4
+name = "Npc3"
+flags = ["optional", "allow_disabled"]
+script = "MB_SlotAlias"
+packages = ["MB_PkgFollow", "MB_PkgWait", "MB_PkgSandbox"]
+
+[[quest.alias]]
+id = 5
+name = "Npc4"
+flags = ["optional", "allow_disabled"]
+script = "MB_SlotAlias"
+packages = ["MB_PkgFollow", "MB_PkgWait", "MB_PkgSandbox"]
+
+[[quest.alias]]
+id = 6
+name = "Npc5"
+flags = ["optional", "allow_disabled"]
+script = "MB_SlotAlias"
+packages = ["MB_PkgFollow", "MB_PkgWait", "MB_PkgSandbox"]
+
+[[quest.alias]]
+id = 7
+name = "Npc6"
+flags = ["optional", "allow_disabled"]
+script = "MB_SlotAlias"
+packages = ["MB_PkgFollow", "MB_PkgWait", "MB_PkgSandbox"]
+
+[[quest.alias]]
+id = 8
+name = "Npc7"
+flags = ["optional", "allow_disabled"]
+script = "MB_SlotAlias"
+packages = ["MB_PkgFollow", "MB_PkgWait", "MB_PkgSandbox"]
+
+[[quest.alias]]
+id = 9
+name = "Npc8"
+flags = ["optional", "allow_disabled"]
+script = "MB_SlotAlias"
+packages = ["MB_PkgFollow", "MB_PkgWait", "MB_PkgSandbox"]
+
+# Destino do MB_PkgTravel/MB_PkgTravelRun (vaga 1). O script põe aqui o marcador dela (move_to/wait com posição) ou o
+# próprio objeto (interact, use_ability, craft) e limpa no fim.
+[[quest.alias]]
+id = 10
+name = "CompanionDest"
+flags = ["optional", "allow_disabled"]
+
+# --------------------------------------------------------------------------------------------------------------------
+# 0x802/0x803/0x804 — poder menor "ModBridge" e a caixa de mensagem
+# --------------------------------------------------------------------------------------------------------------------
+[[spell]]
+id = 0x802
+edid = "MB_Power"
+name = "ModBridge"
+description = "Liga, desliga ou dispensa a companheira do ModBridge."
+type = "lesser_power"
+equip_type = "Voice"
+casting = "fire_and_forget"
+delivery = "self"
+effects = [{ effect = "MB_PowerEffect", magnitude = 0.0, area = 0, duration = 1 }]
+
+[[magic_effect]]
+id = 0x803
+edid = "MB_PowerEffect"
+name = "ModBridge"
+description = "Abre o menu do ModBridge."
+archetype = "script"
+casting = "fire_and_forget"
+delivery = "self"
+flags = ["no_magnitude", "no_area", "painless", "no_hit_event", "hide_in_ui"]
+script = "MB_PowerEffect"
+properties = { MB_PowerMenu = { form = "MB_PowerMenu" }, ControlQuest = { form = "MB_ControlQuest" } }
+
+# Botões na ordem do PowerMenu(choice): 0 ligar, 1 desligar, 2 dispensar a companheira, 3 cancelar (não chama).
+[[message]]
+id = 0x804
+edid = "MB_PowerMenu"
+title = "ModBridge"
+text = "ModBridge"
+buttons = ["Ligar", "Desligar", "Dispensar a companheira", "Cancelar"]
+
+# --------------------------------------------------------------------------------------------------------------------
+# 0x805–0x807 — pacotes dos aliases de controle (templates vanilla; dados copiados de pacotes vanilla equivalentes)
+#
+# Escolha da ordem: rank do ator em MB_OrderFaction (0x811), posto pelo MB_ControlQuest:
+#   1 = seguir o jogador, 2 = esperar parada, 3 = sandbox em volta de onde está.
+# Sem rank (fora da facção ou rank 0), nenhum pacote daqui vale e a IA normal (ou a do seguidor vanilla) assume.
+#   4 = viajar andando até o alias CompanionDest, 5 = viajar correndo (só a vaga da companheira; 0x831/0x832 abaixo).
+# Seguir outro ator que não o jogador usa KeepOffsetFromActor; ir até um ponto nas vagas de NPC, PathToReference.
+# --------------------------------------------------------------------------------------------------------------------
+
+# Seguir o jogador: FollowerPackageTemplate com os dados do PlayerFollowerPackage vanilla (256–384 unidades,
+# ~3,7–5,5 m; passa por portas de carregamento com o jogador, como a seguidora vanilla).
+[[package]]
+id = 0x805
+edid = "MB_PkgFollow"
+pkdt = "00000408 12 00 02 FF E0FC 0000"
+conditions = [{ function = "GetFactionRank", form = "MB_OrderFaction", op = "==", value = 1.0 }]
+template = "FollowerPackageTemplate"
+template_version = 10
+inputs = [
+    { type = "SingleRef", ref = "Skyrim.esm|0x000014" },
+    { type = "Float", value = 256.0 },
+    { type = "Float", value = 384.0 },
+    { type = "Bool", value = false },
+    { type = "Location", location_type = 12, radius = 0 },
+    { type = "Bool", value = false },
+    { type = "SingleRef", ref = "Skyrim.esm|0x000014" },
+    { type = "Float", value = 0.0 },
+]
+unam = [0, 1, 2, 6, 9, 11, 26, 28]
+xnam = 27
+
+# Esperar parada: HoldPosition perto de onde o pacote começou (tipo de local 12), raio 64 (~1 m), como o
+# dunGeirmundHoldPositionPackageStart32 vanilla, menos a flag "Weapon Drawn" (0x00800000: bytes 00 00 80 00) que o
+# guarda do calabouço tem — com ela a companheira esperava de arma na mão (visto nos prints da v0.5).
+[[package]]
+id = 0x806
+edid = "MB_PkgWait"
+pkdt = "00000000 12 04 02 69 0000 0000"
+conditions = [{ function = "GetFactionRank", form = "MB_OrderFaction", op = "==", value = 2.0 }]
+template = "HoldPosition"
+template_version = 5
+inputs = [{ type = "Location", location_type = 12, radius = 64 }]
+unam = [0]
+xnam = 6
+
+# Sandbox: Sandbox perto de onde o pacote começou, raio 512 (~7,3 m; o contrato diz 7 m), com os dados do
+# DefaultSandboxCurrentLocation1024 vanilla. O raio pedido na ordem não muda o pacote (ver MB_ControlQuest).
+[[package]]
+id = 0x807
+edid = "MB_PkgSandbox"
+pkdt = "00000000 12 00 02 00 FFFE 0000"
+conditions = [{ function = "GetFactionRank", form = "MB_OrderFaction", op = "==", value = 3.0 }]
+template = "Sandbox"
+template_version = 10
+inputs = [
+    { type = "Location", location_type = 12, radius = 512 },
+    { type = "Bool", value = true },
+    { type = "Bool", value = true },
+    { type = "Bool", value = true },
+    { type = "Bool", value = true },
+    { type = "Bool", value = true },
+    { type = "Bool", value = true },
+    { type = "Bool", value = false },
+    { type = "Bool", value = false },
+    { type = "Bool", value = false },
+    { type = "Float", value = 50.0 },
+    { type = "Bool", value = true },
+]
+unam = [0, 1, 3, 4, 5, 6, 7, 14, 25, 27, 29, 31]
+xnam = 10
+
+# --------------------------------------------------------------------------------------------------------------------
+# 0x810 — marcador de destino (o plugin coloca e move instâncias dele: destino do move_to, centro do wait)
+# Mesmo modelo, caixa e flag "marcador" do XMarker vanilla (invisível em jogo).
+# --------------------------------------------------------------------------------------------------------------------
+[[static]]
+id = 0x810
+edid = "MB_TravelMarker"
+marker = true
+bounds = [-18, -20, 0, 18, 18, 16]
+model = "MarkerX.nif"
+max_angle = 90.0
+
+# --------------------------------------------------------------------------------------------------------------------
+# 0x811 — facção de ordens (escondida). O rank escolhe o pacote do alias (ver os pacotes acima).
+# --------------------------------------------------------------------------------------------------------------------
+[[faction]]
+id = 0x811
+edid = "MB_OrderFaction"
+flags = ["hidden"]
+ranks = [0, 1, 2, 3]
+
+# --------------------------------------------------------------------------------------------------------------------
+# 0x820+ — avatares baked (ARMO/ARMA), 3 ids por avatar (ARMO, ARMA e um reservado para a alternativa de dois ARMAs).
+# Trechos gerados pelo tools/mb-avatar (dist/avatar/mb-avatar/<nome>.esp.toml) e colados aqui; o
+# seed_san foi renumerado para 0x823–0x825 (os trechos novos do mb-avatar trazem seed_san 0x820 e twist 0x823: o ESP
+# real manda, os ids abaixo não mudam). lucy 0x826–0x828, kael 0x829–0x82B e lucy_traje 0x82C–0x82E vêm dos trechos como
+# gerados. O FULL é "Avatar <nome>" com o nome do avatar (minúsculas, "_"): é o que o plugin lista em params.avatars.
+# Em jogo o plugin veste o ARMO do avatar (trocar a pele com SetSkin não aparecia: ver plugin/README.md, companion.appearance).
+# TODO(fase-8, skyrim): validar os avatares em jogo (roteiro V1–V3 do SPIKE).
+# --------------------------------------------------------------------------------------------------------------------
+
+# --- avatar "twist" ---
+[[armor]]
+id = 0x820
+edid = "MB_AvatarTwist"
+name = "Avatar twist"
+flags = ["non_playable"]
+biped_slots = [30, 31, 32, 33, 37]
+armor_type = "clothing"
+race = "DefaultRace"
+value = 0
+weight = 0.0
+addons = ["MB_AvatarTwistAA"]
+
+[[armor_addon]]
+id = 0x821
+edid = "MB_AvatarTwistAA"
+race = "DefaultRace"
+additional_races = ["NordRace", "ImperialRace", "BretonRace", "RedguardRace", "DarkElfRace", "HighElfRace", "WoodElfRace", "OrcRace", "NordRaceVampire", "ImperialRaceVampire", "BretonRaceVampire", "RedguardRaceVampire", "DarkElfRaceVampire", "HighElfRaceVampire", "WoodElfRaceVampire", "OrcRaceVampire"]
+biped_slots = [30, 31, 32, 33, 37]
+priority = { male = 0, female = 0 }
+weight_slider = { male = false, female = false }
+male_model = 'modbridge\avatar\twist\twist.nif'
+female_model = 'modbridge\avatar\twist\twist.nif'
+
+# Alternativa (se o ARMA único com vários slots não esconder a cabeça vanilla ou sumir com um elmo vestido): dois ARMAs
+# no mesmo ARMO, um para cabeça+cabelo e um para o corpo. Para usar, troque addons = ["MB_AvatarTwistAA"] por
+# addons = ["MB_AvatarTwistCabeca", "MB_AvatarTwistCorpo"] e descomente.
+# [[armor_addon]]
+# id = 0x822
+# edid = "MB_AvatarTwistCabeca"
+# race = "DefaultRace"
+# additional_races = ["NordRace", "ImperialRace", "BretonRace", "RedguardRace", "DarkElfRace", "HighElfRace", "WoodElfRace", "OrcRace", "NordRaceVampire", "ImperialRaceVampire", "BretonRaceVampire", "RedguardRaceVampire", "DarkElfRaceVampire", "HighElfRaceVampire", "WoodElfRaceVampire", "OrcRaceVampire"]
+# biped_slots = [30, 31]
+# male_model = 'modbridge\avatar\twist\twist_cabeca.nif'
+# female_model = 'modbridge\avatar\twist\twist_cabeca.nif'
+# (o ARMA do corpo reaproveita o id 0x821 com biped_slots = [32, 33, 37] e o modelo 'modbridge\avatar\twist\twist_corpo.nif')
+
+# Na companheira (0x800), para nascer com este avatar (opcional; em jogo o plugin veste o ARMO do avatar):
+#   skin = "MB_AvatarTwist"
+# Atenção: com template_flags = ["traits"] a pele (WNAM) vem do template; ver tools/mb-avatar/SPIKE.md.
+
+# --- avatar "seed_san" ---
+[[armor]]
+id = 0x823
+edid = "MB_AvatarSeedSan"
+name = "Avatar seed_san"
+flags = ["non_playable"]
+biped_slots = [30, 31, 32, 33, 37]
+armor_type = "clothing"
+race = "DefaultRace"
+value = 0
+weight = 0.0
+addons = ["MB_AvatarSeedSanAA"]
+
+[[armor_addon]]
+id = 0x824
+edid = "MB_AvatarSeedSanAA"
+race = "DefaultRace"
+additional_races = ["NordRace", "ImperialRace", "BretonRace", "RedguardRace", "DarkElfRace", "HighElfRace", "WoodElfRace", "OrcRace", "NordRaceVampire", "ImperialRaceVampire", "BretonRaceVampire", "RedguardRaceVampire", "DarkElfRaceVampire", "HighElfRaceVampire", "WoodElfRaceVampire", "OrcRaceVampire"]
+biped_slots = [30, 31, 32, 33, 37]
+priority = { male = 0, female = 0 }
+weight_slider = { male = false, female = false }
+male_model = 'modbridge\avatar\seed_san\seed_san.nif'
+female_model = 'modbridge\avatar\seed_san\seed_san.nif'
+
+# Alternativa (se o ARMA único com vários slots não esconder a cabeça vanilla ou sumir com um elmo vestido): dois ARMAs
+# no mesmo ARMO, um para cabeça+cabelo e um para o corpo. Para usar, troque addons = ["MB_AvatarSeedSanAA"] por
+# addons = ["MB_AvatarSeedSanCabeca", "MB_AvatarSeedSanCorpo"] e descomente.
+# [[armor_addon]]
+# id = 0x825
+# edid = "MB_AvatarSeedSanCabeca"
+# race = "DefaultRace"
+# additional_races = ["NordRace", "ImperialRace", "BretonRace", "RedguardRace", "DarkElfRace", "HighElfRace", "WoodElfRace", "OrcRace", "NordRaceVampire", "ImperialRaceVampire", "BretonRaceVampire", "RedguardRaceVampire", "DarkElfRaceVampire", "HighElfRaceVampire", "WoodElfRaceVampire", "OrcRaceVampire"]
+# biped_slots = [30, 31]
+# male_model = 'modbridge\avatar\seed_san\seed_san_cabeca.nif'
+# female_model = 'modbridge\avatar\seed_san\seed_san_cabeca.nif'
+# (o ARMA do corpo reaproveita o id 0x824 com biped_slots = [32, 33, 37] e o modelo 'modbridge\avatar\seed_san\seed_san_corpo.nif')
+
+# Na companheira (0x800), para nascer com este avatar (opcional; em jogo o plugin veste o ARMO do avatar):
+#   skin = "MB_AvatarSeedSan"
+# Atenção: com template_flags = ["traits"] a pele (WNAM) vem do template; ver tools/mb-avatar/SPIKE.md.
+
+# --- avatar "lucy" ---
+[[armor]]
+id = 0x826
+edid = "MB_AvatarLucy"
+name = "Avatar lucy"
+flags = ["non_playable"]
+biped_slots = [30, 31, 32, 33, 37]
+armor_type = "clothing"
+race = "DefaultRace"
+value = 0
+weight = 0.0
+addons = ["MB_AvatarLucyAA"]
+
+[[armor_addon]]
+id = 0x827
+edid = "MB_AvatarLucyAA"
+race = "DefaultRace"
+additional_races = ["NordRace", "ImperialRace", "BretonRace", "RedguardRace", "DarkElfRace", "HighElfRace", "WoodElfRace", "OrcRace", "NordRaceVampire", "ImperialRaceVampire", "BretonRaceVampire", "RedguardRaceVampire", "DarkElfRaceVampire", "HighElfRaceVampire", "WoodElfRaceVampire", "OrcRaceVampire"]
+biped_slots = [30, 31, 32, 33, 37]
+priority = { male = 0, female = 0 }
+weight_slider = { male = false, female = false }
+male_model = 'modbridge\avatar\lucy\lucy.nif'
+female_model = 'modbridge\avatar\lucy\lucy.nif'
+
+# Alternativa (se o ARMA único com vários slots não esconder a cabeça vanilla ou sumir com um elmo vestido): dois ARMAs
+# no mesmo ARMO, um para cabeça+cabelo e um para o corpo. Para usar, troque addons = ["MB_AvatarLucyAA"] por
+# addons = ["MB_AvatarLucyCabeca", "MB_AvatarLucyCorpo"] e descomente.
+# [[armor_addon]]
+# id = 0x828
+# edid = "MB_AvatarLucyCabeca"
+# race = "DefaultRace"
+# additional_races = ["NordRace", "ImperialRace", "BretonRace", "RedguardRace", "DarkElfRace", "HighElfRace", "WoodElfRace", "OrcRace", "NordRaceVampire", "ImperialRaceVampire", "BretonRaceVampire", "RedguardRaceVampire", "DarkElfRaceVampire", "HighElfRaceVampire", "WoodElfRaceVampire", "OrcRaceVampire"]
+# biped_slots = [30, 31]
+# male_model = 'modbridge\avatar\lucy\lucy_cabeca.nif'
+# female_model = 'modbridge\avatar\lucy\lucy_cabeca.nif'
+# (o ARMA do corpo reaproveita o id 0x827 com biped_slots = [32, 33, 37] e o modelo 'modbridge\avatar\lucy\lucy_corpo.nif')
+
+# Na companheira (0x800), para nascer com este avatar (opcional; em jogo o plugin veste o ARMO do avatar):
+#   skin = "MB_AvatarLucy"
+# Atenção: com template_flags = ["traits"] a pele (WNAM) vem do template; ver tools/mb-avatar/SPIKE.md.
+
+# --- avatar "kael" ---
+[[armor]]
+id = 0x829
+edid = "MB_AvatarKael"
+name = "Avatar kael"
+flags = ["non_playable"]
+biped_slots = [30, 31, 32, 33, 37]
+armor_type = "clothing"
+race = "DefaultRace"
+value = 0
+weight = 0.0
+addons = ["MB_AvatarKaelAA"]
+
+[[armor_addon]]
+id = 0x82A
+edid = "MB_AvatarKaelAA"
+race = "DefaultRace"
+additional_races = ["NordRace", "ImperialRace", "BretonRace", "RedguardRace", "DarkElfRace", "HighElfRace", "WoodElfRace", "OrcRace", "NordRaceVampire", "ImperialRaceVampire", "BretonRaceVampire", "RedguardRaceVampire", "DarkElfRaceVampire", "HighElfRaceVampire", "WoodElfRaceVampire", "OrcRaceVampire"]
+biped_slots = [30, 31, 32, 33, 37]
+priority = { male = 0, female = 0 }
+weight_slider = { male = false, female = false }
+male_model = 'modbridge\avatar\kael\kael.nif'
+# sem female_model de propósito: é assim que o plugin sabe que o avatar é masculino (base 0x830, skeleton.nif)
+
+# Alternativa (se o ARMA único com vários slots não esconder a cabeça vanilla ou sumir com um elmo vestido): dois ARMAs
+# no mesmo ARMO, um para cabeça+cabelo e um para o corpo. Para usar, troque addons = ["MB_AvatarKaelAA"] por
+# addons = ["MB_AvatarKaelCabeca", "MB_AvatarKaelCorpo"] e descomente.
+# [[armor_addon]]
+# id = 0x82B
+# edid = "MB_AvatarKaelCabeca"
+# race = "DefaultRace"
+# additional_races = ["NordRace", "ImperialRace", "BretonRace", "RedguardRace", "DarkElfRace", "HighElfRace", "WoodElfRace", "OrcRace", "NordRaceVampire", "ImperialRaceVampire", "BretonRaceVampire", "RedguardRaceVampire", "DarkElfRaceVampire", "HighElfRaceVampire", "WoodElfRaceVampire", "OrcRaceVampire"]
+# biped_slots = [30, 31]
+# male_model = 'modbridge\avatar\kael\kael_cabeca.nif'
+# female_model = 'modbridge\avatar\kael\kael_cabeca.nif'
+# (o ARMA do corpo reaproveita o id 0x82A com biped_slots = [32, 33, 37] e o modelo 'modbridge\avatar\kael\kael_corpo.nif')
+
+# Na companheira (0x800), para nascer com este avatar (opcional; em jogo o plugin veste o ARMO do avatar):
+#   skin = "MB_AvatarKael"
+# Atenção: com template_flags = ["traits"] a pele (WNAM) vem do template; ver tools/mb-avatar/SPIKE.md.
+
+# --- avatar "lucy_traje" ---
+[[armor]]
+id = 0x82C
+edid = "MB_AvatarLucyTraje"
+name = "Avatar lucy_traje"
+flags = ["non_playable"]
+biped_slots = [30, 31, 32, 33, 37]
+armor_type = "clothing"
+race = "DefaultRace"
+value = 0
+weight = 0.0
+addons = ["MB_AvatarLucyTrajeAA"]
+
+[[armor_addon]]
+id = 0x82D
+edid = "MB_AvatarLucyTrajeAA"
+race = "DefaultRace"
+additional_races = ["NordRace", "ImperialRace", "BretonRace", "RedguardRace", "DarkElfRace", "HighElfRace", "WoodElfRace", "OrcRace", "NordRaceVampire", "ImperialRaceVampire", "BretonRaceVampire", "RedguardRaceVampire", "DarkElfRaceVampire", "HighElfRaceVampire", "WoodElfRaceVampire", "OrcRaceVampire"]
+biped_slots = [30, 31, 32, 33, 37]
+priority = { male = 0, female = 0 }
+weight_slider = { male = false, female = false }
+male_model = 'modbridge\avatar\lucy_traje\lucy_traje.nif'
+female_model = 'modbridge\avatar\lucy_traje\lucy_traje.nif'
+
+# Alternativa (se o ARMA único com vários slots não esconder a cabeça vanilla ou sumir com um elmo vestido): dois ARMAs
+# no mesmo ARMO, um para cabeça+cabelo e um para o corpo. Para usar, troque addons = ["MB_AvatarLucyTrajeAA"] por
+# addons = ["MB_AvatarLucyTrajeCabeca", "MB_AvatarLucyTrajeCorpo"] e descomente.
+# [[armor_addon]]
+# id = 0x82E
+# edid = "MB_AvatarLucyTrajeCabeca"
+# race = "DefaultRace"
+# additional_races = ["NordRace", "ImperialRace", "BretonRace", "RedguardRace", "DarkElfRace", "HighElfRace", "WoodElfRace", "OrcRace", "NordRaceVampire", "ImperialRaceVampire", "BretonRaceVampire", "RedguardRaceVampire", "DarkElfRaceVampire", "HighElfRaceVampire", "WoodElfRaceVampire", "OrcRaceVampire"]
+# biped_slots = [30, 31]
+# male_model = 'modbridge\avatar\lucy_traje\lucy_traje_cabeca.nif'
+# female_model = 'modbridge\avatar\lucy_traje\lucy_traje_cabeca.nif'
+# (o ARMA do corpo reaproveita o id 0x82D com biped_slots = [32, 33, 37] e o modelo 'modbridge\avatar\lucy_traje\lucy_traje_corpo.nif')
+
+# Na companheira (0x800), para nascer com este avatar (opcional; em jogo o plugin veste o ARMO do avatar):
+#   skin = "MB_AvatarLucyTraje"
+# Atenção: com template_flags = ["traits"] a pele (WNAM) vem do template; ver tools/mb-avatar/SPIKE.md.
+
+# --------------------------------------------------------------------------------------------------------------------
+# 0x830 — a companheira com esqueleto masculino (avatar "male")
+#
+# Avatar com esqueleto masculino (ARMA só com modelo masculino, sem o feminino; ver Companion.cpp): o plugin cria uma
+# referência desta base no lugar da 0x800, passa o inventário, o nome, a vaga e as ordens, e apaga a antiga. "default"
+# volta sempre para a 0x800. Sem template: sexo masculino e esqueleto masculino vêm daqui (com "usar traços" de um
+# template, sexo e voz seriam os dele). Não tem FaceGen: a cabeça gerada fica escondida pelo avatar (slots 30/31).
+# Sem itens e sem outfit: tudo o que ela tem vem da referência antiga (nada duplica na troca).
+# Mesma classe, IA, facções e pacotes da 0x800. Voz MaleEvenToned (tem as falas de seguidor vanilla).
+# --------------------------------------------------------------------------------------------------------------------
+[[npc]]
+id = 0x830
+edid = "MB_CompanionMale"
+name = "Companheira"
+race = "NordRace"
+voice = "MaleEvenToned"
+class = "CombatWarrior1H"
+flags = ["essential", "unique", "auto_calc", "pc_level_mult"]
+level_mult = 1.0
+calc_min = 6
+calc_max = 50
+disposition = 35
+bounds = [-22, -14, 0, 22, 14, 128]
+factions = [["PotentialFollowerFaction", 0], ["CurrentFollowerFaction", -1]]
+packages = ["DefaultSandboxCurrentLocation256"]
+ai = { aggression = 1, confidence = 3, energy = 50, morality = 3, mood = 0, assistance = 2 }
+stats = { skill = 15, health = 100, magicka = 50, stamina = 60 }
+height = 1.0
+weight = 50.0
+
+# --------------------------------------------------------------------------------------------------------------------
+# 0x831/0x832 — viajar até o destino da vaga da companheira (move_to, wait com posição, interact, use_ability, craft)
+#
+# Template Travel vanilla (Skyrim.esm|0x016FAA, versão 3: local, montar cavalo, ?), com os dados do
+# WEBountyCollectorPostTravel vanilla (viagem até um alias). Local = tipo 8 (alias de referência) com o id do alias no
+# lugar da forma: o mb-esp só escreve formas ali, então o id 10 (CompanionDest) vai como "Skyrim.esm|0x00000A" (Skyrim.esm é
+# o master 0: o valor gravado é 0x0000000A). Raio 64 (~1 m); a chegada que vale é a do script (GoTo). Dono: a quest
+# (QNAM), que resolve o alias. Byte de velocidade do PKDT: 00 andar, 02 correr.
+# --------------------------------------------------------------------------------------------------------------------
+[[package]]
+id = 0x831
+edid = "MB_PkgTravel"
+pkdt = "00000000 12 00 00 64 FFFF 0000"
+conditions = [{ function = "GetFactionRank", form = "MB_OrderFaction", op = "==", value = 4.0 }]
+owner_quest = "MB_ControlQuest"
+template = "Skyrim.esm|0x016FAA"
+template_version = 3
+inputs = [
+    { type = "Location", location_type = 8, ref = "Skyrim.esm|0x00000A", radius = 64 },
+    { type = "Bool", value = false },
+    { type = "Bool", value = false },
+]
+unam = [0, 2, 4]
+xnam = 5
+
+[[package]]
+id = 0x832
+edid = "MB_PkgTravelRun"
+# Correr: velocidade 02 (Run) só vale com a flag 0x2000 (velocidade preferida), como nos pacotes "RunTo" vanilla
+# (MQ101RalofRuntoKeepOutsideMarker, MS02ForswornRuntoMarkarthEntrance). Sem ela, andava.
+pkdt = "00200000 12 00 02 65 FFFF 0000"
+conditions = [{ function = "GetFactionRank", form = "MB_OrderFaction", op = "==", value = 5.0 }]
+owner_quest = "MB_ControlQuest"
+template = "Skyrim.esm|0x016FAA"
+template_version = 3
+inputs = [
+    { type = "Location", location_type = 8, ref = "Skyrim.esm|0x00000A", radius = 64 },
+    { type = "Bool", value = false },
+    { type = "Bool", value = false },
+]
+unam = [0, 2, 4]
+xnam = 5

@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Falha de segurança
+    url: https://github.com/evmach-os/modbridge-conectores/security/advisories/new
+    about: Avise em particular, não em uma issue pública.
+  - name: Problema no programa, no Studio ou na IA
+    url: https://github.com/evmach-os/modbridge/issues/new/choose
+    about: O que não é de um jogo só fica no ModBridge.

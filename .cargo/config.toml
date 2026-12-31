@@ -1,0 +1,10 @@
+# O modo de desenvolvimento (ferramentas/vizinho.py): usa o ModBridge ao lado. O arquivo só existe quando ligado e nunca vai para o commit.
+include = [{ path = "vizinho.toml", optional = true }]
+
+# Runtime C estático, como no ModBridge: o mod não depende do Visual C++ Redistributable de quem joga.
+[target.x86_64-pc-windows-msvc]
+rustflags = ["-C", "target-feature=+crt-static"]
+
+# Só as DLLs que entram em jogos de 32 bits.
+[target.i686-pc-windows-msvc]
+rustflags = ["-C", "target-feature=+crt-static"]

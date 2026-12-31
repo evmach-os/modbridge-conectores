@@ -1,0 +1,23 @@
+{
+	"required": true,
+	"package": "com.evmach.modbridge.client.mixin",
+	"compatibilityLevel": "JAVA_25",
+	"client": [
+		"AudioLibraryMixin",
+		"AutopilotMinecraftMixin",
+		"BuiltInPackSourceMixin",
+		"ClientInputAccessor",
+		"ClientPacketListenerMixin",
+		"LocalPlayerMixin",
+		"MinecraftAccessor",
+		"MinecraftMixin",
+		"MouseHandlerMixin",
+		"MultiPlayerGameModeAccessor"
+	],
+	"injectors": {
+		"defaultRequire": 1
+	},
+	"overwrites": {
+		"requireAnnotations": true
+	}
+}

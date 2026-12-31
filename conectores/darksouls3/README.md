@@ -1,0 +1,24 @@
+# ModBridge — Dark Souls III
+
+> Para jogar: [guia do Dark Souls III](https://github.com/evmach-os/modbridge/blob/main/docs/jogos/darksouls3/README.md).
+
+Só uma DLL nossa, em Rust, sem outros mods. Conhece a versão 1.15.2 (Steam). O código fica em `bridge/adapters/darksouls3`
+(o lado do bridge) e `conectores/darksouls3/rust/dll` (dentro do jogo).
+
+## Como entra no jogo
+
+1. O jogo carrega a `dinput8.dll` da pasta `Game`, que é a nossa proxy (`mb-proxy`) e repassa tudo à do Windows.
+2. A proxy carrega a `modbridge_darksouls3.dll`.
+3. A primeira coisa que ela faz é **fechar a internet para o jogo** (`mb-loader::offline`). Sem essa garantia, ou numa versão
+   desconhecida, ela se desliga sem tocar em nada.
+4. Depois, ela lê em `Game\modbridge-dados.txt` onde fica a **pasta de dados** do ModBridge (`mb-loader::home`). Quem escreve esse arquivo
+   é o ModBridge, ao instalar e ao abrir o jogo. Sem ele, ou se a pasta não existir, ela se desliga: não há pasta reserva.
+5. Por fim, ela **separa os saves** (`mb-loader::saves`). Se não conseguir, também se desliga.
+
+Na pasta de dados: `saves\darksouls3` tem os saves, e `darksouls3` tem a configuração, o log e os arquivos da NVIDIA.
+
+Compilar as duas:
+
+```powershell
+python ferramentas/pacote.py darksouls3   # na raiz do repositório: compila e deixa em dist/
+```

@@ -1,0 +1,70 @@
+# ModBridge.toml — configuração do plugin SKSE do ModBridge (Data\SKSE\Plugins\ModBridge.toml).
+# Todas as chaves são opcionais. O mesmo arquivo é lido pelo mb-shim ([link], [log]).
+
+[link]
+# Endereço do Game Link do bridge (padrão 127.0.0.1:47800; MODBRIDGE_GAMELINK tem precedência).
+# address = "127.0.0.1:47800"
+# false: o plugin carrega, mas nunca conecta.
+enabled = true
+
+[log]
+# error | warn | info | debug | trace. Logs em Documents\My Games\Skyrim Special Edition\SKSE\ModBridge*.log
+level = "info"
+
+[snapshot]
+# Período do TickSnapshot (ms) e raio dos atores acompanhados (m).
+period_ms = 50
+track_radius_m = 64
+
+[game]
+# Sessão de Área de Trabalho Remota: o Skyrim recusa abrir ("This application cannot be run from remote desktop").
+# true libera (o Studio liga em Jogar → Skyrim → "Permitir pela área de trabalho remota"; a escolha volta ao
+# atualizar ou reinstalar o mod). O nome antigo, [dev] allow_remote_desktop, ainda vale.
+allow_remote_desktop = false
+# Página de código dos textos do jogo que não são UTF-8 (nomes, legendas, missões): 1252 = português e línguas ocidentais.
+text_codepage = 1252
+# Missões: <Alias=...> e <Global=...> trocados pela função do próprio jogo. false = texto cru (o host tem a reserva dele).
+resolve_quest_text = true
+
+[voice]
+# A voz da companheira sai do jogo, na posição dela. false: o Studio volta a tocar no PC.
+enabled = true
+# Ganho próprio, além do volume do Studio e do jogo (0 a 4).
+volume = 1.0
+# Segue o volume de voz das opções do jogo.
+game_volume = true
+# Direção pela câmera (false = no centro) e perda de agudos com a distância.
+spatial = true
+distance_filter = true
+# Para com o jogo pausado.
+pause = true
+# Parede no meio abafa a voz; eco de casa, salão e caverna.
+occlusion = true
+reverb = true
+
+[coop]
+# Co-op entre computadores. false: o jogo não declara as capacidades e recusa os comandos da sala.
+enabled = true
+# Atalho para pedir "ir até o host da sala": F1 a F24, uma letra ou um número; vazio = sem atalho.
+goto_key = "F7"
+
+[avatar]
+# Física de tecido (saia, abas) dos avatares que trazem <nome>.physics.json. false desliga (ossos no repouso).
+cloth_physics = true
+# Boca de Lucy e Kael com a voz (<nome>.mouth.json): "bones" = mandíbula e lábios; "texture" = cinco desenhos de boca;
+# "off" = parada.
+mouth = "bones"
+# Rosto do jogo (companheira sem avatar): boca e expressão pelos fonemas do próprio jogo.
+npc_face = true
+
+[dev]
+# Só para desenvolvimento: comando de console executado uma vez no menu principal (pula a introdução).
+# autostart = "coc WhiterunOrigin"
+# autostart_delay_ms = 3000
+# Declara no Hello também as capacidades (companion.*, coop.*) ainda não verificadas em jogo (roteiros de verificação).
+# declare_unverified = false
+# Física de tecido: relê o <avatar>.physics.json quando o arquivo muda (a cada 1 s), para regular rigidez e
+# amortecimento com o jogo aberto. O log (nível debug) traz a ponta máx. de cada cadeia a cada 10 s.
+# cloth_reload = false
+# quest_log = false         # texto cru das missões no log, antes e depois de resolver as marcas
+# chat_input = false        # "//press <evento> [ms]" e "//close <menu>" no chat (roteiros de teste, jogo sem foco)

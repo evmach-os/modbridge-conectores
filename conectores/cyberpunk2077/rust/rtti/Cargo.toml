@@ -1,0 +1,18 @@
+[package]
+name = "mb-cyberpunk-rtti"
+description = "ModBridge: leitura do Cyberpunk 2077 pelo RTTI da REDengine 4 (só leitura) e analisador estático do executável"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[[bin]]
+name = "mb-cyberpunk-rtti-scan"
+
+[dependencies]
+mb-loader.workspace = true
+mb-shim.workspace = true
+mb-vr-rules.workspace = true
+sha2.workspace = true
+tracing.workspace = true

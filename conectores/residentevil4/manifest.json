@@ -1,0 +1,109 @@
+{
+  "format": 1,
+  "id": "residentevil4",
+  "game": "re4-2005",
+  "name": "Resident Evil 4 (2005)",
+  "connector": "0.0.0",
+  "needs": { "modbridge": "0.10.0", "protocol": 15 },
+  "find": { "steam": "254700", "folder": "Resident Evil 4", "exe": "bio4.exe" },
+  "versions": [{"stamp": "5A6192E5-137D000", "label": "1.1.0"}],
+  "install": {
+    "kind": "dll",
+    "to": "Bin32",
+    "proxy": "dinput8.dll",
+    "files": ["dinput8.dll", "modbridge_re4_2005.dll", "modbridge-imagem.exe"],
+    "startsAtRoot": true
+  },
+  "saves": { "pattern": "*.sav" },
+  "supports": {
+    "coop": true,
+    "abilities": [
+      "player.query",
+      "player.inventory",
+      "player.equip",
+      "player.teleport",
+      "npc.query",
+      "world.query",
+      "world.spawn",
+      "world.despawn",
+      "entity.parameters",
+      "events.entity",
+      "events.location"
+    ]
+  },
+  "choices": [
+    {
+      "key": "controls",
+      "name": "Controles",
+      "hint": "Os modernos têm câmera livre, mira andando, faca rápida e desvio. Precisa reabrir o jogo",
+      "values": [{"value": "modern", "name": "Modernos"}, {"value": "classic", "name": "Clássicos"}]
+    },
+    {
+      "key": "foes",
+      "name": "Inimigos adaptados",
+      "hint": "Atacam mais depressa, para combinar com os controles modernos. Precisa reabrir o jogo",
+      "values": [{"value": "adapted", "name": "Ligados"}, {"value": "original", "name": "Como no jogo"}]
+    },
+    {
+      "key": "pickup",
+      "name": "Pegar itens",
+      "hint": "Direto, eles entram sem abrir outra tela. Só com os controles modernos. Precisa reabrir o jogo",
+      "values": [{"value": "direct", "name": "Direto"}, {"value": "original", "name": "Como no jogo"}]
+    },
+    {
+      "key": "aim",
+      "name": "Mirar",
+      "group": "Comandos (precisa reabrir o jogo)",
+      "values": [{"value": "hold", "name": "Segurando o botão"}, {"value": "tap", "name": "Com um toque"}]
+    },
+    {
+      "key": "mouse",
+      "name": "Velocidade do mouse",
+      "group": "Comandos (precisa reabrir o jogo)",
+      "values": [
+        { "value": "100", "name": "Normal" },
+        { "value": "40", "name": "40%" },
+        { "value": "60", "name": "60%" },
+        { "value": "80", "name": "80%" },
+        { "value": "125", "name": "125%" },
+        { "value": "150", "name": "150%" },
+        { "value": "200", "name": "200%" },
+        { "value": "300", "name": "300%" }
+      ]
+    },
+    {
+      "key": "stick",
+      "name": "Velocidade do analógico",
+      "group": "Comandos (precisa reabrir o jogo)",
+      "values": [
+        { "value": "100", "name": "Normal" },
+        { "value": "40", "name": "40%" },
+        { "value": "60", "name": "60%" },
+        { "value": "80", "name": "80%" },
+        { "value": "125", "name": "125%" },
+        { "value": "150", "name": "150%" },
+        { "value": "200", "name": "200%" },
+        { "value": "300", "name": "300%" }
+      ]
+    },
+    {
+      "key": "vertical",
+      "name": "Olhar para cima e para baixo",
+      "group": "Comandos (precisa reabrir o jogo)",
+      "values": [{"value": "normal", "name": "Normal"}, {"value": "inverted", "name": "Invertido"}]
+    },
+    { "key": "key_knife", "name": "Faca", "usualKey": 70, "group": "Comandos (precisa reabrir o jogo)" },
+    { "key": "key_dodge", "name": "Desviar", "usualKey": 32, "group": "Comandos (precisa reabrir o jogo)" },
+    { "key": "key_grenade", "name": "Granada", "usualKey": 71, "group": "Comandos (precisa reabrir o jogo)" },
+    { "key": "key_last", "name": "Arma anterior", "usualKey": 81, "group": "Comandos (precisa reabrir o jogo)" },
+    { "key": "key_side", "name": "Trocar o ombro da câmera", "usualKey": 4, "group": "Comandos (precisa reabrir o jogo)" }
+  ],
+  "notice": "Com o mod, a câmera fica livre sobre o ombro e Leon anda para onde você aponta, no teclado e mouse ou no controle. Os saves e as opções de jogar com o mod ficam numa pasta do ModBridge. Na primeira vez ela recebe uma cópia dos seus, e os seus não são mais tocados.",
+  "screen": {
+    "art": "faixa.svg",
+    "latency": false,
+    "note": "Em desenvolvimento: a campanha inteira ainda não foi jogada, e o co-op está no começo. Câmera livre, mira e movimento modernos. As teclas novas, como a da faca e a do desvio, ficam em Comandos; de 1 a 5 trocam de arma. O save e as opções daqui são separados dos seus.",
+    "dlss": "Tira o serrilhado e o borrão da imagem. DLAA dá a melhor imagem. Vale por completo ao abrir o jogo de novo. Pede uma placa RTX",
+    "frames": "O jogo para em 60 por segundo; com um a mais para cada um, chega a 120. A da NVIDIA pede uma RTX 40 ou mais nova. A Reprojeção é nossa, serve a qualquer placa e responde mais rápido. Vale por completo ao abrir o jogo de novo"
+  }
+}

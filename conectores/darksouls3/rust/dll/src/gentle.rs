@@ -1,0 +1,139 @@
+//! O corpo de um amigo golpeia, e o inimigo reage, mas o golpe dele não tira vida aqui: quem conta o dano é o jogo do amigo.
+//!
+//! O dano de cada um passa pelas contas dos efeitos presos nele. Todo humano tem um efeito que não muda nada e nunca acaba; no corpo do
+//! amigo, ele passa a apontar para uma cópia nossa da linha, com o ataque em zero. A tabela do jogo, que vale também para a pessoa, fica
+//! como é.
+
+use std::collections::HashSet;
+use std::sync::{Mutex, MutexGuard, OnceLock, PoisonError};
+
+use mb_loader::memory::{Memory, ProcessMemory};
+
+use crate::{objects, params};
+
+/// O efeito que todo humano tem, e o tamanho de uma linha da tabela.
+const EFFECT: u32 = 139_990;
+const LINE: usize = 0x320;
+/// O ataque físico, mágico, de fogo, de raio e de trevas.
+const ATTACK: [usize; 5] = [0x48, 0x4C, 0x50, 0x54, 0x1E4];
+/// No personagem, a lista dos efeitos presos; em cada um, a linha e o próximo.
+const EFFECTS: u64 = 0x11C8;
+const FIRST: u64 = 0x08;
+const NODE_LINE: u64 = 0x68;
+const NODE_NEXT: u64 = 0x78;
+const MOST: usize = 128;
+
+/// A linha do jogo e a nossa, que fica até o jogo fechar: um efeito pode apontar para ela a qualquer momento.
+static LINES: OnceLock<Option<[u64; 2]>> = OnceLock::new();
+/// Os corpos dos amigos, pelo número deles no mundo.
+static WHO: Mutex<Option<HashSet<u32>>> = Mutex::new(None);
+
+fn who() -> MutexGuard<'static, Option<HashSet<u32>>> {
+    WHO.lock().unwrap_or_else(PoisonError::into_inner)
+}
+
+/// A linha sem ataque. `None` = esta tabela não é a que conhecemos.
+fn harmless(line: &[u8]) -> Option<Vec<u8>> {
+    let mut ours = line.to_vec();
+    for at in ATTACK {
+        let rate = ours.get_mut(at..at + 4)?;
+        (rate == 1f32.to_le_bytes()).then_some(())?;
+        rate.copy_from_slice(&0f32.to_le_bytes());
+    }
+    Some(ours)
+}
+
+fn lines() -> Option<[u64; 2]> {
+    let tables = objects::get(objects::PARAMS)?;
+    *LINES.get_or_init(|| {
+        let m = &ProcessMemory;
+        let game = params::line(m, tables, params::EFFECTS, EFFECT);
+        let both = game.and_then(|game| {
+            let ours = harmless(&m.block(game, LINE)?)?;
+            // Alinhada como as do jogo.
+            let room: &'static mut [u128] = vec![0u128; LINE / 16].leak();
+            let at = room.as_mut_ptr().expose_provenance() as u64;
+            m.write(at, &ours).then_some([game, at])
+        });
+        if both.is_none() {
+            tracing::warn!("os golpes dos amigos tiram vida aqui: esta versão do jogo é outra");
+        }
+        both
+    })
+}
+
+/// Onde, no corpo, há um efeito que aponta para `line`.
+fn find<M: Memory>(m: &M, chr: u64, line: u64) -> Vec<u64> {
+    let first = m.ptr(chr + EFFECTS).and_then(|all| m.ptr(all + FIRST));
+    std::iter::successors(first, |node| m.ptr(node + NODE_NEXT))
+        .take(MOST)
+        .map(|node| node + NODE_LINE)
+        .filter(|at| m.ptr(*at) == Some(line))
+        .collect()
+}
+
+fn swap(chr: u64, from: u64, to: u64) {
+    for at in find(&ProcessMemory, chr, from) {
+        ProcessMemory.write(at, &to.to_le_bytes());
+    }
+}
+
+pub fn add(id: u32) {
+    who().get_or_insert_default().insert(id);
+}
+
+/// A cada quadro, na linha do jogo: o efeito pode ter sido preso de novo.
+pub fn keep(chr: u64, id: u32) {
+    let ours = who().as_ref().is_some_and(|all| all.contains(&id));
+    if ours && let Some([game, harmless]) = lines() {
+        swap(chr, game, harmless);
+    }
+}
+
+/// Antes de o corpo sair do mundo, num quadro do jogo.
+pub fn undo(chr: u64) {
+    if let Some(Some([game, harmless])) = LINES.get() {
+        swap(chr, *harmless, *game);
+    }
+}
+
+pub fn forget(id: u32) {
+    if let Some(all) = who().as_mut() {
+        all.remove(&id);
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use mb_loader::fake::{BASE, Fake};
+
+    #[test]
+    fn only_the_attack_becomes_zero() {
+        let line: Vec<u8> = (0..LINE / 4).flat_map(|_| 1f32.to_le_bytes()).collect();
+        let ours = harmless(&line).unwrap();
+        let changed: Vec<usize> = (0..LINE)
+            .step_by(4)
+            .filter(|i| ours[*i..i + 4] != line[*i..i + 4])
+            .collect();
+        assert_eq!(changed, ATTACK);
+        assert!(harmless(&[0; LINE]).is_none() && harmless(&line[..0x100]).is_none());
+    }
+
+    #[test]
+    fn the_effect_is_found_in_the_list() {
+        let m = Fake::new(0x4000);
+        let (chr, all) = (BASE, BASE + 0x2000);
+        assert!(find(&m, chr, BASE + 0x3000).is_empty());
+        m.pointer(chr + EFFECTS, all);
+        let nodes = [BASE + 0x2100, BASE + 0x2200];
+        m.pointer(all + FIRST, nodes[0]);
+        m.pointer(nodes[0] + NODE_LINE, BASE + 0x3800);
+        m.pointer(nodes[0] + NODE_NEXT, nodes[1]);
+        m.pointer(nodes[1] + NODE_LINE, BASE + 0x3000);
+        // Uma lista que dá a volta não prende o jogo.
+        m.pointer(nodes[1] + NODE_NEXT, nodes[0]);
+        let found: HashSet<u64> = find(&m, chr, BASE + 0x3000).into_iter().collect();
+        assert_eq!(found, HashSet::from([nodes[1] + NODE_LINE]));
+    }
+}

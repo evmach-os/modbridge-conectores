@@ -1,0 +1,92 @@
+# Cache de assinaturas do ModBridge para o Skyrim SE 1.7.104 (SkyrimSE.exe 1.7.104.0, Steam).
+# As assinaturas estão em plugin/src/Signatures.cpp; aqui fica onde cada uma casou (match_rva) e o endereço resolvido (rva =
+# endereço - base do executável), para o plugin só conferir os bytes em vez de varrer o .text. Gerado pelo plugin no jogo
+# (Data\SKSE\Plugins\ModBridge\offsets\1.7.104.generated.toml) em 21/12/2026 e conferido em jogo.
+
+[Script_CompileAndRun]
+pattern = "40 57 41 56 41 57 48 83 EC 40 48 C7 44 24 38 FE FF FF FF 48 89 5C 24 60 48 89 6C 24 68 48 89 74 24 70 4D 8B F1"
+match_rva = "0x343D00"
+rva = "0x343D00"
+
+[ProcessLists_Singleton]
+pattern = "48 8B 0D ?? ?? ?? ?? 80 79 01 00 0F 94 C0"
+match_rva = "0x3707C5"
+rva = "0x219E570"
+
+[Sky_Singleton]
+pattern = "48 8B 05 ?? ?? ?? ?? 48 85 C0 75 76"
+match_rva = "0x1C7D14"
+rva = "0x31E0D80"
+
+[Sky_ForceWeather]
+pattern = "48 89 5C 24 08 48 89 6C 24 10 48 89 74 24 18 57 48 83 EC 20 41 0F B6 D8"
+match_rva = "0x415540"
+rva = "0x415540"
+
+[DebugNotification]
+pattern = "40 57 41 54 41 55 41 56 41 57 48 83 EC 30 48 C7 44 24 28 FE FF FF FF 48 89 5C 24 60 48 89 6C 24 68 48 89 74 24 70"
+match_rva = "0x991A30"
+rva = "0x991A30"
+
+[Script_SetText]
+pattern = "48 89 5C 24 18 48 89 6C 24 20 56 48 83 EC 20 48 8B 59 38"
+match_rva = "0x3435E0"
+rva = "0x3435E0"
+
+[SubtitleManager_Singleton]
+pattern = "48 8B 0D ?? ?? ?? ?? E8 ?? ?? ?? ?? 90 48 8B 4C 24 60 48 85 C9 74 16"
+match_rva = "0x745C0C"
+rva = "0x21A05B0"
+
+# As duas abaixo vieram de análise estática do executável (23/12/2026), cada uma com uma só ocorrência no .text; falta
+# conferir em jogo.
+[TESObjectCELL_GetHavokWorld]
+pattern = "F6 41 40 01 74 09 48 83 C1 48 E9 ?? ?? ?? ?? 48 8B 05 ?? ?? ?? ?? 48 8B 00 C3"
+match_rva = "0x2BE9B0"
+rva = "0x2BE9B0"
+
+[Quest_ReplaceTags]
+pattern = "40 57 48 83 EC 50 48 C7 44 24 20 FE FF FF FF 48 89 5C 24 60 48 89 74 24 70 4C 8B D2 48 8B F1 44 8B 0D"
+match_rva = "0x399C40"
+rva = "0x399C40"
+
+# Co-op (0.7.0): análise estática, cada uma com uma só ocorrência no .text; falta conferir em jogo.
+[Actor_SetPosition]
+pattern = "40 57 41 56 41 57 48 83 EC 30 48 C7 44 24 20 FE FF FF FF 48 89 5C 24 50 48 89 6C 24 58 48 89 74 24 68 41 0F"
+match_rva = "0x6770A0"
+rva = "0x6770A0"
+
+[Refr_SetAngle]
+pattern = "48 89 5C 24 08 57 48 83 EC 20 F3 0F 10 02 48 8B FA 0F 2E 41 48 48 8B D9"
+match_rva = "0x2F0C30"
+rva = "0x2F0C30"
+
+[Actor_EnableAI]
+pattern = "48 83 EC 38 44 8B 81 E8 00 00 00 41 8B C0 83 E0"
+match_rva = "0x688FB0"
+rva = "0x688FB0"
+
+[Actor_IsPowerAttacking]
+pattern = "48 83 EC 28 81 B9 C8 00 00 00 00 00 00 10 72 33"
+match_rva = "0x6CB980"
+rva = "0x6CB980"
+
+[Actor_ClampDamage]
+pattern = "48 89 5C 24 08 57 48 83 EC 60 0F 29 7C 24 40 48"
+match_rva = "0x6C63F0"
+rva = "0x6C63F0"
+
+[Player_ClampDamage]
+pattern = "48 89 5C 24 08 57 48 83 EC 40 80 3D ?? ?? ?? ?? 00 48 8B F9 0F 29 74 24 30 0F 28 F2 0F 29 7C 24 20 0F 57 FF 48 63 DA"
+match_rva = "0x75C0A0"
+rva = "0x75C0A0"
+
+[Actor_HealthDamage]
+pattern = "48 89 5C 24 08 57 48 83 EC 50 48 8B 01 48 8B FA 0F 29 7C 24"
+match_rva = "0x6CC3D0"
+rva = "0x6CC3D0"
+
+[ExtraList_SetExtraFlags]
+pattern = "40 56 57 41 54 41 56 41 57 48 83 EC 30 48 C7 44 24 20 FE FF FF FF 48 89 5C 24 68 48 89 6C 24 70 45 0F B6 F8 8B EA 4C 8B"
+match_rva = "0x1726C0"
+rva = "0x1726C0"

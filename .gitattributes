@@ -1,0 +1,56 @@
+# Normalização de fim de linha: o Git decide o que é texto e guarda tudo com LF no repositório.
+* text=auto
+
+# Scripts de shell precisam de LF mesmo quando o checkout é feito no Windows.
+*.sh            text eol=lf
+gradlew         text eol=lf
+
+# Scripts do Windows precisam de CRLF.
+*.bat           text eol=crlf
+*.cmd           text eol=crlf
+*.ps1           text eol=crlf
+*.sln           text eol=crlf
+
+# Código e dados em texto (explícito para não depender da heurística).
+*.rs            text diff=rust
+*.toml          text
+*.proto         text
+*.cs            text diff=csharp
+*.csproj        text
+*.props         text
+*.targets       text
+*.java          text diff=java
+*.gradle        text
+*.gradle.kts    text
+*.properties    text
+*.json          text
+*.yml           text
+*.yaml          text
+*.md            text diff=markdown
+*.ws            text
+*.psc           text
+*.lsx           text
+*.txt           text
+# Modelo do Blockbench é JSON: texto, com diff legível.
+*.bbmodel       text linguist-language=JSON
+*.mcmeta        text linguist-language=JSON
+
+# Binários: nunca normalizar nem tentar diff.
+*.png           binary
+*.jpg           binary
+*.jpeg          binary
+*.gif           binary
+*.ico           binary
+*.ogg           binary
+*.wav           binary
+*.jar           binary
+*.zip           binary
+*.7z            binary
+*.exe           binary
+*.dll           binary
+*.pdb           binary
+*.pak           binary
+*.lsf           binary
+# Skyrim: plugin gerado (mb-esp) e Papyrus compilado; os hashes do Papyrus ficam no conector.
+*.esp           binary
+*.pex           binary

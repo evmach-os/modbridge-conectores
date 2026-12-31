@@ -1,0 +1,98 @@
+[workspace]
+resolver = "3"
+members = [
+    "conectores/cyberpunk2077/rust/act",
+    "conectores/cyberpunk2077/rust/archive",
+    "conectores/cyberpunk2077/rust/call",
+    "conectores/cyberpunk2077/rust/camera",
+    "conectores/cyberpunk2077/rust/coop",
+    "conectores/cyberpunk2077/rust/dll",
+    "conectores/cyberpunk2077/rust/hands",
+    "conectores/cyberpunk2077/rust/hud",
+    "conectores/cyberpunk2077/rust/reach",
+    "conectores/cyberpunk2077/rust/rtti",
+    "conectores/cyberpunk2077/rust/stereo",
+    "conectores/cyberpunk2077/rust/touch",
+    "conectores/darksouls3/rust/coop",
+    "conectores/darksouls3/rust/dll",
+    "conectores/residentevil4/rust/dll",
+    "conectores/residentevil4remake/rust/dll",
+    "provas",
+]
+
+[workspace.package]
+# A versão de verdade vem da tag de cada jogo (docs/VERSOES.md): esta não muda.
+version = "0.0.0"
+edition = "2024"
+license = "AGPL-3.0-only"
+rust-version = "1.98"
+publish = false
+
+[workspace.dependencies]
+# --- o que é de todos: o ModBridge, preso a um commit da main dele (ferramentas/vizinho.py) ---
+mb-coop = { git = "https://github.com/evmach-os/modbridge", rev = "d55b6885aa79f2bcc303b21be721d99c38e98e2b" }
+mb-d3d11 = { git = "https://github.com/evmach-os/modbridge", rev = "d55b6885aa79f2bcc303b21be721d99c38e98e2b" }
+mb-d3d9 = { git = "https://github.com/evmach-os/modbridge", rev = "d55b6885aa79f2bcc303b21be721d99c38e98e2b" }
+mb-dinput = { git = "https://github.com/evmach-os/modbridge", rev = "d55b6885aa79f2bcc303b21be721d99c38e98e2b" }
+mb-dlss = { git = "https://github.com/evmach-os/modbridge", rev = "d55b6885aa79f2bcc303b21be721d99c38e98e2b" }
+mb-framegen = { git = "https://github.com/evmach-os/modbridge", rev = "d55b6885aa79f2bcc303b21be721d99c38e98e2b" }
+mb-fsr2 = { git = "https://github.com/evmach-os/modbridge", rev = "d55b6885aa79f2bcc303b21be721d99c38e98e2b" }
+mb-gesture = { git = "https://github.com/evmach-os/modbridge", rev = "d55b6885aa79f2bcc303b21be721d99c38e98e2b" }
+mb-latency = { git = "https://github.com/evmach-os/modbridge", rev = "d55b6885aa79f2bcc303b21be721d99c38e98e2b" }
+mb-loader = { git = "https://github.com/evmach-os/modbridge", rev = "d55b6885aa79f2bcc303b21be721d99c38e98e2b" }
+mb-menu = { git = "https://github.com/evmach-os/modbridge", rev = "d55b6885aa79f2bcc303b21be721d99c38e98e2b" }
+mb-peer = { git = "https://github.com/evmach-os/modbridge", rev = "d55b6885aa79f2bcc303b21be721d99c38e98e2b" }
+mb-proto = { git = "https://github.com/evmach-os/modbridge", rev = "d55b6885aa79f2bcc303b21be721d99c38e98e2b" }
+mb-re-types = { git = "https://github.com/evmach-os/modbridge", rev = "d55b6885aa79f2bcc303b21be721d99c38e98e2b" }
+mb-shim = { git = "https://github.com/evmach-os/modbridge", rev = "d55b6885aa79f2bcc303b21be721d99c38e98e2b" }
+mb-steam = { git = "https://github.com/evmach-os/modbridge", rev = "d55b6885aa79f2bcc303b21be721d99c38e98e2b" }
+mb-third-person = { git = "https://github.com/evmach-os/modbridge", rev = "d55b6885aa79f2bcc303b21be721d99c38e98e2b" }
+mb-vr = { git = "https://github.com/evmach-os/modbridge", rev = "d55b6885aa79f2bcc303b21be721d99c38e98e2b" }
+mb-vr-api = { git = "https://github.com/evmach-os/modbridge", rev = "d55b6885aa79f2bcc303b21be721d99c38e98e2b" }
+mb-vr-d3d12 = { git = "https://github.com/evmach-os/modbridge", rev = "d55b6885aa79f2bcc303b21be721d99c38e98e2b" }
+mb-vr-hands = { git = "https://github.com/evmach-os/modbridge", rev = "d55b6885aa79f2bcc303b21be721d99c38e98e2b" }
+mb-vr-rules = { git = "https://github.com/evmach-os/modbridge", rev = "d55b6885aa79f2bcc303b21be721d99c38e98e2b" }
+modbridge-bridge-app = { git = "https://github.com/evmach-os/modbridge", rev = "d55b6885aa79f2bcc303b21be721d99c38e98e2b" }
+
+# --- os daqui, usados por mais de um crate do mesmo jogo ---
+mb-cyberpunk-act = { path = "conectores/cyberpunk2077/rust/act" }
+mb-cyberpunk-call = { path = "conectores/cyberpunk2077/rust/call" }
+mb-cyberpunk-camera = { path = "conectores/cyberpunk2077/rust/camera" }
+mb-cyberpunk-coop = { path = "conectores/cyberpunk2077/rust/coop" }
+mb-cyberpunk-hands = { path = "conectores/cyberpunk2077/rust/hands" }
+mb-cyberpunk-hud = { path = "conectores/cyberpunk2077/rust/hud" }
+mb-cyberpunk-reach = { path = "conectores/cyberpunk2077/rust/reach" }
+mb-cyberpunk-rtti = { path = "conectores/cyberpunk2077/rust/rtti" }
+mb-cyberpunk-stereo = { path = "conectores/cyberpunk2077/rust/stereo" }
+mb-cyberpunk-touch = { path = "conectores/cyberpunk2077/rust/touch" }
+mb-darksouls3-coop = { path = "conectores/darksouls3/rust/coop" }
+
+# --- de fora, nas versões do bridge ---
+anyhow = "1.0"
+clap = { version = "4.6", features = ["derive"] }
+futures = "0.3.34"
+png = "0.18.1"
+serde_json = "1.0"
+sha2 = "0.10.9"
+tokio = "1.54"
+tokio-util = "0.7.20"
+toml = { version = "1.2", default-features = false }
+tonic = "0.14.11"
+tracing = "0.1.45"
+windows = "0.101.0"
+windows-sys = "0.101.0"
+
+# Build release rápido . Sem LTO e com
+# vários codegen-units: compila bem mais rápido; a diferença de desempenho é desprezível aqui.
+[profile.release]
+opt-level = 3
+lto = false
+codegen-units = 16
+debug = "line-tables-only"
+strip = "debuginfo"
+incremental = true
+
+# Dependências pesadas (prost/tonic/h2) otimizadas mesmo em debug: o bridge
+# continua com latência baixa ao rodar testes e o benchmark em modo dev.
+[profile.dev.package."*"]
+opt-level = 2

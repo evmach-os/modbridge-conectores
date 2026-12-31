@@ -1,0 +1,155 @@
+# Uma tag <jogo>-v<versão> na main vira uma versão daquele conector: testa, compila, publica e refaz o catálogo (docs/VERSOES.md).
+# Rodado à mão: com um jogo, só ensaia o pacote; com "só o catálogo", o refaz com o que está publicado.
+name: Versão
+
+on:
+  push:
+    tags: ['*-v*']
+  workflow_dispatch:
+    inputs:
+      jogo:
+        description: O id do conector, para ensaiar o pacote dele sem publicar
+        type: string
+      catalogo:
+        description: Só refazer o catálogo
+        type: boolean
+        default: false
+
+concurrency:
+  group: versao-${{ github.ref }}
+
+permissions:
+  contents: read
+
+env:
+  DOTNET_NOLOGO: "true"
+  DOTNET_CLI_TELEMETRY_OPTOUT: "true"
+
+jobs:
+  tag:
+    name: Conferir o pedido
+    if: ${{ !inputs.catalogo }}
+    runs-on: ubuntu-latest
+    outputs:
+      jogo: ${{ steps.tag.outputs.jogo }}
+      versao: ${{ steps.tag.outputs.versao }}
+      previa: ${{ steps.tag.outputs.previa }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - id: tag
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          JOGO: ${{ inputs.jogo }}
+        run: |
+          if [ "$GITHUB_REF_TYPE" = tag ]; then
+            gh api --paginate "repos/$GITHUB_REPOSITORY/releases" --jq '.[].tag_name' > "$RUNNER_TEMP/publicadas"
+            python3 ferramentas/tag.py "$GITHUB_REF_NAME" --publicadas "$RUNNER_TEMP/publicadas" > "$RUNNER_TEMP/tag"
+            tee -a "$GITHUB_OUTPUT" < "$RUNNER_TEMP/tag"
+          else
+            [[ "$JOGO" =~ ^[a-z0-9]+$ && -f "conectores/$JOGO/manifest.json" ]] || { echo "::error::diga um jogo que existe"; exit 1; }
+            printf 'jogo=%s\nversao=99.0.%s\nprevia=true\n' "$JOGO" "$GITHUB_RUN_NUMBER" >> "$GITHUB_OUTPUT"
+          fi
+
+  testes:
+    name: Testes
+    needs: tag
+    uses: ./.github/workflows/ci.yml
+    with:
+      jogo: ${{ needs.tag.outputs.jogo }}
+
+  pacote:
+    name: Pacote
+    needs: tag
+    runs-on: windows-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0 # as notas são os commits desde a versão anterior
+      - uses: dtolnay/rust-toolchain@1.99.0
+      - uses: Swatinem/rust-cache@v2
+        with:
+          shared-key: pacote-${{ needs.tag.outputs.jogo }}
+          workspaces: |
+            .
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: 10.0.x
+      - uses: actions/setup-java@v5
+        with:
+          distribution: microsoft
+          java-version: "25"
+      - run: python ferramentas/pacote.py ${{ needs.tag.outputs.jogo }} ${{ needs.tag.outputs.versao }}
+      - uses: actions/upload-artifact@v5
+        with:
+          name: pacote
+          path: saida/*
+          if-no-files-found: error
+          compression-level: 0
+
+  publicar:
+    name: Publicar
+    if: github.ref_type == 'tag'
+    needs: [tag, testes, pacote]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/download-artifact@v5
+        with:
+          name: pacote
+      - shell: bash
+        run: |
+          sha256sum --check SHA256SUMS.txt
+          previa=()
+          if [ "${{ needs.tag.outputs.previa }}" = true ]; then previa=(--prerelease); fi
+          # Sem --clobber de propósito: uma versão publicada nunca muda.
+          gh release create "$GITHUB_REF_NAME" ./*.zip ./*.json SHA256SUMS.txt --verify-tag --title "${GITHUB_REF_NAME%-v*} ${GITHUB_REF_NAME##*-v}" --notes-file notas.md --latest=false "${previa[@]}"
+
+  catalogo:
+    name: Catálogo
+    needs: publicar
+    if: ${{ !cancelled() && (needs.publicar.result == 'success' || inputs.catalogo) }}
+    runs-on: windows-latest
+    # Uma por vez: duas versões ao mesmo tempo não podem gravar o mesmo número.
+    concurrency:
+      group: catalogo
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: main
+          fetch-depth: 0
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: 10.0.x
+      - name: Refazer a partir do que está publicado
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir fichas
+          gh api --paginate "repos/$GITHUB_REPOSITORY/releases" --jq '.[] | select(.draft | not) | .tag_name' > tags
+          while read -r tag; do
+            if [[ "$tag" =~ ^([a-z0-9]+)-v([0-9].*)$ ]]; then gh release download "$tag" --pattern "${BASH_REMATCH[1]}-${BASH_REMATCH[2]}.json" --dir fichas; fi
+          done < tags
+          if git fetch -q origin catalogo; then git show FETCH_HEAD:catalogo.json > antes.json; fi
+          python ferramentas/catalogo.py fichas antes.json catalogo.json
+          if [ -f antes.json ] && cmp -s antes.json catalogo.json; then echo "nada mudou"; exit 0; fi
+          # O ramo só tem este arquivo, e cada versão dele é um commit.
+          cp catalogo.json "$RUNNER_TEMP/"
+          if [ -f antes.json ]; then git worktree add -q --detach "$RUNNER_TEMP/ramo" FETCH_HEAD; else git worktree add -q --orphan -b catalogo "$RUNNER_TEMP/ramo"; fi
+          cd "$RUNNER_TEMP/ramo"
+          cp "$RUNNER_TEMP/catalogo.json" .
+          git add catalogo.json
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -qm "Catálogo ${GITHUB_REF_NAME}"
+          git push -q origin HEAD:refs/heads/catalogo

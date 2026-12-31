@@ -1,0 +1,41 @@
+{
+	"schemaVersion": 1,
+	"id": "modbridge",
+	"version": "${version}",
+	"name": "ModBridge",
+	"description": "Shim do ModBridge: conecta o Minecraft ao bridge (Game Link) e expõe jogador, mundo, NPCs, eventos, companheiro e percepção para scripts externos.",
+	"authors": [
+		"EvMach"
+	],
+	"license": "AGPL-3.0-only",
+	"icon": "assets/modbridge/icon.png",
+	"environment": "*",
+	"entrypoints": {
+		"main": [
+			"com.evmach.modbridge.ModBridgeMod"
+		],
+		"client": [
+			"com.evmach.modbridge.client.ModBridgeClient"
+		]
+	},
+	"mixins": [
+		"modbridge.mixins.json",
+		{
+			"config": "modbridge.client.mixins.json",
+			"environment": "client"
+		},
+		"modbridge.features.mixins.json",
+		{
+			"config": "modbridge.features.client.mixins.json",
+			"environment": "client"
+		}
+	],
+	"depends": {
+		"fabricloader": ">=0.20.1",
+		"minecraft": "~26.4",
+		"java": ">=25"
+	},
+	"suggests": {
+		"fabric-api": "*"
+	}
+}

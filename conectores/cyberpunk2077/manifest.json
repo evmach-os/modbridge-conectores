@@ -1,0 +1,59 @@
+{
+  "format": 1,
+  "id": "cyberpunk2077",
+  "game": "cyberpunk",
+  "name": "Cyberpunk 2077",
+  "connector": "0.0.0",
+  "needs": { "modbridge": "0.10.0", "protocol": 15 },
+  "find": { "steam": "1091500", "folder": "Cyberpunk 2077", "exe": "Cyberpunk2077.exe", "onlySteam": true },
+  "versions": [{ "label": "2.51", "file": "3.0.88.65183" }],
+  "install": { "kind": "dll", "to": "bin/x64", "proxy": "hid.dll", "files": ["hid.dll", "modbridge_cyberpunk.dll"],
+    "launch": { "vrArguments": "--launcher-skip -skipStartScreen", "unless": "mods/*/info.json" },
+    "build": {
+      "tool": "pessoas/mb-archive.exe", "from": "pessoas", "models": ".glb", "to": "archive/pc/mod", "extension": ".archive", "expansion": "archive/pc/ep1",
+      "arguments": ["--game", "{game}", "person", "{name}", "{source}", "{output}"],
+      "failed": "Íris e Kael ficaram de fora desta vez, e no lugar vem gente da cidade:"
+    }
+  },
+  "saves": { "pattern": "*.dat" },
+  "supports": {
+    "vr": true,
+    "vrOneEye": true,
+    "vrStart": true,
+    "gameDlss": true,
+    "bodyItems": false,
+    "coop": true,
+    "abilities": [
+      "player.query",
+      "player.teleport",
+      "player.inventory",
+      "player.equip",
+      "world.spawn",
+      "world.despawn",
+      "npc.query",
+      "npc.move_to",
+      "npc.follow",
+      "npc.attack",
+      "npc.look_at",
+      "npc.say",
+      "vr.status",
+      "vr.pose",
+      "vr.input",
+      "vr.haptics",
+      "vr.gesture",
+      "vr.rules"
+    ]
+  },
+  "mods": [
+    { "id": "othervr", "name": "Outro mod de VR", "text": "Dois mods de VR não funcionam juntos. Para usar o VR do ModBridge, desinstale o outro.", "files": ["bin/x64/CyberpunkVR*"], "dlls": ["dxgi.dll", "d3d12.dll", "d3d11.dll"] },
+    { "id": "red4ext", "name": "RED4ext", "text": "Costuma conviver com o ModBridge. Se o jogo não abrir, teste sem ele.", "files": ["red4ext/RED4ext.dll"], "dlls": ["winmm.dll"] },
+    { "id": "cet", "name": "Cyber Engine Tweaks", "text": "Costuma conviver com o ModBridge. Se o jogo não abrir ou a imagem falhar, teste sem ele.", "files": ["bin/x64/plugins/cyber_engine_tweaks.asi", "bin/x64/plugins/cyber_engine_tweaks"], "dlls": ["version.dll"] },
+    { "id": "vortex", "name": "Vortex", "text": "O Vortex gerencia mods nesta pasta. Se ele perguntar sobre os arquivos do ModBridge, mantenha-os.", "files": ["vortex.deployment*.json", "bin/x64/vortex.deployment*.json", "archive/pc/mod/vortex.deployment*.json", "red4ext/vortex.deployment*.json", "r6/vortex.deployment*.json"] }
+  ],
+  "words": ["cyberpunk"],
+  "gallery": true,
+  "notice": "Com o mod, você joga em VR ou no monitor.",
+  "texts": { "removed": "O jogo, os saves, os outros mods e a sua escolha entre VR e monitor ficam como estão." },
+  "screen": { "art": "faixa.svg", "note": "Em VR ou no monitor.", "dlss": "O menu do jogo fica como está. Pede uma placa RTX", "frames": "Uma imagem a mais para cada uma do jogo. A da NVIDIA pede uma RTX 40 ou mais nova. A Reprojeção é nossa, serve a qualquer placa e responde mais rápido. Use o jogo em janela ou sem bordas",
+    "removing": "O jogo, os saves, os outros mods e a sua escolha entre VR e monitor ficam." }
+}
