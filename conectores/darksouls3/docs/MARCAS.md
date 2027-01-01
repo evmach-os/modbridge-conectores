@@ -203,6 +203,7 @@ Código: `fallen.rs`. A espera e a volta numa fogueira escolhida pela sala funci
 | Lugar que vale no lugar da última fogueira (-1 = nenhum) | `GameMan + 0xAD0` |
 | Quem desenha a cena (`GameRend`, tabela `0x27D9ED0`) | `[FieldArea + 0x18]` |
 | Câmera livre do jogo: ligada (1), controles dela desligados (1), e a câmera | `GameRend + 0xE0`, `+0xE4`, `+0xE8` |
+| Há um menu aberto por cima do mundo (2; 0 = nenhum), em quem cuida deles (`MenuMan`) | `[0x4763258] + 0x54` |
 | Câmera que segue o personagem (`ChrExFollowCam`, tabela `0x279DAD0`, conta de cada quadro `0x515790`) | `[[FieldArea + 0x28] + 0x60]` |
 | Nela: inclinação e giro; mira travada (1); quanto alcança do lugar certo por quadro, e por quanto tempo ainda; por quanto tempo anda o mesmo que o personagem, sem girar em volta dele | `+0x140` e `+0x144`; `+0x2B0`; `+0x130` e `+0x134`; `+0x168` |
 | Essa câmera sai sozinha de perto das paredes (1) | `0x455BA10` |
