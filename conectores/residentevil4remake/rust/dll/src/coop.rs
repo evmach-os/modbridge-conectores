@@ -30,6 +30,7 @@ mod rescue;
 mod roles;
 mod scenes;
 mod seats;
+mod senses;
 pub mod stand;
 mod story;
 pub mod terms;
@@ -328,6 +329,7 @@ struct Friends {
     /// Quem golpeou desde a última escolha dos alvos.
     struck: HashSet<u32>,
     aims: mb_coop::Aims,
+    senses: senses::Senses,
     /// Quando cada inimigo apareceu, e se já se sabe se uma peça o segura. Só em quem hospeda.
     met: HashMap<u32, (Instant, bool)>,
     begun: Option<Instant>,
@@ -642,6 +644,9 @@ impl Club {
                 one.hand = game.weapon(b);
                 let rounds = game.rounds(b);
                 one.striking = self.gun.fired(&one.hand, rounds, doing.shooting);
+                if one.striking {
+                    self.friends.senses.shot(b.code, at);
+                }
                 if one.striking || one.attacking {
                     self.friends.struck.insert(b.code);
                 }
@@ -891,7 +896,7 @@ impl Friends {
         laps::lap("história");
         let rides = self.boats.is_aboard();
         (self.fallen).step(game, &tools.fallen, &tools.moves, me, rides);
-        self.share_out(game, &all, me);
+        self.share_out(game, tools, &all, me);
         self.climb(game, tools, &all, standing);
     }
 
@@ -1091,9 +1096,16 @@ impl Friends {
         i64::try_from(begun.elapsed().as_millis()).unwrap_or(i64::MAX)
     }
 
-    /// De quem cada inimigo deste jogo vai atrás: a regra da sala (`mb_coop::Aims`), com os pesos de um inimigo comum ou de um chefe.
-    fn choose(&mut self, game: &Remake, all: &[Being], me: &Being) -> HashMap<u64, u32> {
-        let c = game.context();
+    /// De quem cada inimigo deste jogo vai atrás: a regra da sala (`mb_coop::Aims`), com os pesos de um inimigo comum ou de um chefe, entre
+    /// as pessoas que ele percebeu.
+    fn choose(
+        &mut self,
+        game: &Remake,
+        tools: &Tools,
+        all: &[Being],
+        me: &Being,
+    ) -> HashMap<u64, u32> {
+        let (c, now) = (game.context(), Instant::now());
         let struck = std::mem::take(&mut self.struck);
         let rival = |b: &Being| mb_coop::Rival {
             id: b.code,
@@ -1102,46 +1114,69 @@ impl Friends {
             striking: struck.contains(&b.code),
         };
         let up = self.all.iter().filter(|(_, b)| !b.is_down());
-        let up = up.filter_map(|(code, _)| all.iter().find(|b| b.code == *code));
-        let mut rivals: Vec<_> = up.map(rival).collect();
+        let up = up.filter_map(|(code, f)| Some((all.iter().find(|b| b.code == *code)?, f)));
+        let ducks = |f: &Body| f.pose.flags & CROUCHED != 0;
+        let mut rivals: Vec<_> = up.map(|(b, f)| (rival(b), ducks(f))).collect();
         if !self.fallen.down {
-            rivals.push(rival(me));
+            rivals.push((rival(me), tools.body.doing(c, me.who).crouched));
         }
-        let boss = |b: &Being| (game.veil.as_ref()).is_ok_and(|v| v.is_boss(c, b.who));
+        let walker = |(r, crouched): &(mb_coop::Rival, bool)| mb_coop::Walker {
+            id: r.id,
+            at: r.at,
+            crouched: *crouched,
+        };
+        let people: Vec<_> = rivals.iter().map(walker).collect();
+        let rivals: Vec<_> = rivals.into_iter().map(|(r, _)| r).collect();
         let mine = all.iter().filter(|b| b.is == Is::Foe);
-        let mine = mine.filter(|b| !self.foes.knows(b.code));
-        let foes: Vec<_> = mine
-            .map(|b| {
-                let (at, turn) = game.place(b);
-                mb_coop::Hunter {
-                    id: b.code.into(),
-                    at,
-                    yaw: yaw(turn),
-                    health: game.life(b).map_or(0, |l| l[0]),
-                    weights: if boss(b) {
-                        mb_coop::Weights::BOSS
-                    } else {
-                        mb_coop::Weights::COMMON
-                    },
-                }
+        let mine: Vec<_> = mine
+            .filter(|b| !self.foes.knows(b.code) && !game.is_animal(b))
+            .collect();
+        let sensed = |b: &&Being| {
+            let (at, turn) = game.place(b);
+            let found = game.aware(b) == Some(true);
+            senses::Foe {
+                id: b.code,
+                at,
+                yaw: yaw(turn),
+                boss: (game.veil.as_ref()).is_ok_and(|v| v.is_boss(c, b.who)),
+                found: found.then(|| game.hunted(b, all)).flatten().map(|b| b.code),
+                told: game.told(b),
+            }
+        };
+        let foes: Vec<_> = mine.iter().map(sensed).collect();
+        let wall = |from, to| tools.rays.hit(c, from, to).is_some();
+        self.senses.step(&foes, &people, me.code, wall, now);
+        let hunters: Vec<_> = (foes.iter().zip(&mine))
+            .map(|(f, b)| mb_coop::Hunter {
+                id: f.id.into(),
+                at: f.at,
+                yaw: f.yaw,
+                health: game.life(b).map_or(0, |l| l[0]),
+                weights: if f.boss {
+                    mb_coop::Weights::BOSS
+                } else {
+                    mb_coop::Weights::COMMON
+                },
             })
             .collect();
-        self.aims.choose(&foes, &rivals, Instant::now())
+        let noticed = |foe: u64, person: u32| {
+            let foe = foes.iter().find(|f| u64::from(f.id) == foe)?;
+            self.senses.notice(foe, person, now)
+        };
+        self.aims
+            .choose_noticed(&hunters, &rivals, noticed, |_| 0.0, now)
     }
 
     /// O jogo só manda os inimigos atrás de quem joga aqui: os que escolheram um amigo são mandados atrás dele.
-    fn share_out(&mut self, game: &Remake, all: &[Being], me: &Being) {
-        let aims = self.choose(game, all, me);
+    fn share_out(&mut self, game: &Remake, tools: &Tools, all: &[Being], me: &Being) {
+        let aims = self.choose(game, tools, all, me);
         let old = std::mem::take(&mut self.prey);
         for foe in all.iter().filter(|b| b.is == Is::Foe) {
             let before = old.get(&foe.code).copied();
             let friend = aims.get(&foe.code.into()).filter(|id| **id != me.code);
             if let Some(b) = friend.and_then(|f| all.iter().find(|b| b.code == *f)) {
-                // Quem está distraído também nota um amigo ao lado dele.
-                if !game.redirect(foe, b)
-                    && game.life(foe).is_some_and(|l| l[0] > 0)
-                    && mb_coop::notices(game.place(foe).0, game.place(b).0)
-                {
+                // Quem estava distraído e viu o amigo ainda não persegue ninguém.
+                if !game.redirect(foe, b) && game.life(foe).is_some_and(|l| l[0] > 0) {
                     game.point_out(foe, b);
                 }
                 if before != Some(b.code) {
@@ -1162,6 +1197,10 @@ impl Friends {
                     foe.code
                 ));
                 game.redirect(foe, me);
+                // Perdeu o amigo de vista, e não viu quem joga aqui: não sabe de ninguém.
+                if !aims.contains_key(&foe.code.into()) {
+                    game.forget(foe, me);
+                }
             }
         }
     }
@@ -1184,6 +1223,7 @@ impl Friends {
         rescue::end();
         self.ends = mb_coop::ends::Ends::default();
         self.aims = mb_coop::Aims::default();
+        self.senses = senses::Senses::default();
         self.ladders = ladders::Ladders::default();
         self.unveil(game);
         if let Ok(nests) = &game.nests {
@@ -1335,6 +1375,7 @@ impl Engine for Hands<'_> {
     /// O tiro do amigo já vem com os movimentos dele; faltam o clarão e o som.
     fn strike(&mut self, id: u32) {
         if let Some(f) = self.friends.all.get_mut(&id) {
+            self.friends.senses.shot(id, f.pose.at);
             self.friends.struck.insert(id);
             f.shoot();
         }

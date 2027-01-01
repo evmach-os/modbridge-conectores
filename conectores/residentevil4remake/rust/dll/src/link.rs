@@ -50,6 +50,10 @@ const MELEE: i32 = 6;
 const ADD: i32 = 0;
 /// `chainsaw.HateTargetInfo.FindSourceType.FsmControl`, o do próprio jogo quando ele manda alguém notar.
 const TOLD: i32 = 7;
+/// O começo do nome dos animais em `chainsaw.CharacterKindID`: a vaca é `ch8_g3z0`.
+const ANIMAL: &str = "ch8_";
+/// As origens de quem sabe sem ter visto nem ouvido: nasceu sabendo, a cena mandou, ou entraram no lugar que ele guarda.
+const BY_DESIGN: [i32; 3] = [1, TOLD, 8];
 /// `chainsaw.HateTargetInfo.FindStateType.Finding`: daqui em diante ele viu alguém.
 const FOUND: i32 = 2;
 /// `chainsaw.ForceMoveInfo.EndType.TimeOut`: anda até chegar ou até o tempo acabar.
@@ -951,6 +955,20 @@ impl Remake {
             (at.set_prey)(c, prey, body);
         }
         true
+    }
+
+    /// Uma vaca ou outro animal: o jogo o conta entre os inimigos, e ele não ataca ninguém. Notando alguém, ele avisaria os aldeões.
+    pub fn is_animal(&self, b: &Being) -> bool {
+        let kind = (self.calls.kind)(self.context(), b.who);
+        self.kinds.get(&kind).is_some_and(|k| k.starts_with(ANIMAL))
+    }
+
+    /// Ele sabe do alvo porque o jogo quis, como num cerco, e não por ter visto ou ouvido.
+    pub fn told(&self, foe: &Being) -> bool {
+        let (c, at) = (self.context(), &self.calls);
+        let hate = self.foe(foe).ok().and_then(|h| some((at.hate)(c, h)));
+        let prey = hate.and_then(|h| some((at.prey)(c, h)));
+        prey.is_some_and(|p| BY_DESIGN.contains(&(at.source)(c, p)))
     }
 
     /// O corpo que o jogo escolheu para este inimigo perseguir.

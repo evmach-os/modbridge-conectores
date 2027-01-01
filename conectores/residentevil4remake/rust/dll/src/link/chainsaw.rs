@@ -120,6 +120,8 @@ table! {
     chase: Notice = "chainsaw.HateController", "find", [];
     prey: Get = "chainsaw.HateController", "get_CurrentTarget", [];
     prey_body: Get = "chainsaw.HateTargetInfo", "get_TargetGameObject", [];
+    /// Como ele soube do alvo (`HateTargetInfo.FindSourceType`).
+    source: Number = "chainsaw.HateTargetInfo", "get_FindSource", [];
     set_prey: Hand = "chainsaw.HateTargetInfo", "set_TargetGameObject", [];
     walk: Walk = "chainsaw.EnemyHeadUpdater", "requestForceMove",
         ["via.vec3", "chainsaw.ForceMoveInfo.EndType", "System.Single", "System.Action`1", "System.Func`1"];
