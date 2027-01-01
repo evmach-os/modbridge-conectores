@@ -92,6 +92,7 @@ static SINCE: AtomicU64 = AtomicU64::new(0);
 static UNKNOWN: AtomicU64 = AtomicU64::new(0);
 static NOTED: AtomicU64 = AtomicU64::new(0);
 static AMMO_LEFT: AtomicU64 = AtomicU64::new(1);
+pub static TEST_AMMO: AtomicUsize = AtomicUsize::new(0);
 static AMMO_ORIGINAL: AtomicUsize = AtomicUsize::new(0);
 static GIVEN: Mutex<Option<HashMap<u64, Given>>> = Mutex::new(None);
 
@@ -122,6 +123,10 @@ unsafe extern "system" fn ammo(who: usize, hand: u32) -> u32 {
     // SAFETY: gravado antes de o gancho existir; os argumentos são os do jogo.
     let count =
         unsafe { std::mem::transmute::<usize, Ammo>(AMMO_ORIGINAL.load(Acquire))(who, hand) };
+    // Quem testa dá flechas a quem não tem.
+    if cfg!(debug_assertions) && TEST_AMMO.load(Relaxed) > 0 {
+        return TEST_AMMO.load(Relaxed) as u32;
+    }
     if at == Some(MINE.load(Acquire)) {
         AMMO_LEFT.store(u64::from(count.min(999)), Release);
     }
