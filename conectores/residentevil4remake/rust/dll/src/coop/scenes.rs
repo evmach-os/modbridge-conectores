@@ -362,6 +362,18 @@ impl Scenes {
         say.then_some(SCENE_WAITS)
     }
 
+    /// Uma vez por quadro. `calls`: as cenas em que os amigos esperam, e onde. Devolve para onde levar a pessoa daqui, que já está junto de uma.
+    pub fn joins(&self, me: [f32; 3], calls: &[(Which, [f32; 3])]) -> Option<[f32; 3]> {
+        let mut state = state();
+        state.stands(me);
+        state.joins(me, calls)
+    }
+
+    /// A cena que espera aqui, para os amigos.
+    pub fn text(&self) -> Option<String> {
+        state().text()
+    }
+
     /// Uma cena espera os amigos? O que o pedido dela já mudou na história só vale quando ela começar.
     pub fn waits(&self) -> bool {
         state().waits()

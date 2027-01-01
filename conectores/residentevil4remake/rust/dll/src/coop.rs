@@ -24,6 +24,8 @@ mod moves;
 pub mod nests;
 mod pieces;
 mod quests;
+mod rescue;
+mod roles;
 mod scenes;
 mod seats;
 pub mod stand;
@@ -76,6 +78,11 @@ fn draw() -> u32 {
     let lots = std::collections::hash_map::RandomState::new();
     (lots.build_hasher().finish() as u32) >> 1 | 1
 }
+
+/// Numa cena, um amigo mais perto do que isto está dentro da pessoa daqui.
+const INSIDE_M: f32 = 1.0;
+/// Até quando um inimigo que acabou de chegar pode ser de uma peça que ainda não se leu.
+const UNSURE: std::time::Duration = std::time::Duration::from_secs(5);
 
 const RULES: Rules = Rules {
     game: GAME,
@@ -188,6 +195,10 @@ pub struct Tools {
     fallen: fallen::Calls,
     hurt: hurt::Calls,
     grips: Result<grips::Calls, String>,
+    /// Sem isto, quem segura um amigo só o solta com tiros e facadas.
+    rescue: Result<rescue::Calls, String>,
+    /// Sem isto, o inimigo que espera com um papel só age para quem hospeda.
+    roles: Result<(), String>,
     pieces: Result<pieces::Calls, String>,
     /// Sem isto, cada amigo aparece com o corpo que o jogo lhe deu.
     dress: Result<dress::Calls, String>,
@@ -229,6 +240,14 @@ impl Tools {
         }
         if let Err(why) = &self.grips {
             tell(&format!("o amigo agarrado não aparece preso: {why}"));
+        }
+        if let Err(why) = &self.rescue {
+            tell(&format!("sem o chute em quem segura um amigo: {why}"));
+        }
+        if let Err(why) = &self.roles {
+            tell(&format!(
+                "quem espera num lugar só age para quem hospeda: {why}"
+            ));
         }
         if let Err(why) = &self.dress {
             tell(&format!("cada um fica com a aparência que tem: {why}"));
@@ -287,6 +306,8 @@ struct Friends {
     refused: HashSet<u32>,
     /// Os inimigos de outro jogo que já estavam apanhando na última olhada.
     reeling: HashSet<u32>,
+    /// Quando cada inimigo apareceu, e se já se sabe se uma peça o segura. Só em quem hospeda.
+    met: HashMap<u32, (Instant, bool)>,
     begun: Option<Instant>,
     /// Como a Ashley está no jogo de quem hospeda.
     ally: Option<AllyState>,
@@ -343,6 +364,8 @@ impl Club {
                 fallen: fallen::Calls::find(types)?,
                 hurt: hurt::Calls::find(types)?,
                 grips: grips::Calls::find(types),
+                rescue: rescue::Calls::find(types),
+                roles: roles::hook(types),
                 pieces: pieces::Calls::find(types),
                 dress: dress::Calls::find(types),
                 rays: ground::Rays::find(types)?,
@@ -558,8 +581,13 @@ impl Club {
             self.friends.feel(game, &all, &self.tools);
             let things = &mut self.friends.things;
             let waiting = things.waiting(game.context(), &self.tools.things);
+            let unsure = things.is_unsure();
+            let here = |id: &u32| people.iter().any(|p| p.id == *id);
+            self.friends.met.retain(|id, _| here(id));
             for one in people.iter_mut().filter(|p| p.foe) {
                 one.waits = waiting.iter().any(|(id, _)| *id == one.id);
+                // Anunciado antes de se ler o armário dele, ele sairia no jogo do amigo com a porta fechada aqui.
+                one.waits |= self.room.is_host() && !self.friends.knows(one.id, unsure);
             }
             if let Some(one) = people.iter_mut().find(|p| p.player) {
                 one.scene = held(game, &all, &self.tools);
@@ -633,6 +661,15 @@ impl Club {
                     if self.tools.lamp.as_ref().is_ok_and(|l| l.is_lit(c, b.who)) {
                         one.asks = format!("{} {}", one.asks, lamp::word());
                     }
+                    for more in [
+                        self.friends.things.scares_text(),
+                        self.friends.scenes.text(),
+                    ]
+                    .into_iter()
+                    .flatten()
+                    {
+                        one.asks = format!("{} {more}", one.asks);
+                    }
                     if let Some(rides) = self.friends.boats.text() {
                         one.asks = format!("{} {rides}", one.asks);
                     }
@@ -680,6 +717,24 @@ impl Club {
 }
 
 impl Friends {
+    /// Já se sabe se uma peça segura este inimigo? `unsure`: falta ler alguma.
+    fn knows(&mut self, id: u32, unsure: bool) -> bool {
+        let (since, known) = self.met.entry(id).or_insert((Instant::now(), false));
+        *known |= !unsure || since.elapsed() >= UNSURE;
+        *known
+    }
+
+    /// A poucos passos da cena que um amigo acionou, a pessoa daqui já chegou: o jogo dela a aciona no lugar certo.
+    fn gather(&mut self, game: &Remake, tools: &Tools, all: &[Being], me: &Being, here: [f32; 3]) {
+        let busy = game.in_scene() || self.boats.is_aboard() || !held(game, all, tools).is_empty();
+        let up = self.all.values().filter(|b| !b.is_down() && !busy);
+        let calls: Vec<_> = up.filter_map(|b| b.calls).collect();
+        if let Some(to) = self.scenes.joins(here, &calls) {
+            game.warp(me, to, None);
+            tell("junto da cena que um amigo acionou: levado ao lugar exato dela");
+        }
+    }
+
     /// Esconde e devolve quem a sala mandou.
     fn unveil(&mut self, game: &Remake) {
         #[cfg(debug_assertions)]
@@ -753,7 +808,11 @@ impl Friends {
         let mut jobs = Vec::new();
         let others = all.iter().filter(|b| matches!(b.is, Is::Foe | Is::Partner));
         let others: Vec<_> = others.map(|b| b.who).collect();
+        let (scene, mine) = (game.in_scene(), game.place(me).0);
         for (code, body) in &mut self.all {
+            let at = body.pose.at;
+            let gap = (0..3).map(|i| (at[i] - mine[i]).powi(2)).sum::<f32>();
+            body.aside = scene && (body.aside || gap < INSIDE_M * INSIDE_M);
             if let Some(b) = all.iter().find(|b| b.code == *code && !body.is_taken()) {
                 let job = body.follow(c, tools, me.who, b.who, &others);
                 jobs.extend(job.map(|job| limbs::Job { code: *code, ..job }));
@@ -773,12 +832,20 @@ impl Friends {
             .collect();
         let here = standing.map(|me| game.place(me).0);
         self.things.step(c, &tools.things, here, &opened);
+        let up = self.all.values().filter(|b| !b.is_down());
+        let scared = up.flat_map(|b| b.scares.iter().map(|id| (*id, b.pose.at)));
+        let scared: Vec<_> = scared.collect();
+        self.things.scare(c, &tools.things, &scared);
         laps::lap("peças: o fim");
         // Onde cada amigo está no jogo dele: o corpo daqui para quando ele vai longe, e a cena o esperaria à toa.
         let up = self.all.iter().filter(|(_, b)| !b.is_down());
         let truly: Vec<_> = up
             .map(|(id, b)| room.whereabouts(*id).unwrap_or(b.pose.at))
             .collect();
+        roles::friends(&truly);
+        if let Some(here) = here {
+            self.gather(game, tools, &all, me, here);
+        }
         if let Ok(calls) = &tools.scenes
             && let Some(what) = self.scenes.step(c, calls, here, &truly)
         {
@@ -816,6 +883,7 @@ impl Friends {
     fn hold(&mut self, game: &Remake, all: &[Being], tools: &Tools) {
         let Ok(grips) = &tools.grips else { return };
         let (c, now) = (game.context(), self.now());
+        let mut holding = Vec::new();
         for (code, body) in &mut self.all {
             let Some(b) = all.iter().find(|b| b.code == *code) else {
                 continue;
@@ -864,6 +932,7 @@ impl Friends {
                     if let Some(foe) = with {
                         self.foes.taken(game, foe, &tools.foes());
                         body.taken(c, tools, b.who);
+                        holding.extend(grips.head(c, foe.who).filter(|_| together));
                     }
                 }
                 Hold::LetGo(_) => {
@@ -874,6 +943,9 @@ impl Friends {
                     tell("o amigo se soltou");
                 }
             }
+        }
+        if let Ok(rescue) = &tools.rescue {
+            rescue.set(&holding);
         }
     }
 
@@ -1010,6 +1082,9 @@ impl Friends {
     fn end(&mut self, game: &Remake, tools: &Tools) {
         let all = game.everyone();
         self.veils.end();
+        self.met.clear();
+        roles::friends(&[]);
+        rescue::end();
         self.unveil(game);
         if let Ok(nests) = &game.nests {
             nests.end();
