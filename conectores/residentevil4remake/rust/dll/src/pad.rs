@@ -236,7 +236,16 @@ fn joined(real: Gamepad) -> Gamepad {
                 // De mãos vazias, o jogo sacaria a arma sozinho.
                 let armed =
                     matches!(carry::holding(), Holding::Gun | Holding::Grenade) && !carry::busy();
-                let squeeze = if armed { squeeze } else { 0.0 };
+                // A Ashley não tem arma: fechar qualquer das mãos ergue a lanterna dela, e o gatilho a usa.
+                let unarmed = camera::unarmed();
+                let squeeze = if unarmed {
+                    let [left, right] = input.hands.each_ref().map(|h| h.squeeze);
+                    left.max(right).clamp(0.0, 1.0)
+                } else if armed {
+                    squeeze
+                } else {
+                    0.0
+                };
                 // O gatilho da mão que segura a lanterna só a liga e desliga.
                 let gun_side = usize::from(!acts::left_handed());
                 if torch::mutes(gun_side) {
@@ -265,7 +274,7 @@ fn joined(real: Gamepad) -> Gamepad {
                 // De mão vazia, o gatilho faria o jogo sacar a faca e golpear; com ela na mão, ele vira a lâmina, e quem golpeia é o
                 // movimento. E não atrapalha a arma que está voltando.
                 let bare = matches!(carry::holding(), Holding::Nothing | Holding::Knife);
-                if bare || carry::returning() {
+                if !unarmed && (bare || carry::returning()) {
                     pad.right_trigger = 0;
                 }
                 acts::apply(&mut pad);
