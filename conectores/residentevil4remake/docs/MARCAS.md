@@ -338,6 +338,15 @@ Ligou: `GmBase.onChangeGmFlag(ligada, …)` (virtual 26). *Visto no jogo* em cai
 *Visto no jogo* no pedestal da igreja (`GmChurchEmblemHolder`, 537658991): só com a marca ele ficava em `Wait`, com o botão aceso; com o passo, vai a `Moved`. As que ouvem
 (`onChangeGmFlag` com código dentro) mudam sozinhas. Em `GmBigDoor` essa função existe, mas é vazia. Antes de `get_HasInitialized`, a marca lida não vale.
 
+**Bichos** (`GmCrow`, `GmChicken`, `GmFish`, `GmMouse`): o passo `Die`. Os três primeiros fogem com `runFrom(lugar)`, e ficam no passo `Run`. *Visto no jogo*
+com corvos: dois morreram pela marca do amigo; dos dois que deviam fugir, um fugiu.
+
+**Piso da torre da vila** (`GmFallingFloorDown`, 537659602): a marca e a animação `Fall` o quebram à vista. *Visto no jogo.* `get_PlInCol` ficou falso com o Leon no alto:
+não serve para saber se há alguém em cima. A erva (1073938892) continua no alto, a 5,5 m.
+
+**Inimigo que espera com um papel:** `EnemySpawnParam.isRoleActionStart` e `isRoleActionEnd` só olham os jogadores da lista do jogo. O corpo do amigo não está nela
+(`coop/roles.rs` pergunta também por ele). Lido no código; falta testar.
+
 **Mina:** ponha o passo `Done` (4) **antes** da marca. A mina que ainda espera e se vê marcada estoura. **Armadilha de urso:** `requestSetClosed`. *Visto no jogo.*
 
 **Cuidado:** a mesma função é chamada quando a peça **carrega**, com o valor já guardado. Só conte como feito o que mudar depois de carregado.
@@ -630,7 +639,7 @@ O jogo tem mensagens de rede prontas que a campanha não usa (**lido**). Mostram
 | Susto do amigo | dano | quem leva | `body` | pronto: `coop/hurt.rs:61` |
 | **Agarrão de inimigo** | `requestGrapple`; `GrappleTarget` e `TargetJacked` | quem é agarrado | `Grab` + `Engine::perform` | **falta**: `perform` não existe no RE4 |
 | **Soltar-se do agarrão** | `requestReleaseGrapple` | quem é agarrado | `Grab` com fim | **falta** |
-| **Ajudar o amigo agarrado** | `onHitDamageFromGrappleSave` (179) | quem bate | falta peça: "soltou por ajuda" | **falta**, e ninguém trata |
+| **Ajudar o amigo agarrado** | `onHitDamageFromGrappleSave` (179) | quem bate | nenhuma: o jogo solta quem apanha de outro | falta testar: `coop/rescue.rs` dá o botão do chute (`isEnableFatal`, 182, e `getAvailableFatalType`, 184) |
 | **Chute** | `FatalKick`, ainda sem a função que o liga | quem chuta | `Grab` | **falta** |
 | **Facada fatal e pelas costas** | `forceApplyAction(KnifeKill_…)`, `StealthKill_A` | quem ataca | `Grab` | **falta** |
 | Aparar | `onHitActionSign` (106), `onParry` (192) | quem apara | `Deeds` | **falta** avisar quem comanda o inimigo |
