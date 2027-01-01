@@ -7,9 +7,9 @@ use mb_vr::math::{Fov, Pose, Quat, Vec3};
 use crate::{objects, world};
 
 /// Direita, cima, frente e lugar, de 16 em 16 bytes; depois as lentes.
-const CAMERA_AXES: usize = 0x10;
-const CAMERA_LENS: usize = 0x50;
-const CAMERA_SIZE: usize = 0x60;
+pub const CAMERA_AXES: usize = 0x10;
+pub const CAMERA_LENS: usize = 0x50;
+pub const CAMERA_SIZE: usize = 0x60;
 /// Quem está mais longe que isto ocupa poucos pontos na tela.
 const NEAR_M: f32 = 30.0;
 /// O tamanho de uma pessoa, com a arma.
@@ -19,11 +19,11 @@ const RADIUS_M: f32 = 2.0;
 pub const HEAD_M: f32 = 0.85;
 
 /// Do jogo (a frente é +Z) para os nossos eixos (a frente é -Z).
-fn flipped([x, y, z]: [f32; 3]) -> Vec3 {
+pub fn flipped([x, y, z]: [f32; 3]) -> Vec3 {
     Vec3::new(x, y, -z)
 }
 
-fn camera(block: &[u8]) -> Option<Scene> {
+pub fn camera(block: &[u8]) -> Option<Scene> {
     let row = |i: usize| -> Option<[f32; 3]> {
         let at = |k: usize| f32_at(block, CAMERA_AXES + i * 16 + k * 4);
         Some([at(0)?, at(1)?, at(2)?])
@@ -52,6 +52,7 @@ fn camera(block: &[u8]) -> Option<Scene> {
         far: Some(far),
         reversed: false,
         bodies: Vec::new(),
+        shot: None,
     })
 }
 
@@ -60,7 +61,9 @@ pub fn look() -> Option<Scene> {
     let m = &ProcessMemory;
     let field = objects::get(objects::FIELD)?;
     let world = objects::get(objects::WORLD)?;
-    let mut scene = camera(&m.block(crate::fallen::camera(m, field)?, CAMERA_SIZE)?)?;
+    let block = m.block(crate::fallen::camera(m, field)?, CAMERA_SIZE)?;
+    let mut scene = camera(&block)?;
+    scene.shot = crate::vr::shot(&block, scene.fov);
     let beings = world::read(m, world);
     // Sem ninguém, a partida ainda não começou.
     beings.first()?;

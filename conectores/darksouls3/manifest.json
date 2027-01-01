@@ -10,6 +10,9 @@
   "saves": { "pattern": "*.sl2" },
   "supports": {
     "coop": true,
+    "vr": true,
+    "vrInProgress": true,
+    "vrOneEye": true,
     "progress": 1,
     "abilities": [
       "player.query", "player.inventory", "player.equip", "player.movement", "player.look", "player.jump", "player.attack", "player.use_item",
