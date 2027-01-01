@@ -7,12 +7,14 @@
 //! cinzas dos Lordes a história pararia.
 
 use std::collections::HashMap;
+use std::sync::{Arc, Mutex, PoisonError};
 use std::time::{Duration, Instant};
 
 use mb_loader::memory::{Memory, ProcessMemory, module_base, u32_at, u64_at};
 
+use crate::chests::Chests;
 use crate::flags::Flags;
-use crate::{frame, objects, texts, treasure};
+use crate::{frame, objects, open, texts, treasure};
 
 /// O jogo entrega um lote à pessoa: (itens do mapa, lote, só no próprio mundo).
 const AWARD: u64 = 0x7C_10F0;
@@ -135,6 +137,14 @@ fn list<M: Memory>(m: &M, params: u64) -> Option<HashMap<u32, Gift>> {
     (!all.is_empty()).then_some(all)
 }
 
+/// A marca de recebido de cada lote que tem uma.
+fn marks<M: Memory>(m: &M, params: u64) -> Option<HashMap<u32, u32>> {
+    let all = lines(m, params, LOTS)?.into_iter();
+    let marked = all.filter_map(|(lot, at)| Some((lot, m.u32(at + LOT_FLAG as u64)?)));
+    let marked: HashMap<_, _> = marked.filter(|(_, flag)| *flag as i32 > 0).collect();
+    (!marked.is_empty()).then_some(marked)
+}
+
 /// Quais já foram recebidos. As marcas vêm de mil em mil: são mais de mil itens, duas vezes por segundo.
 fn received<M: Memory>(m: &M, flags: &Flags<M>, all: &HashMap<u32, Gift>) -> Vec<(u32, bool)> {
     let mut words: HashMap<u32, Option<Vec<u8>>> = HashMap::new();
@@ -156,7 +166,11 @@ fn opened() -> Option<Flags<'static, ProcessMemory>> {
 }
 
 #[derive(Default)]
-pub struct Gifts(HashMap<u32, Gift>, Late);
+pub struct Gifts(HashMap<u32, Gift>, Late, Shelf);
+
+/// Os baús, e a marca de recebido de cada lote. Vai e volta do quadro do jogo.
+#[derive(Clone, Default)]
+struct Shelf(Arc<Mutex<(HashMap<u32, u32>, Chests)>>);
 
 /// Os itens de chefe que faltam, e desde quando.
 #[derive(Default)]
@@ -218,6 +232,31 @@ impl Gifts {
     /// Carregando: o que o jogo ainda ia entregar conta de novo.
     pub fn leave(&mut self) {
         self.1.0.clear();
+    }
+
+    /// Abre os baús cujo item a pessoa já recebeu.
+    pub fn open_chests(&self) {
+        let Some(table) = objects::creator() else {
+            return;
+        };
+        let shelf = self.2.clone();
+        let _ = frame::run(table, move || {
+            let m = &ProcessMemory;
+            let (Some(all), Some(flags)) = (open::keeper(), opened()) else {
+                return;
+            };
+            let mut shelf = shelf.0.lock().unwrap_or_else(PoisonError::into_inner);
+            let (marks, chests) = &mut *shelf;
+            if marks.is_empty() {
+                let read = objects::get(objects::PARAMS).and_then(|p| self::marks(m, p));
+                *marks = read.unwrap_or_default();
+            }
+            for chest in chests.due(m, all, |lot| flags.get(*marks.get(&lot)?)) {
+                // SAFETY: isto é um quadro do jogo, com a partida aberta; a função foi conferida e o objeto, lido agora.
+                let done = unsafe { open::use_one(chest) };
+                tracing::info!("baú do objeto {}: aberto agora: {done}", chest.index);
+            }
+        });
     }
 
     /// O item de um chefe já derrotado que o jogo não entregou. A função dele confere a marca de recebido: ninguém ganha duas vezes.

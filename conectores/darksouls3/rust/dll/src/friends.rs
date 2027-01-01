@@ -11,9 +11,11 @@ use mb_loader::memory::{Memory, ProcessMemory};
 
 use crate::asks;
 use crate::doors::Doors;
+use crate::events::LADDER;
 use crate::flags::{self, BOSSES, Flags};
 use crate::params::{self, Bonfire};
 use crate::person::{self, Person};
+use crate::terms::{self, Balance};
 use crate::walk::{self, Course};
 use crate::world::{self, Being};
 use crate::{
@@ -125,7 +127,7 @@ fn creator() -> Option<u64> {
 }
 
 /// Roda dentro de um quadro do jogo.
-fn in_frame<T: Send + 'static>(work: impl FnOnce() -> T + Send + 'static) -> Result<T, String> {
+pub fn in_frame<T: Send + 'static>(work: impl FnOnce() -> T + Send + 'static) -> Result<T, String> {
     let table = objects::creator().ok_or("não achei quem cria personagens nesta versão do jogo")?;
     frame::run(table, work)
 }
@@ -336,6 +338,7 @@ pub struct Friends {
     noted: HashSet<(u32, i32)>,
     /// Desde quando cada um está preso num golpe.
     held: HashMap<u32, Instant>,
+    balance: Balance,
 }
 
 /// O que a cópia de um inimigo repete: os golpes e as mudanças de forma, de qualquer um. O chefe que se levanta com o gesto de alguém é de `wake`.
@@ -388,6 +391,10 @@ pub fn someone(b: &Being) -> Someone {
             None if b.player && world::is_scene(b.shown) => b.shown.to_string(),
             None => b.deeds.clone(),
         },
+        // O nome vem antes de a animação aparecer.
+        fixed: b.player
+            && grabbed(b).is_none()
+            && (world::is_scene(b.shown) || world::is_ladder(b.shown) || b.deeds.contains(LADDER)),
         alert: b.alert.filter(|_| b.hostile()),
         ..Someone::default()
     }
@@ -873,6 +880,22 @@ impl Engine for Friends {
 
     fn saves(&self) -> Option<String> {
         crate::saves::folder().map(|dir| dir.display().to_string())
+    }
+
+    fn worlds(&mut self) -> Vec<String> {
+        (self.beings.first()).map_or_else(Vec::new, |me| me.near.clone())
+    }
+
+    fn balance(&mut self, players: u32) -> bool {
+        self.balance.keep(&self.beings, players)
+    }
+
+    fn difficulty(&self) -> Option<String> {
+        terms::difficulty()
+    }
+
+    fn play_at(&mut self, difficulty: Option<&str>) {
+        terms::play_at(difficulty);
     }
 
     fn say(&mut self, text: &str) {

@@ -314,6 +314,21 @@ jogo (`0x486A20`) grava a versão pedida em `GameMan + 0x10`, e a DLL agora faz 
 `40000010` para `4001953` e `4001954`. A versão de cada mapa fica em `[[FieldArea + 0x10] + 0x20]`, `0x70` bytes por mapa (número em `+0x8`,
 versão em `+0x64`), e em `GameMan + 0xC6E`, 2 bytes por mapa.
 
+## A suavização de bordas (lido no executável 1.15.2; falta ver no jogo)
+
+| Onde | O quê |
+| --- | --- |
+| `0xCED9A0`, chamada a cada quadro por `0xDFDD20` | Leva as opções de imagem pedidas a quem desenha |
+| `0x23660(quem desenha, doze números)` | Recebe as opções (`+0x5320`); o quadro seguinte aplica as que mudaram (`+0x52F0`). É onde a DLL entra (`smooth.rs`) |
+| Os números | 0 textura, **1 suavização (0 ou 3)**, 2 SSAO, 3 profundidade de campo, 4 borrão, 5 sombra, 6 luz, 7 efeitos, 9 reflexo, 10 água, 11 sombreado |
+| `0xEF80A0` | Traduz o `GraphicsConfig.xml` nesses números (suavização em `+0x20` das opções lidas) |
+
+## Mapas carregados juntos
+
+`WorldChrManImp + 0x20` tem uma área por mapa (`0x138` bytes cada; o código do mapa em `[área + 0x8] + 0x8`). Só as que o jogo carregou têm
+personagens (`+0x80`). O log diz quais são cada vez que mudam: `mapas carregados: m30_00 + [m30_01]`. **Falta medir no jogo** quais ficam
+juntos em cada portão.
+
 ## Portas, atalhos e baús
 
 Não há uma tabela só: cada mapa traz a sua lista, e o jogo a guarda enquanto o mapa está carregado.
@@ -330,8 +345,22 @@ Do mapa inicial (`m40_00`):
 | 64000261 | A mesma porta, por trás | `o400005_1001` |
 | 64000250, 64000251, 64000252 | Portas da torre do sino | `o400340_1000` a `1002` |
 
-Os elevadores e baús desse mapa têm marca 0 nessa lista: quem guarda o estado deles é o roteiro do mapa (abaixo). As listas dos
+Os elevadores e baús desse mapa têm marca 0 nessa lista: o estado dos elevadores fica no roteiro do mapa (abaixo), e o do baú, na marca de
+recebido do tesouro que está dentro dele. As listas dos
 outros mapas só aparecem com eles carregados.
+
+### Abrir um baú (lido no executável 1.15.2; falta ver no jogo)
+
+| Onde | O quê |
+| --- | --- |
+| `0x27884E8` | A classe `SprjObjActOneState`, dos que se usam uma vez. Porta `0x27885B8`, vai e volta `0x2788688`, porta de um lado `0x2788758` |
+| Nela | `+0x8` posição, `+0xC` número do evento, `+0x50` corpo, `+0x54` estado (0 fechado, 3 na animação, 4 usado), `+0xA9` tipo, `+0xAC` lado |
+| `0x4BB710` | "Outro jogador usou isto", o tratamento da rede do jogo. É a que usamos (`open.rs`) |
+| Usável (linha do tipo 7) | `+0x4` peça, `+0xC` tipo: 0 uma vez, 1 porta, 2 vai e volta, 3 porta de um lado |
+| Tesouro (linha do tipo 4) | `+0x8` peça, `+0x10` lote, `+0x40` dentro de um baú |
+
+Ao carregar, o jogo cria todo baú fechado e o roteiro reabre os que a pessoa abriu. A regra (`chests.rs`): baú fechado com o tesouro já recebido se
+abre. Ela não entrega nada, e por isso o item não vem duas vezes.
 
 ### Elevadores, alavancas, paredes falsas e celas
 
@@ -455,6 +484,22 @@ Visto no jogo em 29/12/2026, com o corpo de um amigo:
 Criado aqui a pedido, ele nasce no time certo (6) e obedece ao nosso rumo, mas **sem a inteligência do jogo** (`[personagem + 0x58] + 0x320` vazio).
 Por isso `Being::hostile` não exige inteligência de quem nós criamos: exigindo, a DLL dava sempre o golpe 3000 no lugar do certo (medido em
 29/12/2026: 6 de 19 golpes iguais aos do host; depois, 26 de 26).
+
+## Mais de uma pessoa, e a jornada (lido no executável 1.15.2; falta ver no jogo)
+
+| Onde | O quê |
+| --- | --- |
+| `SoloParamRepositoryImp + 0x1588` | `MultiPlayCorrectionParam`: em cada linha, o efeito para dois, três e quatro jogadores (`+0`, `+4`, `+8`) |
+| linha do personagem `+0x1D0` | A linha dele nessa tabela |
+| `0x8856C0(personagem)` | Quem põe o efeito com a rede do jogo ligada. Só lida: ela conta as pessoas da sessão, que aqui não existe |
+| `0x88F710(quem recebe, efeito, quem dá)` | Prende um efeito. É a que usamos (`terms.rs`) |
+| `0x9FE270(lista de efeitos, tipo)` | Acaba com os de um tipo (`+0x156` na linha do efeito). O de mais jogadores é `0x11A` |
+| `0x9E4AE0([[personagem + 0x1F90] + 0x18], 1)` | Refaz a vida cheia, mantendo a proporção |
+| `GameDataMan + 0x78` | A jornada da pessoa (0 = a primeira). Vai para o save: a DLL só lê |
+| `0xE27CD0(resposta)` | Quanto a jornada multiplica (`ClearCountCorrectParam`), consultado na hora. Desviado para a de quem hospeda |
+| `0x7A1C83` | A pergunta "está nesta jornada?" dos roteiros: põe no mundo quem só existe a partir da segunda. Desviada também |
+
+Os itens (`0x7BCAA0`) e o efeito da jornada na própria pessoa (`0x8B7A10`) continuam na jornada de cada um.
 
 ## O golpe do corpo do amigo
 

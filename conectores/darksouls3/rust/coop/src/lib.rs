@@ -7,9 +7,9 @@ use std::collections::HashMap;
 use mb_shim::v1::{Value, value::Kind};
 
 pub use mb_coop::{
-    Act, Coop, Deed, Deeds, Engine, Fighter, Fights, Gaze, Grab, Line, Look, Make, Mark, Nest, Now,
-    Out, Pose, Rules, Someone, Summoned, To, Told, Topic, View, Way, Write, entity_id, nearest,
-    offered, prey,
+    Act, Aims, Coop, Deed, Deeds, Engine, Fighter, Fights, Gaze, Grab, Hunter, Line, Look, Make,
+    Mark, Nest, Now, Out, Pose, Rival, Rules, Someone, Summoned, To, Told, Topic, View, Way,
+    Weights, Write, entity_id, nearest, offered,
 };
 
 pub const GAME_ID: &str = "darksouls3";
@@ -31,6 +31,8 @@ pub fn about(capability: &str, respawn: bool) -> HashMap<String, Value> {
             ("guest_quest_items", Kind::BoolValue(false)),
             ("respawn", Kind::BoolValue(respawn)),
             ("whole_map", Kind::BoolValue(true)),
+            // A jornada (NG+) de quem hospeda. A vida com mais gente é a que o jogo já tem para cada inimigo, e por isso não há o que escolher.
+            ("difficulty", Kind::BoolValue(true)),
         ],
         _ => &[],
     };

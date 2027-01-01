@@ -13,7 +13,10 @@ pub const SPELLS: u64 = 0x460;
 pub const EFFECTS: u64 = 0x4A8;
 /// Os avisos de botão ("Descansar na fogueira").
 pub const BUTTONS: u64 = 0xAD8;
-const PEOPLE: u64 = 0x220;
+/// Os tipos de personagem.
+pub const PEOPLE: u64 = 0x220;
+/// O equilíbrio para mais de uma pessoa (`MultiPlayCorrectionParam`).
+pub const SHARES: u64 = 0x1588;
 const BONFIRES: u64 = 0xF10;
 /// Como cada tipo de personagem pensa.
 const MINDS: u64 = 0x2F8;

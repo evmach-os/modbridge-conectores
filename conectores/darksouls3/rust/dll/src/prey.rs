@@ -1,17 +1,20 @@
 //! De quem cada inimigo vai atrás. O jogo escolhe, entre os adversários que o inimigo conhece, o de maior nota, e quem joga aqui quase sempre
-//! ganha. Com um amigo no mundo, entre a pessoa e os amigos vale a regra da sala: o mais perto.
+//! ganha. Com um amigo no mundo, entre a pessoa e os amigos vale a regra da sala: distância, golpes, quem está na frente e o tempo com cada um.
 //!
 //! Só muda a escolha entre eles. Quem o inimigo ainda não viu continua sem ser alvo, e quem luta com outra criatura continua com ela.
 
 use std::collections::HashMap;
 use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering::*};
 use std::sync::{Mutex, Once, PoisonError};
+use std::time::Instant;
 
+use mb_darksouls3_coop::{Aims, Hunter, Rival, Weights};
 use mb_loader::memory::{Memory, ProcessMemory, module_base};
 
 use crate::awake::hook;
+use crate::flags::{BOSSES, is_boss};
 use crate::spent;
-use crate::world::Being;
+use crate::world::{self, Being};
 
 /// "Qual adversário é o alvo?": recebe quem o inimigo conhece e devolve o de maior nota, ou nada.
 const PICK: u64 = 0x42_13B0;
@@ -95,37 +98,45 @@ pub fn start() {
     });
 }
 
-/// De quem cada um vai atrás, com a preferência de antes: ele só troca por alguém mais perto de verdade.
-fn choose(all: &[Being], before: &HashMap<u64, u32>) -> Wanted {
+/// De quem cada um vai atrás: a regra da sala (`mb_coop::Aims`), com os pesos de um inimigo comum ou de um chefe.
+fn choose(aims: &mut Aims, all: &[Being], now: Instant) -> Wanted {
     let up = |b: &&Being| b.health[0] > 0;
-    let friends = all.iter().filter(|b| b.made && !b.hostile()).filter(up);
-    let friends: Vec<_> = friends.map(|b| (b.handle, b.position)).collect();
-    let me = all.iter().find(|b| b.player);
-    if friends.is_empty() {
+    let ours = all.iter().filter(|b| b.player || b.made && !b.hostile());
+    let ours: Vec<_> = ours.filter(up).collect();
+    if !ours.iter().any(|b| b.made) {
+        *aims = Aims::default();
         return Wanted::default();
     }
-    let place = me.filter(up).map(|b| b.position);
+    let rival = |b: &&Being| Rival {
+        id: b.handle,
+        at: b.position,
+        health: b.health[0],
+        striking: world::is_strike(b.doing),
+    };
+    let rivals: Vec<_> = ours.iter().map(rival).collect();
     let foes = all.iter().filter(|b| b.hostile()).filter(up);
-    let each = foes.filter_map(|foe| {
-        let list = foe.targets? + KNOWN;
-        let old = before.get(&list).copied();
-        let old = old.filter(|old| friends.iter().any(|(id, _)| id == old));
-        let friend = mb_darksouls3_coop::prey(foe.position, place, &friends, old, false);
-        // Quem morreu aqui não é alvo; sem amigo por perto, a escolha fica com o jogo.
-        Some((list, friend.or(me.filter(up).map(|b| b.handle))?))
-    });
-    let each = each.collect();
-    let ours = friends.iter().map(|(id, _)| *id);
+    let hunter = |b: &Being| {
+        let boss = BOSSES.iter().any(|(flag, _)| is_boss(*flag, b.kind));
+        Some(Hunter {
+            id: b.targets? + KNOWN,
+            at: b.position,
+            yaw: world::turned(b.yaw.to_degrees()),
+            health: b.health[0],
+            weights: if boss { Weights::BOSS } else { Weights::COMMON },
+        })
+    };
+    let foes: Vec<_> = foes.filter_map(hunter).collect();
     Wanted {
-        ours: ours.chain(me.map(|b| b.handle)).collect(),
-        each,
+        ours: rivals.iter().map(|r| r.id).collect(),
+        // Sem ninguém ao alcance, a escolha fica com o jogo.
+        each: aims.choose(&foes, &rivals, now),
     }
 }
 
 /// Quem está no mundo agora. Uma vez por passo.
-pub fn see(all: &[Being]) {
+pub fn see(aims: &mut Aims, all: &[Being]) {
+    let new = choose(aims, all, Instant::now());
     let mut wanted = WANTED.lock().unwrap_or_else(PoisonError::into_inner);
-    let new = choose(all, &wanted.take().unwrap_or_default().each);
     ANY.store(!new.each.is_empty(), Release);
     *wanted = Some(new);
 }

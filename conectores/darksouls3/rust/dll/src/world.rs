@@ -167,8 +167,10 @@ pub struct Being {
     pub worth: i32,
     /// Deu ou levou um golpe há pouco, posto por quem compara as leituras.
     pub fighting: bool,
-    /// O mapa onde a pessoa está, igual para todos à volta dela.
+    /// O mapa dele; o de quem foi criado a pedido é o da pessoa.
     pub place: String,
+    /// Só da pessoa: os outros mapas que o jogo tem carregados agora, com os personagens deles. Todos ficam no mesmo chão e na mesma origem.
+    pub near: Vec<String>,
     /// Só da pessoa: os últimos movimentos que o jogo mandou o corpo dela fazer, posto por quem os escuta (`events`).
     pub deeds: String,
     pub chr: u64,
@@ -263,6 +265,7 @@ pub fn being<M: Memory>(m: &M, chr: u64) -> Option<Being> {
         worth: 0,
         fighting: false,
         place: String::new(),
+        near: Vec::new(),
         deeds: String::new(),
         chr,
         event: m.ptr(modules + MODULE_EVENT),
@@ -389,12 +392,19 @@ pub fn read<M: Memory>(m: &M, world: u64) -> Vec<Being> {
             break;
         };
         let seated = seated(m, block + BLOCK_ROOM);
-        others.extend(
-            seated
-                .into_iter()
-                .filter(|p| *p != chr)
-                .filter_map(|p| being(m, p)),
-        );
+        if seated.is_empty() {
+            continue;
+        }
+        let place = map_of(m, block).map(map_name).unwrap_or_default();
+        others.extend(seated.into_iter().filter(|p| *p != chr).filter_map(|p| {
+            Some(Being {
+                place: place.clone(),
+                ..being(m, p)?
+            })
+        }));
+        if !place.is_empty() && !player.near.contains(&place) {
+            player.near.push(place);
+        }
     }
     let made = seated(m, world + WORLD_MADE).into_iter();
     others.extend(made.filter_map(|p| {
@@ -460,6 +470,9 @@ pub fn state(b: &Being) -> EntityState {
         for ((name, _), v) in ATTRIBUTES.iter().zip(p.attributes) {
             extra.insert((*name).into(), integer(v));
         }
+    }
+    if b.player && !b.near.is_empty() {
+        extra.insert("worlds".into(), string_value(&b.near.join(",")));
     }
     if !b.player {
         extra.insert("active".into(), yes(b.thinks));
@@ -596,7 +609,15 @@ pub fn hands<M: Memory>(m: &M, player: &Being) -> Option<Hands> {
 
 /// O mapa onde a pessoa está: área e parte, como em `m30_01`.
 fn map<M: Memory>(m: &M, world: u64) -> Option<(u32, u32)> {
-    let info = m.ptr(m.ptr(world + WORLD_HERE)? + BLOCK_INFO)?;
+    map_of(m, m.ptr(world + WORLD_HERE)?)
+}
+
+fn map_name((area, part): (u32, u32)) -> String {
+    format!("m{area:02}_{part:02}")
+}
+
+fn map_of<M: Memory>(m: &M, block: u64) -> Option<(u32, u32)> {
+    let info = m.ptr(block + BLOCK_INFO)?;
     let [_, _, part, area] = m.u32(info + INFO_MAP)?.to_le_bytes();
     Some((area.into(), part.into()))
 }
@@ -611,7 +632,7 @@ pub fn place_of<M: Memory>(m: &M, world: Option<u64>, texts: Option<u64>) -> Pla
     let here = world.and_then(|w| map(m, w));
     let name = (here.zip(texts)).and_then(|((area, part), t)| place_name(m, t, area, part));
     Place {
-        id: here.map_or_else(String::new, |(a, p)| format!("m{a:02}_{p:02}")),
+        id: here.map(map_name).unwrap_or_default(),
         name: name.unwrap_or_default().trim().into(),
     }
 }
@@ -816,6 +837,8 @@ pub mod tests {
         let block = blocks + BLOCK_SIZE;
         m.number(block + BLOCK_ROOM, 4);
         m.pointer(block + BLOCK_ROOM + 8, seats);
+        m.pointer(block + BLOCK_INFO, BASE + 0x1800);
+        m.number(BASE + 0x1800 + INFO_MAP, 0x1E01_0000);
         for (i, x) in [30.0, 5.0, 500.0].into_iter().enumerate() {
             let at = BASE + 0x2_0000 + i as u64 * 0x1_0000;
             someone(&m, at, 10 + i as i32, x);
@@ -833,6 +856,12 @@ pub mod tests {
         assert_eq!(me.parameters["souls"], integer(7));
         assert!(me.tags.contains(&"player".to_string()));
         assert_eq!(state(&all[1]).r#type, "c1100");
+        // O mapa sem ninguém não está carregado.
+        assert_eq!(
+            (&*all[1].place, &*all[0].near),
+            ("m30_01", &["m30_01".to_string()][..])
+        );
+        assert_eq!(me.extra["worlds"], string_value("m30_01"));
         assert!(read(&Fake::new(0x1000), WORLD).is_empty());
     }
 

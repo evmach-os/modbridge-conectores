@@ -10,6 +10,7 @@ mod asks;
 mod awake;
 mod beaten;
 mod camera;
+mod chests;
 #[cfg(debug_assertions)]
 mod console;
 mod doors;
@@ -35,10 +36,12 @@ mod saves;
 mod scene;
 mod screen;
 mod session;
+mod smooth;
 mod souls;
 mod spent;
 mod story;
 mod tale;
+mod terms;
 mod texts;
 mod treasure;
 mod victory;
@@ -129,6 +132,7 @@ fn turn_on(exe: &Path, log: &FileLog) -> Result<(), String> {
     if let Err(e) = mb_steam::start(&home, move |text| steam_log.line(text)) {
         log.line(format!("sem os convites pela Steam: {e}"));
     }
+    smooth::start(log);
     mb_menu::link::serve();
     session::start(&dir, version)?;
     let dlss_log = log.clone();

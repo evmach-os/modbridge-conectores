@@ -17,9 +17,9 @@ const LINE: usize = 0x320;
 /// O ataque físico, mágico, de fogo, de raio e de trevas.
 const ATTACK: [usize; 5] = [0x48, 0x4C, 0x50, 0x54, 0x1E4];
 /// No personagem, a lista dos efeitos presos; em cada um, a linha e o próximo.
-const EFFECTS: u64 = 0x11C8;
+pub const EFFECTS: u64 = 0x11C8;
 const FIRST: u64 = 0x08;
-const NODE_LINE: u64 = 0x68;
+pub const NODE_LINE: u64 = 0x68;
 const NODE_NEXT: u64 = 0x78;
 const MOST: usize = 128;
 
@@ -62,11 +62,15 @@ fn lines() -> Option<[u64; 2]> {
     })
 }
 
+/// Os efeitos presos neste personagem.
+pub fn nodes<M: Memory>(m: &M, chr: u64) -> impl Iterator<Item = u64> {
+    let first = m.ptr(chr + EFFECTS).and_then(|all| m.ptr(all + FIRST));
+    std::iter::successors(first, |node| m.ptr(node + NODE_NEXT)).take(MOST)
+}
+
 /// Onde, no corpo, há um efeito que aponta para `line`.
 fn find<M: Memory>(m: &M, chr: u64, line: u64) -> Vec<u64> {
-    let first = m.ptr(chr + EFFECTS).and_then(|all| m.ptr(all + FIRST));
-    std::iter::successors(first, |node| m.ptr(node + NODE_NEXT))
-        .take(MOST)
+    nodes(m, chr)
         .map(|node| node + NODE_LINE)
         .filter(|at| m.ptr(*at) == Some(line))
         .collect()
