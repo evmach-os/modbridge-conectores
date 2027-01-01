@@ -17,6 +17,14 @@ Só uma DLL nossa, em Rust, sem outros mods. Conhece a versão 1.15.2 (Steam). O
 
 Na pasta de dados: `saves\darksouls3` tem os saves, e `darksouls3` tem a configuração, o log e os arquivos da NVIDIA.
 
+## VR (em desenvolvimento)
+
+A vista fica nos olhos do personagem (`vr.rs`), presa à junta da cabeça dele, que some do corpo só nessa hora (`head.rs`). O jogo desenha uma
+imagem, maior que o monitor (`video.rs`), e a do outro olho sai da profundidade dela. O HUD vai para um painel. Numa cena do jogo ou no
+carregamento, a imagem vai para uma tela parada.
+
+Visto só com o headset simulado. Falta testar num de verdade, e em lutas, escadas, cenas e co-op. Falta fazer: os controles nas mãos.
+
 Compilar as duas:
 
 ```powershell
