@@ -8,7 +8,7 @@ use std::collections::VecDeque;
 use std::path::Path;
 use std::sync::atomic::{AtomicBool, Ordering::*};
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
-use std::time::Instant;
+use std::time::{Duration, Instant};
 
 use mb_loader::memory::{Memory, ProcessMemory, f32_at};
 use mb_vr::camera::MAX_OFFSET;
@@ -20,7 +20,7 @@ use mb_vr_d3d12::stereo::Shot;
 use mb_vr_d3d12::{Log, Options};
 
 use crate::scene::{self, flipped};
-use crate::{fallen, head, objects, screen, world};
+use crate::{asks, fallen, head, objects, screen, world};
 
 /// Da junta da cabeça, na base do crânio, aos olhos.
 const EYES: Vec3 = Vec3::new(0.0, 0.13, -0.15);
@@ -41,6 +41,48 @@ fn heading(yaw: f32) -> Quat {
 
 /// Onde a cabeça está em relação ao corpo, sem o balanço dos passos.
 static NECK: Mutex<Option<(Vec3, Instant)>> = Mutex::new(None);
+
+/// Por quanto tempo, desde que um golpe começa, o corpo é virado para a vista: depois o golpe já tem direção.
+const AIMED: Duration = Duration::from_millis(200);
+/// Mais devagar que isto, em metros por segundo, a pessoa está parada.
+const STILL: f32 = 0.3;
+
+/// Para onde o corpo deve ficar. O jogo o deixa virado para onde andou por último, e em VR a pessoa luta com o que está vendo: o golpe sai
+/// para lá, e quem defende parado defende daquele lado. Andando, quem vira o corpo é o jogo.
+struct Aim {
+    strike: i32,
+    since: Option<Instant>,
+    last: Option<([f32; 3], Instant)>,
+}
+
+static AIM: Mutex<Aim> = Mutex::new(Aim {
+    strike: -1,
+    since: None,
+    last: None,
+});
+
+impl Aim {
+    /// O corpo deve olhar para a vista neste quadro?
+    fn turns(&mut self, doing: i32, guards: bool, at: [f32; 3], now: Instant) -> bool {
+        if doing != self.strike {
+            self.strike = doing;
+            self.since = world::is_strike(doing).then_some(now);
+        }
+        let last = self.last.replace((at, now));
+        let still = last.is_some_and(|(from, then)| {
+            let passed = now.saturating_duration_since(then).as_secs_f32();
+            (from[0] - at[0]).hypot(from[2] - at[2]) <= STILL * passed
+        });
+        let begins = (self.since).is_some_and(|s| now.saturating_duration_since(s) < AIMED);
+        begins || guards && still && !world::is_strike(doing)
+    }
+}
+
+/// O giro do corpo, em radianos do jogo, para a frente de uma câmera dele; olhando quase reto para cima ou para baixo, nenhum.
+fn toward(ahead: [f32; 4]) -> Option<f32> {
+    let [x, _, z, _] = ahead;
+    (x.hypot(z) > 0.2).then(|| world::facing([0.0; 3], [x, 0.0, z]))
+}
 
 /// O que a câmera deve ter: a lente, e quanto ao lado do meio da cabeça.
 static WISH: Mutex<Option<(Fov, f32)>> = Mutex::new(None);
@@ -141,6 +183,15 @@ pub fn camera(m: &ProcessMemory, usual: u64) -> Option<Camera> {
         let planes = [at(scene::CAMERA_LENS + 8)?, at(scene::CAMERA_LENS + 12)?];
         let made = Made { head, aside, lens };
         let (axes, lens) = placed(body.position, neck, ahead, made, planes)?;
+        let guards = body.asks.is_some_and(asks::guards);
+        if lock(&AIM).turns(body.doing, guards, body.position, now)
+            && body.held.is_none()
+            && body.health[0] > 0
+            && let Some(yaw) = toward(axes[2])
+        {
+            let (at, what) = world::face(&body, yaw);
+            m.write(at, &what);
+        }
         let camera = Camera {
             axes: bytes(axes.as_flattened()),
             lens: bytes(&lens),
@@ -334,6 +385,35 @@ mod tests {
         assert!(softened(Some((STANDING, start)), to, later(0.45)).y < 1.05);
         // Depois de um carregamento, direto.
         assert_eq!(softened(Some((STANDING, start)), to, later(2.0)), to);
+    }
+
+    #[test]
+    fn the_body_turns_to_the_view_when_a_strike_begins_or_it_guards_still() {
+        const STRIKE: i32 = 23_030_000;
+        let start = Instant::now();
+        let mut aim = Aim {
+            strike: -1,
+            since: None,
+            last: None,
+        };
+        let mut at = |ms: u64, doing, guards, x: f32| {
+            let now = start + Duration::from_millis(ms);
+            aim.turns(doing, guards, [x, 0.0, 0.0], now)
+        };
+        assert!(!at(0, -1, false, 0.0), "parado, sem nada");
+        assert!(at(16, STRIKE, false, 0.0), "o golpe começa");
+        assert!(at(150, STRIKE, false, 0.1));
+        assert!(!at(300, STRIKE, true, 0.1), "o golpe já tem direção");
+        assert!(at(316, STRIKE + 10, false, 0.1), "o segundo da sequência");
+        assert!(at(1_000, -1, true, 0.1), "defende parado");
+        assert!(!at(1_016, -1, true, 0.2), "defende andando");
+    }
+
+    #[test]
+    fn the_view_and_the_body_agree_on_where_ahead_is() {
+        let s = heading(toward([1.0, 0.3, 0.0, 0.0]).unwrap()).rotate(Vec3::FORWARD);
+        assert!(s.distance(Vec3::RIGHT) < 1e-4, "{s:?}");
+        assert!(toward([0.1, -0.99, 0.0, 0.0]).is_none());
     }
 
     #[test]

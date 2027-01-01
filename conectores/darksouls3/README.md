@@ -30,3 +30,6 @@ Compilar as duas:
 ```powershell
 python ferramentas/pacote.py darksouls3   # na raiz do repositório: compila e deixa em dist/
 ```
+
+Quando um golpe começa, e quando a pessoa defende parada, o corpo vira para onde ela olha: o jogo o deixaria virado para onde andou por último.
+Com a mira travada, o próprio jogo leva o golpe ao inimigo.

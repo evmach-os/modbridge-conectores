@@ -143,6 +143,11 @@ fn asked(at: u64) -> u64 {
         .map_or(0, u64::from_le_bytes)
 }
 
+/// Quem faz estes pedidos está defendendo?
+pub fn guards(at: u64) -> bool {
+    asked(at) & 0x4 != 0
+}
+
 /// O tempo do quadro, como o jogo o passa.
 #[repr(C)]
 struct Time {
