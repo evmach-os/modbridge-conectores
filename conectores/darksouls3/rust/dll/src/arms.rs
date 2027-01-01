@@ -10,6 +10,7 @@ use std::time::Instant;
 use mb_loader::memory::{Memory, ProcessMemory, f32_at, module_base};
 use mb_vr::hands::HANDS;
 use mb_vr::math::{Pose, Quat, Vec3};
+use mb_vr_hands::bow::nocked;
 use mb_vr_hands::hand::Hand;
 use mb_vr_hands::limb::{Arm, Bone, Limb, hanging, model};
 
@@ -175,12 +176,22 @@ fn pointing(grip: Quat) -> Quat {
     grip * Quat::from_axis_angle(Vec3::RIGHT, std::f32::consts::PI)
 }
 
-/// Leva um braço à mão da pessoa, que está em `place` a partir do corpo.
-fn follow(all: &mut [Bone], s: &Skeleton, which: usize, place: Pose, weight: f32) -> Option<()> {
+/// Leva um braço à mão da pessoa, que está em `place` a partir do corpo. `wrist` = o giro do osso da mão, quando não é o do controle.
+fn follow(
+    all: &mut [Bone],
+    s: &Skeleton,
+    which: usize,
+    place: Pose,
+    wrist: Option<Quat>,
+    weight: f32,
+) -> Option<()> {
     let side = &s.sides[which];
     let turn = pointing(place.rotation);
     let palm = turn.rotate(Vec3::new(DEEP * side.hand.palm(), PALM, 0.0));
-    let to = Pose::new(place.position - palm, side.hand.wrist(turn));
+    let hers = side.hand.wrist(turn);
+    let wrist = wrist.unwrap_or(hers);
+    let palm = (wrist * hers.conjugate()).rotate(palm);
+    let to = Pose::new(place.position - palm, wrist);
     let at = |i: usize| model(all, &s.parents, i).map(|p| p.position);
     let pole = hanging(
         at(side.arm[0])?,
@@ -273,6 +284,14 @@ fn move_arms(m: &ProcessMemory, module: u64, me: u64, body: &world::Being) -> Op
     let handle = (right.zip(left).filter(|_| two && bow.is_none()))
         .and_then(|(right, left)| on_the_handle(right, left.position, state.both));
     state.both = handle.is_some();
+    // Com a corda puxada, a flecha aponta para onde vai.
+    let drawn = bow.filter(|b| b.draws()).and_then(|b| b.way());
+    let drawn = drawn.and_then(|way| {
+        let [left, right] = [0, 1].map(|i| model(&all, &s.parents, s.sides[i].arm[2]));
+        let (left, right) = (left?, right?);
+        let way = eyes.way(way, vr::heading(body.yaw));
+        nocked(right.rotation, left.position - right.position, way)
+    });
     let hands = [handle.or(left), right];
     for (which, hand) in hands.into_iter().enumerate() {
         let seen = hand.filter(|_| !busy);
@@ -281,7 +300,8 @@ fn move_arms(m: &ProcessMemory, module: u64, me: u64, body: &world::Being) -> Op
         state.weight[which] += (to - state.weight[which]).clamp(-step, step);
         if let Some(grip) = seen {
             let place = eyes.place(grip, vr::heading(body.yaw));
-            follow(&mut all, s, which, place, state.weight[which]);
+            let wrist = drawn.filter(|_| which == 1);
+            follow(&mut all, s, which, place, wrist, state.weight[which]);
         }
     }
     write(m, pose, list, &before, &all, &s.parents)

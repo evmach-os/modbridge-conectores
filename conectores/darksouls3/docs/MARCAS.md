@@ -333,6 +333,9 @@ versão em `+0x64`), e em `GameMan + 0xC6E`, 2 bytes por mapa.
 | Os números | 0 textura, **1 suavização (0 ou 3)**, 2 SSAO, 3 profundidade de campo, 4 borrão, 5 sombra, 6 luz, 7 efeitos, 9 reflexo, 10 água, 11 sombreado |
 | `0xEF80A0` | Traduz o `GraphicsConfig.xml` nesses números (suavização em `+0x20` das opções lidas) |
 
+Ela roda em listas montadas à parte, depois que o pós-processo termina e antes do HUD. Por isso o Kit copia a imagem sem o HUD de novo depois delas
+(visto no jogo): antes, a do headset ia sem suavização, e os contornos claros apareciam no painel do HUD.
+
 ## Mapas carregados juntos
 
 `WorldChrManImp + 0x20` tem uma área por mapa (`0x138` bytes cada; o código do mapa em `[área + 0x8] + 0x8`). Só as que o jogo carregou têm
