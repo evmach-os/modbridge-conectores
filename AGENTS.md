@@ -82,7 +82,7 @@ Definido por quem mantém o projeto, para qualquer computador. É uma preferênc
 
 É a regra 8 do `AGENTS.md` do ModBridge. São mods para jogar com amigos, e o processo é leve:
 
-1. Faça, teste o essencial, abra o jogo uma vez e publique como beta, quando a pessoa pedir.
+1. Faça, teste o essencial, abra o jogo uma vez e publique quando a pessoa pedir, somando 1 ao último número da versão, sem `-beta`.
 2. Teste automático só para o que quebra fácil ou já quebrou: co-op, saves, instalação e atualização.
 3. Sem lista completa, roteiro, ensaio ou bilhete obrigatórios. Uma regra para todos os parecidos continua melhor que um conserto por caso.
 4. Falhou duas vezes: pare e conte à pessoa.
