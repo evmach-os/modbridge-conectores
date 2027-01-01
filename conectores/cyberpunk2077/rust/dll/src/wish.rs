@@ -94,7 +94,7 @@ fn follow(log: &Log) {
             last = Some(Instant::now());
             let here = usize::from(!IN_VR.load(Acquire));
             mb_dlss::service::sharpen(f32::from_bits(SHARP[here].load(Acquire)));
-            if let Err(e) = crate::own_dlss::turn(OWN[here].load(Acquire), &log)
+            if let Err(e) = crate::own_dlss::turn(OWN[here].load(Acquire))
                 && !std::mem::replace(&mut own_failed, true)
             {
                 log.line(format!("DLSS do mod: vale o do jogo: {e}"));
