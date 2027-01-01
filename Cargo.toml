@@ -30,29 +30,29 @@ publish = false
 
 [workspace.dependencies]
 # --- o que é de todos: o ModBridge, preso a um commit da main dele (ferramentas/vizinho.py) ---
-mb-coop = { git = "https://github.com/evmach-os/modbridge", rev = "be3d7c5991ccec451f94aa751eb1d422d93ef618" }
-mb-d3d11 = { git = "https://github.com/evmach-os/modbridge", rev = "be3d7c5991ccec451f94aa751eb1d422d93ef618" }
-mb-d3d9 = { git = "https://github.com/evmach-os/modbridge", rev = "be3d7c5991ccec451f94aa751eb1d422d93ef618" }
-mb-dinput = { git = "https://github.com/evmach-os/modbridge", rev = "be3d7c5991ccec451f94aa751eb1d422d93ef618" }
-mb-dlss = { git = "https://github.com/evmach-os/modbridge", rev = "be3d7c5991ccec451f94aa751eb1d422d93ef618" }
-mb-framegen = { git = "https://github.com/evmach-os/modbridge", rev = "be3d7c5991ccec451f94aa751eb1d422d93ef618" }
-mb-fsr2 = { git = "https://github.com/evmach-os/modbridge", rev = "be3d7c5991ccec451f94aa751eb1d422d93ef618" }
-mb-gesture = { git = "https://github.com/evmach-os/modbridge", rev = "be3d7c5991ccec451f94aa751eb1d422d93ef618" }
-mb-latency = { git = "https://github.com/evmach-os/modbridge", rev = "be3d7c5991ccec451f94aa751eb1d422d93ef618" }
-mb-loader = { git = "https://github.com/evmach-os/modbridge", rev = "be3d7c5991ccec451f94aa751eb1d422d93ef618" }
-mb-menu = { git = "https://github.com/evmach-os/modbridge", rev = "be3d7c5991ccec451f94aa751eb1d422d93ef618" }
-mb-peer = { git = "https://github.com/evmach-os/modbridge", rev = "be3d7c5991ccec451f94aa751eb1d422d93ef618" }
-mb-proto = { git = "https://github.com/evmach-os/modbridge", rev = "be3d7c5991ccec451f94aa751eb1d422d93ef618" }
-mb-re-types = { git = "https://github.com/evmach-os/modbridge", rev = "be3d7c5991ccec451f94aa751eb1d422d93ef618" }
-mb-shim = { git = "https://github.com/evmach-os/modbridge", rev = "be3d7c5991ccec451f94aa751eb1d422d93ef618" }
-mb-steam = { git = "https://github.com/evmach-os/modbridge", rev = "be3d7c5991ccec451f94aa751eb1d422d93ef618" }
-mb-third-person = { git = "https://github.com/evmach-os/modbridge", rev = "be3d7c5991ccec451f94aa751eb1d422d93ef618" }
-mb-vr = { git = "https://github.com/evmach-os/modbridge", rev = "be3d7c5991ccec451f94aa751eb1d422d93ef618" }
-mb-vr-api = { git = "https://github.com/evmach-os/modbridge", rev = "be3d7c5991ccec451f94aa751eb1d422d93ef618" }
-mb-vr-d3d12 = { git = "https://github.com/evmach-os/modbridge", rev = "be3d7c5991ccec451f94aa751eb1d422d93ef618" }
-mb-vr-hands = { git = "https://github.com/evmach-os/modbridge", rev = "be3d7c5991ccec451f94aa751eb1d422d93ef618" }
-mb-vr-rules = { git = "https://github.com/evmach-os/modbridge", rev = "be3d7c5991ccec451f94aa751eb1d422d93ef618" }
-modbridge-bridge-app = { git = "https://github.com/evmach-os/modbridge", rev = "be3d7c5991ccec451f94aa751eb1d422d93ef618" }
+mb-coop = { git = "https://github.com/evmach-os/modbridge", rev = "4c1fc099f7427c6fe9345ade4ffaac9e25fb9203" }
+mb-d3d11 = { git = "https://github.com/evmach-os/modbridge", rev = "4c1fc099f7427c6fe9345ade4ffaac9e25fb9203" }
+mb-d3d9 = { git = "https://github.com/evmach-os/modbridge", rev = "4c1fc099f7427c6fe9345ade4ffaac9e25fb9203" }
+mb-dinput = { git = "https://github.com/evmach-os/modbridge", rev = "4c1fc099f7427c6fe9345ade4ffaac9e25fb9203" }
+mb-dlss = { git = "https://github.com/evmach-os/modbridge", rev = "4c1fc099f7427c6fe9345ade4ffaac9e25fb9203" }
+mb-framegen = { git = "https://github.com/evmach-os/modbridge", rev = "4c1fc099f7427c6fe9345ade4ffaac9e25fb9203" }
+mb-fsr2 = { git = "https://github.com/evmach-os/modbridge", rev = "4c1fc099f7427c6fe9345ade4ffaac9e25fb9203" }
+mb-gesture = { git = "https://github.com/evmach-os/modbridge", rev = "4c1fc099f7427c6fe9345ade4ffaac9e25fb9203" }
+mb-latency = { git = "https://github.com/evmach-os/modbridge", rev = "4c1fc099f7427c6fe9345ade4ffaac9e25fb9203" }
+mb-loader = { git = "https://github.com/evmach-os/modbridge", rev = "4c1fc099f7427c6fe9345ade4ffaac9e25fb9203" }
+mb-menu = { git = "https://github.com/evmach-os/modbridge", rev = "4c1fc099f7427c6fe9345ade4ffaac9e25fb9203" }
+mb-peer = { git = "https://github.com/evmach-os/modbridge", rev = "4c1fc099f7427c6fe9345ade4ffaac9e25fb9203" }
+mb-proto = { git = "https://github.com/evmach-os/modbridge", rev = "4c1fc099f7427c6fe9345ade4ffaac9e25fb9203" }
+mb-re-types = { git = "https://github.com/evmach-os/modbridge", rev = "4c1fc099f7427c6fe9345ade4ffaac9e25fb9203" }
+mb-shim = { git = "https://github.com/evmach-os/modbridge", rev = "4c1fc099f7427c6fe9345ade4ffaac9e25fb9203" }
+mb-steam = { git = "https://github.com/evmach-os/modbridge", rev = "4c1fc099f7427c6fe9345ade4ffaac9e25fb9203" }
+mb-third-person = { git = "https://github.com/evmach-os/modbridge", rev = "4c1fc099f7427c6fe9345ade4ffaac9e25fb9203" }
+mb-vr = { git = "https://github.com/evmach-os/modbridge", rev = "4c1fc099f7427c6fe9345ade4ffaac9e25fb9203" }
+mb-vr-api = { git = "https://github.com/evmach-os/modbridge", rev = "4c1fc099f7427c6fe9345ade4ffaac9e25fb9203" }
+mb-vr-d3d12 = { git = "https://github.com/evmach-os/modbridge", rev = "4c1fc099f7427c6fe9345ade4ffaac9e25fb9203" }
+mb-vr-hands = { git = "https://github.com/evmach-os/modbridge", rev = "4c1fc099f7427c6fe9345ade4ffaac9e25fb9203" }
+mb-vr-rules = { git = "https://github.com/evmach-os/modbridge", rev = "4c1fc099f7427c6fe9345ade4ffaac9e25fb9203" }
+modbridge-bridge-app = { git = "https://github.com/evmach-os/modbridge", rev = "4c1fc099f7427c6fe9345ade4ffaac9e25fb9203" }
 
 # --- os daqui, usados por mais de um crate do mesmo jogo ---
 mb-cyberpunk-act = { path = "conectores/cyberpunk2077/rust/act" }
