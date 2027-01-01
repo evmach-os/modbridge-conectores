@@ -699,8 +699,14 @@ fn run(line: &str) -> String {
                 let s = world::state(b);
                 let at = b.position;
                 format!(
-                    "{:x} {} {:?} {at:.1?} {}/{}",
-                    b.handle, s.r#type, s.name, s.health, s.max_health
+                    "{:x} {} {:?} {at:.1?} {}/{} giro {:.0} faz {}",
+                    b.handle,
+                    s.r#type,
+                    s.name,
+                    s.health,
+                    s.max_health,
+                    b.yaw.to_degrees(),
+                    b.doing
                 )
             })
             .collect::<Vec<_>>()
