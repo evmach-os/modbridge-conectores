@@ -11,6 +11,7 @@ mod catalog;
 mod dress;
 mod fallen;
 pub mod foes;
+mod gates;
 mod grips;
 mod ground;
 mod hurt;
@@ -404,11 +405,14 @@ impl Club {
         if mirror::foes_on() && game.is_playing() {
             self.villagers.step(game, &game.everyone(), &self.tools);
         }
+        let story =
+            (self.friends.scenes).undresses(self.friends.clothes.worn().is_some(), game.in_scene());
+        self.friends.clothes.in_story = story;
         // Também depois do fim da sala: a roupa da pessoa volta a ser a dela.
         if let Ok(calls) = &self.tools.dress
             && !self.friends.clothes.is_idle()
             && game.is_playing()
-            && !game.in_scene()
+            && (story || !game.in_scene())
             && let Some(me) = game.everyone().iter().find(|b| b.is == Is::Player)
         {
             self.friends.clothes.in_headset = crate::image::is_in_vr();
@@ -823,7 +827,7 @@ impl Friends {
                 Hold::Free => {}
                 // O golpe do amigo num inimigo vai pelo movimento copiado dos dois. Pedido ao jogo com o corpo dele, a facada nas costas
                 // derruba o jogo (visto em 30/12/2026).
-                Hold::Try(grab) if grab.holds => {
+                Hold::Try(grab) if grips::is_blow(grab) => {
                     if self.refused.insert(grab.number) {
                         let Grab { number, kind, .. } = grab;
                         tell(&format!(

@@ -8,7 +8,7 @@
 use std::collections::{HashMap, HashSet};
 use std::time::{Duration, Instant};
 
-use mb_coop::doors::{self, Doors, NEAR_M, Seen, Told};
+use mb_coop::doors::{self, Doors, NEAR_M, Seen, Stays, Told};
 use mb_coop::locks::{self, Locks, Rule};
 use mb_coop::turns::{Roster, spent};
 use mb_coop::{Act, Mark};
@@ -280,7 +280,8 @@ pub struct Calls {
     /// A peça já leu o que o save diz dela. Antes disso ela responde qualquer coisa.
     is_set: Is,
     far_flag: Is,
-    doors: Kinds<()>,
+    doors: Kinds<Leaf>,
+    gates: super::gates::Calls,
     /// O que leva gente dentro ([`super::boats`]).
     boats: Kinds<()>,
     /// O que só um usa de cada vez.
@@ -382,7 +383,14 @@ impl Calls {
                 set_flag: function(types, BASE, "setGmFlag", &[])?,
                 is_set: function(types, BASE, "get_HasInitialized", &[])?,
                 far_flag: function(types, FAR, "getGmFlag", &[])?,
-                doors: Kinds::of(types, [(DOOR.to_string(), ())])?,
+                doors: Kinds::of(
+                    types,
+                    [
+                        (DOOR.to_string(), Leaf::Common),
+                        (super::gates::NAME.to_string(), Leaf::Gate),
+                    ],
+                )?,
+                gates: super::gates::Calls::find(types)?,
                 boats: Kinds::of(
                     types,
                     ["chainsaw.GmBoat", "chainsaw.GmRailCar", "chainsaw.GmJetSki"]
@@ -500,7 +508,7 @@ impl Calls {
                     how,
                 });
             }
-            piece.door = piece.door.or(door.map(|()| part));
+            piece.door = piece.door.or(door.map(|leaf| (part, leaf)));
             piece.boat = piece.boat.or(boat.map(|()| part));
             piece.seat = piece.seat.or(seat.then_some(part));
             piece.lair = piece.lair.or(lair.then_some(part));
@@ -522,8 +530,12 @@ impl Calls {
     }
 
     /// Ninguém daqui abriria esta porta agora: falta a chave, a história não chegou lá, ou ela está presa pelo outro lado.
-    fn is_locked(&self, c: Object, door: Object) -> bool {
-        if (self.locked)(c, door) {
+    fn is_locked(&self, c: Object, door: Object, leaf: Leaf) -> bool {
+        let locked = match leaf {
+            Leaf::Common => (self.locked)(c, door),
+            Leaf::Gate => self.gates.is_locked(c, door),
+        };
+        if locked {
             return true;
         }
         let Some(bar) = self.bar.get(door).filter(|b| self.bars.has(*b)) else {
@@ -537,9 +549,20 @@ impl Calls {
         !sleeps && !(self.flag)(c, bar)
     }
 
+    /// Quanto está aberta, de 0 a 100.
+    fn open_by(&self, c: Object, door: Object, leaf: Leaf) -> f32 {
+        match leaf {
+            Leaf::Common => (self.value)(c, door),
+            Leaf::Gate => self.gates.value(c, door),
+        }
+    }
+
     /// Por mais um instante a porta não se fecha: o mesmo que o jogo faz enquanto alguém passa. Mandar abrir de novo a cada vez não serve: ela
     /// se fecharia no meio e ficaria batendo.
-    fn hold(&self, door: Object) {
+    fn hold(&self, door: Object, leaf: Leaf) {
+        if leaf == Leaf::Gate {
+            return self.gates.hold(door);
+        }
         if let Some(at) = self.passing.at(door) {
             // SAFETY: um sim ou não de um objeto vivo do jogo, na etapa em que ele deixa mexer no cenário.
             unsafe { std::ptr::with_exposed_provenance_mut::<u8>(at as usize).write(1) };
@@ -659,13 +682,21 @@ impl Rules {
     }
 }
 
+/// As portas que se abrem e se fecham sozinhas.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum Leaf {
+    Common,
+    /// O portão grande ([`super::gates`]).
+    Gate,
+}
+
 /// Uma peça do cenário carregado, como estava na última leitura dela.
 struct Piece {
     code: u32,
     /// Alguma parte dela é das que se dividem, pronta ou não.
     shared: bool,
     near: Option<Near>,
-    door: Option<Object>,
+    door: Option<(Object, Leaf)>,
     boat: Option<Object>,
     seat: Option<Object>,
     lair: Option<Object>,
@@ -705,6 +736,7 @@ pub struct Things {
     locks: Locks,
     /// Portas que um amigo segura abertas.
     held: HashSet<u32>,
+    gates: Stays,
     begun: Option<Instant>,
     looked: Option<Instant>,
     /// O que está longe já foi lido inteiro uma vez, e em que parte vai a leitura de agora.
@@ -740,6 +772,7 @@ impl Things {
         (self.done, self.owed, self.told) = Default::default();
         self.later.clear();
         _ = self.doors.end();
+        self.gates = Stays::default();
         (self.whole, self.turn) = Default::default();
         self.locks = Locks::default();
         self.loaded = Roster::default();
@@ -871,10 +904,10 @@ impl Things {
     }
 
     /// As portas comuns carregadas, com o número e onde estão.
-    fn doors(&self, c: Object, calls: &Calls) -> Vec<(u32, Object, [f32; 3])> {
+    fn doors(&self, c: Object, calls: &Calls) -> Vec<(u32, (Object, Leaf), [f32; 3])> {
         let one = |(core, p): (usize, &Piece)| {
             let (core, door) = (std::ptr::with_exposed_provenance_mut(core), p.door?);
-            (calls.is_still(c, core, p.code, door)).then_some(())?;
+            (calls.is_still(c, core, p.code, door.0)).then_some(())?;
             let mut at = Four([0.0; 4]);
             (calls.place)(&mut at, c, calls.spot(c, core)?);
             let [x, y, z, _] = at.0;
@@ -1111,33 +1144,53 @@ impl Things {
             }
         }
         self.finish_later(c, calls);
+        self.gates.hear(told);
         let all = self.doors(c, calls);
-        for (id, door, at) in &all {
-            if self.held.contains(id) {
-                calls.hold(*door);
+        for (id, (door, leaf), at) in &all {
+            if self.held.contains(id) || (*leaf == Leaf::Gate && self.gates.holds(*id)) {
+                calls.hold(*door, *leaf);
             }
             let seen = Seen {
                 door: *id,
-                value: (calls.value)(c, *door),
+                value: calls.open_by(c, *door, *leaf),
                 shut: SHUT,
-                side: (calls.side)(c, *door),
+                side: match leaf {
+                    Leaf::Common => (calls.side)(c, *door),
+                    Leaf::Gate => 0,
+                },
                 near: me.is_some_and(|me| is_by(*at, me)),
-                locked: calls.is_locked(c, *door),
+                locked: calls.is_locked(c, *door, *leaf),
             };
             if seen.locked && told.iter().any(|t| t.door == *id) && self.told.insert(*id) {
                 super::tell(&format!(
                     "porta {id}: aberta no jogo de um amigo e trancada aqui: fica como está"
                 ));
             }
-            match self.doors.look(seen, told, ms) {
+            let what = match leaf {
+                Leaf::Common => self.doors.look(seen, told, ms),
+                Leaf::Gate => {
+                    // Aberto, os amigos ficam sabendo; e o que eles dizem vale mesmo depois de o deles se fechar.
+                    _ = self.doors.look(seen, &[], ms);
+                    self.gates.look(seen, ms)
+                }
+            };
+            match what {
                 Some(doors::Do::Open(side)) => {
-                    (calls.open)(c, *door, side.unwrap_or(seen.side), true);
+                    match leaf {
+                        Leaf::Common => {
+                            (calls.open)(c, *door, side.unwrap_or(seen.side), true);
+                        }
+                        Leaf::Gate => calls.gates.open(c, *door),
+                    }
                     self.held.insert(*id);
                     super::tell(&format!("porta {id}: aberta por um amigo, lado {side:?}"));
                 }
                 Some(what @ (doors::Do::Close | doors::Do::GiveUp)) => {
                     self.held.remove(id);
-                    (calls.close)(c, *door);
+                    match leaf {
+                        Leaf::Common => (calls.close)(c, *door),
+                        Leaf::Gate => calls.gates.close(c, *door),
+                    }
                     let why = match what {
                         doors::Do::GiveUp => "o jogo daqui a fecha toda vez, e ela fica assim",
                         _ => "fechada por um amigo, ou trancada aqui",
@@ -1154,6 +1207,7 @@ impl Things {
     /// Fim da sala: a porta que um amigo segurava se fecha sozinha, como as outras.
     pub fn let_go(&mut self) {
         self.held.clear();
+        self.gates = Stays::default();
     }
 }
 
