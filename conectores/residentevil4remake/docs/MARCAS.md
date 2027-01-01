@@ -708,5 +708,6 @@ O jogo tem mensagens de rede prontas que a campanha não usa (**lido**). Mostram
 - **Escada que um inimigo deixou presa** (`coop/ladders.rs`): só foi visto que a marca a fecha e a abre; falta um inimigo de verdade preso nela.
 - **Inimigo que escolhe quem atacar por pontos:** visto só com a amiga simulada. O cerco, em que todos são conhecidos, só em teste automático.
 - **Botões com uma alavanca ou fresta prendendo o corpo, em VR**: só lidos e testados fora do jogo.
-- **Arpão em VR:** a vista fica parada com ele erguido (visto no jogo); falta acertar o Del Lago de verdade, e ver o vagonete e a moto aquática.
-- Quase tudo foi visto **em monitor**. Em VR, só o barco e o enigma da igreja.
+- **Arpão em VR:** a vista fica parada com ele erguido (visto no jogo); falta acertar o Del Lago de verdade, e ver a moto aquática.
+- **Lanterna da Ashley em VR** (fechar a mão a ergue, LT; o gatilho direito chega ao jogo): só lido. A personagem jogável é a `ch0_a1z0`, no meio do capítulo 9, e `requestSwitchPlayer` não leva a ela.
+- Quase tudo foi visto **em monitor**. Em VR, só o barco, o enigma da igreja e o vagonete (vista sentada nos dois olhos, 60 s equilibrado pelo analógico do headset, gatilho esquerdo ergue e o direito atira).

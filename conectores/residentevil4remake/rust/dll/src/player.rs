@@ -27,6 +27,9 @@ pub struct Players {
     /// A câmera no comando. Num veículo, ela diz se a vista é a de arma erguida.
     busy: Get,
     aimed: Is,
+    /// Que personagem é (`chainsaw.CharacterKindID`), e o número da Ashley.
+    character: Number,
+    ashley: Option<i32>,
     head_joint: Get,
     holding: Is,
     shoots: Vec<(&'static str, Is)>,
@@ -106,6 +109,9 @@ impl Players {
                 "get_IsHoldStateType",
                 Is
             ),
+            character: function!("chainsaw.CharacterContext", "get_KindID", Number),
+            ashley: (types.constants("chainsaw.CharacterKindID").into_iter())
+                .find_map(|(name, id)| (name == ASHLEY).then(|| i32::try_from(id).ok())?),
             head_joint: function!("chainsaw.MainCameraController", "get_TargetHeadJoint", Get),
             holding: function!("chainsaw.PlayerBaseContext", "get_IsHolding", Is),
             shoots: (SHOOTS.iter())
@@ -216,6 +222,11 @@ impl Players {
     /// A câmera de um golpe: agarrão, chute, golpe final. As das cenas da história são outras.
     pub fn in_blow(&self, player: &Player) -> bool {
         (self.kind)(player.context, player.chooser) == SCENES[0]
+    }
+
+    /// Joga com a Ashley: sem armas, o que se ergue e se usa é a lanterna azul.
+    pub fn unarmed(&self, player: &Player) -> bool {
+        self.ashley == Some((self.character)(player.context, player.who))
     }
 
     /// Está com a arma erguida?
@@ -356,6 +367,8 @@ fn is_carried(kind: i32) -> bool {
 }
 
 const GRIPPED: &str = "get_IsInGrappleDamage";
+/// A Ashley, quando é ela quem joga (`chainsaw.CharacterKindID`).
+const ASHLEY: &str = "ch0_a1z0";
 const JACKED: &str = "get_IsJacked";
 
 /// O que pesa num tiro recusado.
