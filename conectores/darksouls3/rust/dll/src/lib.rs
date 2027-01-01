@@ -22,6 +22,7 @@ mod friends;
 mod gentle;
 mod gifts;
 mod grab;
+mod head;
 mod levers;
 mod notice;
 mod objects;
@@ -46,12 +47,14 @@ mod texts;
 mod treasure;
 mod victory;
 mod video;
+mod vr;
 mod wake;
 mod walk;
 mod won;
 mod world;
 
 use std::path::{Path, PathBuf};
+use std::sync::OnceLock;
 
 use mb_d3d11::feed::{Marks, Options};
 use mb_loader::filelog::FileLog;
@@ -69,6 +72,8 @@ const MARKS: Marks = Marks { of: 6, index: 5 };
 const ON: u32 = 0;
 const OFF: u32 = 1;
 const PANICKED: u32 = 2;
+
+static VR: OnceLock<mb_vr_d3d12::Vr> = OnceLock::new();
 
 /// Chamada pela proxy, fora do `DllMain`.
 #[unsafe(no_mangle)]
@@ -144,9 +149,13 @@ fn turn_on(exe: &Path, log: &FileLog) -> Result<(), String> {
         head: scene::HEAD_M,
     };
     let to_log = Log::new(move |text| vr_log.line(text));
-    let mods = mb_menu::settings::of_manifest(MANIFEST, &[]);
-    if let Err(e) = mb_d3d11::service::start(&dir, options, mods, true, to_log) {
-        log.line(format!("sem os quadros gerados e a baixa latência: {e}"));
+    let vr = vr::options(&dir, to_log.clone());
+    match mb_d3d11::service::start_with_vr(&dir, options, vr, to_log) {
+        // Fica até o jogo fechar: soltar desligaria.
+        Ok(vr) => drop(VR.set(vr)),
+        Err(e) => log.line(format!(
+            "sem o VR, os quadros gerados e a baixa latência: {e}"
+        )),
     }
     #[cfg(debug_assertions)]
     console::start(log, &dir);

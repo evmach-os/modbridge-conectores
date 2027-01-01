@@ -112,6 +112,8 @@ static DUE: Mutex<Option<Option<u32>>> = Mutex::new(None);
 static VIEW: Mutex<Option<View>> = Mutex::new(None);
 /// A câmera livre está ligada por nós.
 static ENGAGED: AtomicBool = AtomicBool::new(false);
+/// Nela está a lente do headset.
+static IN_VR: AtomicBool = AtomicBool::new(false);
 /// Quem o mapa segue por nossa causa; 0 = ninguém.
 static FOLLOWED: AtomicU64 = AtomicU64::new(0);
 /// O controle da pessoa: os botões e o analógico direito.
@@ -223,14 +225,12 @@ pub fn hold(on: bool) {
 /// No próximo quadro do jogo, que só para enquanto carrega.
 fn go(place: Option<u32>) {
     *lock(&DUE) = Some(place);
-    each_frame();
+    let _ = each_frame();
 }
 
-fn each_frame() {
-    let on = objects::creator().map(|table| frame::each(table, film));
-    if !matches!(on, Some(Ok(()))) {
-        tracing::warn!("não entrei no quadro do jogo: {on:?}");
-    }
+pub fn each_frame() -> Result<(), String> {
+    let table = objects::creator().ok_or("o jogo ainda não abriu")?;
+    frame::each(table, film).inspect_err(|e| tracing::warn!("não entrei no quadro do jogo: {e}"))
 }
 
 /// O lugar que veio da sala: só uma fogueira que este jogo tem.
@@ -281,7 +281,7 @@ pub fn resting() -> Option<String> {
 pub fn watch(view: Option<View>) {
     *lock(&VIEW) = view;
     if view.is_some() {
-        each_frame();
+        let _ = each_frame();
     }
 }
 
@@ -332,10 +332,14 @@ fn film() {
         reload(place);
     }
     let view = *lock(&VIEW);
-    if view.is_none() && !ENGAGED.load(Acquire) {
+    let m = &ProcessMemory;
+    // Quem caiu e assiste ao amigo vê pela câmera da sala.
+    let eyes = (view.is_none())
+        .then(|| crate::vr::camera(m, m.ptr(objects::get(objects::FIELD)? + FIELD_CAMERA)?))
+        .flatten();
+    if view.is_none() && eyes.is_none() && !ENGAGED.load(Acquire) {
         return;
     }
-    let m = &ProcessMemory;
     if let Some(world) = objects::get(objects::WORLD)
         && let Some((at, who)) = follow(m, world, view.and_then(|v| seen(m, world, v)))
     {
@@ -345,13 +349,17 @@ fn film() {
         let field = objects::get(objects::FIELD)?;
         let rend = m.ptr(field + REND)?;
         (m.ptr(rend) == Some(module_base() + REND_TABLE)).then_some(())?;
-        let Some(axes) = view.and_then(axes) else {
+        let Some(axes) = view.and_then(axes).or(eyes.map(|e| e.axes)) else {
             m.write(rend + REND_MODE, &[0; 8]);
             ENGAGED.store(false, Release);
+            IN_VR.store(false, Release);
             return Some(());
         };
         let free = m.ptr(rend + REND_FREE)?;
-        if !ENGAGED.load(Acquire) || m.u32(rend + REND_MODE) == Some(0) {
+        let was_vr = IN_VR.swap(eyes.is_some(), AcqRel);
+        if let Some(eyes) = eyes {
+            m.write(free + LENS, &eyes.lens);
+        } else if was_vr || !ENGAGED.load(Acquire) || m.u32(rend + REND_MODE) == Some(0) {
             let lens = m.array::<16>(m.ptr(field + FIELD_CAMERA)? + LENS)?;
             m.write(free + LENS, &lens);
         }

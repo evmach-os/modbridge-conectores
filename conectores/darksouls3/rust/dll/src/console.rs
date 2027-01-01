@@ -294,6 +294,49 @@ fn class_of(at: u64) -> Option<String> {
     Some(name.replace("@NS_SPRJ@@", ""))
 }
 
+/// Anda pelos ponteiros a partir de `from` até achar quem aponta para `wanted`: um endereço, ou um texto. Devolve o caminho.
+fn reach(from: u64, wanted: &str, depth: usize) -> String {
+    const SIZE: usize = 0x800;
+    let m = &ProcessMemory;
+    let address = hex(wanted).filter(|_| wanted.starts_with("0x"));
+    let mut text = wanted.as_bytes().to_vec();
+    text.push(0);
+    let mut seen = std::collections::HashSet::from([from]);
+    let mut line = vec![(from, format!("{from:x}"))];
+    let mut found = Vec::new();
+    for _ in 0..depth {
+        for (at, path) in std::mem::take(&mut line) {
+            // Um objeto perto do fim de uma página só se lê em parte.
+            let Some(all) = [SIZE, 0x200, 0x80].iter().find_map(|n| m.block(at, *n)) else {
+                continue;
+            };
+            for (i, v) in all.as_chunks::<8>().0.iter().enumerate() {
+                let raw = u64::from_le_bytes(*v);
+                // O Havok marca o último bit dos textos que são dele.
+                let to = raw & !1;
+                if !(0x1_0000..0x7FFF_FFFF_FFFF).contains(&to) {
+                    continue;
+                }
+                let way = || format!("{path} +{:x}", i * 8);
+                let hit = match address {
+                    Some(a) => a == to,
+                    None => m.block(to, text.len()).is_some_and(|b| b == text),
+                };
+                if hit {
+                    found.push(format!("{} = {to:x}", way()));
+                    if found.len() >= 40 {
+                        return found.join("\n");
+                    }
+                } else if raw % 8 == 0 && seen.len() < 300_000 && seen.insert(to) {
+                    line.push((to, way()));
+                }
+            }
+        }
+    }
+    found.push(format!("{} objetos vistos", seen.len()));
+    found.join("\n")
+}
+
 fn in_game(work: impl FnOnce() -> String + Send + 'static) -> String {
     let done = objects::creator().map(|table| crate::frame::run(table, work));
     done.map_or_else(
@@ -599,6 +642,32 @@ fn run(line: &str) -> String {
                 frame: 0,
             });
             "gravando".into()
+        }
+        // Quem, a partir do personagem da pessoa (ou de um endereço), aponta para um texto ou 0xENDEREÇO.
+        ["acha", from, wanted, depth] => {
+            let me = || session::beings().first().map(|b| b.chr);
+            let Some(from) = (if from == "eu" { me() } else { hex(from) }) else {
+                return "sem personagem".into();
+            };
+            reach(from, wanted, depth.parse().unwrap_or(4))
+        }
+        ["numeros", at, lines] => {
+            let (at, lines) = (hex(at).unwrap_or(0), lines.parse().unwrap_or(4usize));
+            let Some(all) = ProcessMemory.block(at, lines * 16) else {
+                return "não deu para ler".into();
+            };
+            (all.as_chunks::<16>().0.iter().enumerate())
+                .map(|(i, row)| {
+                    let n = row
+                        .as_chunks::<4>()
+                        .0
+                        .iter()
+                        .map(|v| f32::from_le_bytes(*v));
+                    let n: Vec<_> = n.map(|v| format!("{v:.3}")).collect();
+                    format!("{:x}: {}", i * 16, n.join(" "))
+                })
+                .collect::<Vec<_>>()
+                .join("\n")
         }
         ["foto", path] => {
             let before = SHOTS.load(Acquire);

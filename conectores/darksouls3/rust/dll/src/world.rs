@@ -58,7 +58,7 @@ const CHR_LINE: u64 = 0x1FB0;
 const LINE_ROW: u64 = 0x08;
 const ROW_SOULS: u64 = 0x28;
 const CHR_TEAM: u64 = 0x74;
-const CHR_MODULES: u64 = 0x1F90;
+pub const CHR_MODULES: u64 = 0x1F90;
 /// Os times que lutam contra a pessoa: inimigos, chefes, personagens que se zangaram e invasores.
 const HOSTILE: [u32; 6] = [6, 7, 9, 16, 27, 29];
 const PLAYER_PROGRESS: u64 = 0x1FA0;

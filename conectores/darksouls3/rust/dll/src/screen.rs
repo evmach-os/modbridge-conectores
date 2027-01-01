@@ -39,6 +39,12 @@ pub fn is_busy(someone: bool) -> bool {
     )
 }
 
+/// A imagem é do jogo: uma cena dele, ou o carregamento. O HUD desligado não conta.
+pub fn is_shown_by_the_game() -> bool {
+    let at = [SCENES, LOADING].map(|at| module_base() + at);
+    busy(&ProcessMemory, at, None, true)
+}
+
 /// A tela de carregamento ainda se apaga por um instante depois que o mundo já roda.
 const FADES: Duration = Duration::from_secs(2);
 
