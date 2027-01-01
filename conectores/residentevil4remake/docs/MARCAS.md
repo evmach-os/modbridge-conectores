@@ -703,4 +703,7 @@ O jogo tem mensagens de rede prontas que a campanha não usa (**lido**). Mostram
 - **Porta pelo jogador, salto, janela e troca de arma pelo botão:** não consegui no roteiro.
 - **Item até o fim:** a tela abriu; não li a marca depois de fechá-la.
 - **Os nomes dos chefes** marcados como "suposto".
-- Tudo foi visto **em monitor**. Em VR, falta repetir.
+- **Escada que um inimigo deixou presa** (`coop/ladders.rs`): só foi visto que a marca a fecha e a abre; falta um inimigo de verdade preso nela.
+- **Inimigo que escolhe quem atacar por pontos** e **botões com uma alavanca ou fresta prendendo o corpo, em VR**: só lidos e testados fora do jogo.
+- **Arpão em VR:** com ele erguido, a vista gira sozinha.
+- Quase tudo foi visto **em monitor**. Em VR, só o barco e o enigma da igreja.
