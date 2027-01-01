@@ -4,7 +4,7 @@
 
 ## Lançar
 
-Com a `main` pronta e o mod provado no jogo:
+Com a `main` pronta (o que não foi visto no jogo vai dito nas notas):
 
 ```powershell
 git tag residentevil4remake-v1.4.0
