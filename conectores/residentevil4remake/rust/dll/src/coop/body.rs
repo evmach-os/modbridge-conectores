@@ -254,6 +254,12 @@ pub struct Body {
     pub rides: Option<super::boats::Other>,
     /// A peça de um só em que ele está.
     pub uses: Vec<u32>,
+    /// A cena em que ele espera a pessoa daqui, e onde.
+    pub calls: Option<(mb_coop::SceneId, [f32; 3])>,
+    /// Os bichos que fogem dele.
+    pub scares: Vec<u32>,
+    /// Numa cena da história os dois fazem o mesmo papel, no mesmo lugar: o corpo dele sai da frente.
+    pub aside: bool,
     /// O lugar dele no veículo daqui: vale mais do que o que a sala diz.
     pub seat: Option<Pose>,
     playing: Playing,
@@ -294,6 +300,9 @@ impl Body {
             area: None,
             rides: None,
             uses: Vec::new(),
+            calls: None,
+            scares: Vec::new(),
+            aside: false,
             seat: None,
             playing: Playing::default(),
             hand: None,
@@ -318,6 +327,8 @@ impl Body {
         self.area = super::area::read(what).or(self.area);
         self.rides = mb_coop::ride::Rider::read(what).map(|r| (r, mb_coop::ride::Told::read(what)));
         self.uses = mb_coop::busy::read(what);
+        self.calls = mb_coop::scene_calls(what);
+        self.scares = mb_coop::herd::read(what);
         self.lamp.lit = super::lamp::read(what);
         self.left_handed = what.split(' ').any(|p| p == LEFT_HANDED);
         let all = Heard::read(what, Instant::now());
@@ -403,7 +414,7 @@ impl Body {
             ..self.pose
         });
         all.body.put(c, body, &place)?;
-        let hidden = self.guided.is_some_and(|at| at.elapsed() >= HIDE);
+        let hidden = self.aside || self.guided.is_some_and(|at| at.elapsed() >= HIDE);
         if hidden != self.hidden {
             (all.body.draw)(c, body, !hidden);
             self.hidden = hidden;

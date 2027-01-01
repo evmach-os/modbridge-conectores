@@ -144,7 +144,7 @@ impl Calls {
         }
     }
 
-    fn head(&self, c: Object, foe: Object) -> Option<Object> {
+    pub(super) fn head(&self, c: Object, foe: Object) -> Option<Object> {
         some((self.head)(c, foe)).filter(|h| self.heads.has(*h))
     }
 

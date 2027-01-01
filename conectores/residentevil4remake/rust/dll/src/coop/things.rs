@@ -9,6 +9,7 @@ use std::collections::{HashMap, HashSet};
 use std::time::{Duration, Instant};
 
 use mb_coop::doors::{self, Doors, NEAR_M, Seen, Stays, Told};
+use mb_coop::herd::Herd;
 use mb_coop::locks::{self, Locks, Rule};
 use mb_coop::turns::{Roster, spent};
 use mb_coop::{Act, Mark};
@@ -36,6 +37,7 @@ type GetFour = extern "system-unwind" fn(*mut Four, Object, Object) -> *mut Four
 type Open = extern "system-unwind" fn(Object, Object, i32, bool);
 type FindBy = extern "system-unwind" fn(Object, u32) -> Object;
 type Switch = extern "system-unwind" fn(Object, Object, bool);
+type From = extern "system-unwind" fn(Object, Object, *const Four);
 type Plays = extern "system-unwind" fn(Object, Object, Object, Object, Object);
 
 /// Como uma peça fica feita à vista de quem não a fez. Ligar a marca não basta: ela apaga o botão da peça, e uma porta marcada que não se
@@ -83,17 +85,23 @@ const ONCE: &[(&str, How)] = &[
     ("GmCesspoolStick", Step("Break")),
     ("GmCh1d3z0Nest", Step("Break")),
     ("GmChain", Flag),
+    // Os bichos: morto num jogo, morto em todos, e cada um acha o que ele deixa.
+    ("GmChicken", Step("Die")),
     ("GmChurchEmblemHolder", Step("Moved")),
     ("GmCorrelatedShutterBase", Flag),
     ("GmCrank", Flag),
     ("GmCrestDoorPadlock", Flag),
     ("GmCrestPuzzleDoor", Step("Opened")),
+    ("GmCrow", Step("Die")),
     ("GmDogCaughtInTrap", Flag),
     ("GmDoorLockBase", Flag),
     ("GmDoorPryopen", Play("End")),
     // Do Leon com a Ashley: neste passo o jogo a põe no fim do movimento, sem os dois.
     ("GmDoubleInteract", Step("Cleared")),
     ("GmDrawbridge", Later),
+    // O da torre da vila: inteiro num jogo e caído no outro, os dois deixavam de ver a mesma torre.
+    ("GmFallingFloorDown", Play("Fall")),
+    ("GmFish", Step("Die")),
     ("GmFlagLever", Flag),
     ("GmFoldableLadder", Flag),
     ("GmHeptaPuzzle", Step("Cleared")),
@@ -103,6 +111,7 @@ const ONCE: &[(&str, How)] = &[
     ("GmLockWall", Flag),
     ("GmMotionDoor", Acts(OPENS)),
     ("GmMotionHatch", Play("Fsm_Open")),
+    ("GmMouse", Step("Die")),
     ("GmOneShotDialLock", Flag),
     ("GmPedestalLinkedDoor", Flag),
     ("GmPowerSupplyLever", Flag),
@@ -161,7 +170,8 @@ const HOLDERS: &[&str] = &[
 /// mordida: o golpe já valeu no jogo de quem estava nela.
 ///
 /// De fora, de propósito: o que liga e desliga sozinho (`GmLaserTrap`, `GmWallTrap`, `GmDrillTrap`, `GmIceAxeTrapControll`), a cena de uma
-/// pessoa só (`GmQTELaserTrap` e as filhas) e o piso que cai sob quem pisa (`GmFallingFloorTrap`, `GmFallingFloorTrap2`).
+/// pessoa só (`GmQTELaserTrap` e as filhas) e a
+/// armadilha do piso que derruba quem pisa (`GmFallingFloorTrap`, `GmFallingFloorTrap2`).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum Trap {
     Mine,
@@ -256,6 +266,31 @@ impl How {
     }
 }
 
+/// Os que fogem de quem chega perto: o passo em que estão, o da fuga, e a função que os assusta.
+const HERDS: [&str; 3] = ["GmCrow", "GmChicken", "GmFish"];
+
+#[derive(Clone, Copy)]
+struct Beast {
+    step: Number,
+    runs: i32,
+    flee: From,
+}
+
+impl Beast {
+    fn find(types: &Db, class: &str) -> Result<Self, String> {
+        let all = types.constants(&format!("{class}.RoutineType"));
+        let runs = all.iter().find(|(n, _)| n == "Run").map(|(_, n)| *n as i32);
+        // SAFETY: as assinaturas são as que o banco diz, no formato do motor.
+        unsafe {
+            Ok(Self {
+                step: function(types, class, "get_Routine", &[])?,
+                runs: runs.ok_or_else(|| format!("{class}: não achei a fuga"))?,
+                flee: function(types, class, "runFrom", &[])?,
+            })
+        }
+    }
+}
+
 /// O tipo de coisa, nos três bits de cima do número (`ContextID.EntityCategory`).
 const GIMMICK: u32 = 1;
 const ITEM: u32 = 2;
@@ -288,6 +323,8 @@ pub struct Calls {
     pub(super) seats: Result<super::seats::Calls, String>,
     /// O que guarda um inimigo à espera.
     lairs: Result<lairs::Calls, String>,
+    /// Sem isto, os bichos fogem só no jogo de quem os assustou.
+    beasts: Option<Kinds<Beast>>,
     shared: Kinds<Kind>,
     mine: Number,
     set_mine: SetNumber,
@@ -399,6 +436,13 @@ impl Calls {
                 seats: super::seats::Calls::find(types),
                 lairs: lairs::Calls::find(types)
                     .inspect_err(|e| super::tell(&format!("inimigos à espera: {e}"))),
+                beasts: {
+                    let one = |n: &&str| Ok((named(n), Beast::find(types, &named(n))?));
+                    let all: Result<Vec<_>, String> = HERDS.iter().map(one).collect();
+                    let all = all.and_then(|all| Kinds::of(types, all));
+                    all.inspect_err(|e| super::tell(&format!("os bichos: {e}")))
+                        .ok()
+                },
                 shared: Kinds::of(types, once.chain(holders).chain(traps))?,
                 mine: function(types, MINE, "get_Routine", &[])?,
                 set_mine: function(types, MINE, "set_Routine", &[])?,
@@ -482,6 +526,8 @@ impl Calls {
             boat: None,
             seat: None,
             lair: None,
+            early: false,
+            beast: None,
         };
         some((self.core_context)(c, core))?;
         for part in array(self.parts.get(core)?).into_iter().filter_map(some) {
@@ -490,10 +536,13 @@ impl Calls {
             let lair = self.lairs.as_ref().is_ok_and(|l| l.is_one(part));
             piece.shared |= shared.is_some();
             let seat = self.seats.as_ref().is_ok_and(|s| s.is_one(part));
+            let beast = self.beasts.as_ref().and_then(|b| b.find(part));
             let none = shared.is_none() && door.is_none() && boat.is_none() && !lair && !seat;
             if none || !(self.is_set)(c, part) {
+                piece.early |= lair;
                 continue;
             }
+            piece.beast = piece.beast.or(beast.map(|beast| (part, beast)));
             if let Some(Kind { door, trap, how }) = shared {
                 let how = match how {
                     Way::Act { .. } if self.others_door.has(part) => Way::Flag,
@@ -700,6 +749,9 @@ struct Piece {
     boat: Option<Object>,
     seat: Option<Object>,
     lair: Option<Object>,
+    /// Guarda um inimigo, e ainda não está pronta: não se sabe qual.
+    early: bool,
+    beast: Option<(Object, Beast)>,
 }
 
 // SAFETY: são só endereços; quem os usa é a etapa do jogo, que confere antes se ainda são desta peça (`Calls::is_still`).
@@ -751,6 +803,7 @@ pub struct Things {
     /// Os itens-chave da partida: qual é, e se já foi pego.
     prizes: HashMap<u32, (i32, bool)>,
     item_turn: usize,
+    herd: Herd,
 }
 
 /// Em quantos pedaços se leem as coisas do mapa inteiro e os itens. Num quadro vão tantos quantos couberem no tempo.
@@ -894,6 +947,38 @@ impl Things {
         self.loaded.iter().filter_map(one).collect()
     }
 
+    /// Falta ler alguma peça que chegou agora: um inimigo novo pode ser de uma delas.
+    pub(super) fn is_unsure(&self) -> bool {
+        self.whole && !(self.loaded.is_whole() && self.loaded.iter().all(|(_, p)| !p.early))
+    }
+
+    /// Os bichos carregados: os que um amigo assustou fogem dele aqui também.
+    pub(super) fn scare(&mut self, c: Object, calls: &Calls, told: &[(u32, [f32; 3])]) {
+        self.meet(c, calls);
+        let one = |(core, p): (usize, &Piece)| {
+            let (part, beast) = p.beast?;
+            let core = std::ptr::with_exposed_provenance_mut(core);
+            (calls.is_still(c, core, p.code, part)).then_some((p.code, part, beast))
+        };
+        let all: Vec<_> = self.loaded.iter().filter_map(one).collect();
+        let seen: Vec<_> = (all.iter())
+            .map(|(code, part, beast)| (*code, (beast.step)(c, *part) == beast.runs))
+            .collect();
+        let ids: Vec<_> = told.iter().map(|(id, _)| *id).collect();
+        for id in self.herd.step(&seen, &ids, Instant::now()) {
+            let from = told.iter().find(|(n, _)| *n == id).map(|(_, at)| *at);
+            let who = all.iter().find(|(code, ..)| *code == id);
+            if let (Some([x, y, z]), Some((_, part, beast))) = (from, who) {
+                (beast.flee)(c, *part, &Four([x, y, z, 0.0]));
+            }
+        }
+    }
+
+    /// Os que fogem da pessoa daqui, para os amigos.
+    pub(super) fn scares_text(&self) -> Option<String> {
+        self.herd.text(Instant::now())
+    }
+
     /// Solta um deles, como se a pessoa daqui tivesse chegado à peça.
     pub(super) fn release(&mut self, c: Object, calls: &Calls, who: u32) -> bool {
         let all = self.waiting(c, calls);
@@ -979,8 +1064,7 @@ impl Things {
     ) -> Vec<Mark> {
         let mut found: HashMap<u32, (String, bool)> = HashMap::new();
         self.meet(c, calls);
-        // O que um amigo fez e não se divide: o piso que cai sob quem pisa, por exemplo, só cai no jogo de quem pisou, para o que está em
-        // cima dele continuar ao alcance dos outros.
+        // O que um amigo fez e não se divide.
         let told = &mut self.told;
         for (_, Piece { code, shared, .. }) in self.loaded.iter() {
             let alone = !shared && self.owed.contains(code) && !self.locks.has(*code);
@@ -1379,9 +1463,17 @@ mod tests {
     }
 
     #[test]
-    fn a_floor_falls_only_for_who_steps_on_it() {
-        for own in ["GmFallingFloorDown", "GmFallingFloorTrap", "GmBreakStage"] {
+    fn a_floor_that_stays_fallen_falls_for_all_and_a_trap_only_for_who_steps_on_it() {
+        assert!(ONCE.contains(&("GmFallingFloorDown", Play("Fall"))));
+        for own in ["GmFallingFloorTrap", "GmBreakStage"] {
             assert!(!is_once(own) && !HOLDERS.contains(&own), "{own}");
+        }
+    }
+
+    #[test]
+    fn a_beast_dead_in_one_game_is_dead_in_all_without_a_word() {
+        for beast in HERDS.iter().chain(&["GmMouse"]) {
+            assert!(ONCE.contains(&(*beast, Step("Die"))) && !is_door(beast));
         }
     }
 

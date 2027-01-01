@@ -40,6 +40,9 @@ const LAIRS: &[(&str, &str, u32, Out)] = &[
     ("GmAppearanceDoor", "_EnemyContextID", 2, Out::Shared),
 ];
 
+/// A última parte da espera do armário: o jogo já pôs o inimigo dentro. `_IsJack`, que parecia dizer isso, é só uma opção da peça.
+const SHUT_IN: u32 = 3;
+
 /// Uma classe dessas, com os campos dela.
 #[derive(Clone, Copy)]
 struct Lair {
@@ -49,8 +52,6 @@ struct Lair {
     part: Option<Slot>,
     /// O passo da classe de cima, no duto e no monte: 0 = ainda junta a peça e o inimigo, 1 = pronta, 2 = acabou.
     base: Option<Slot>,
-    /// No armário: ele já está preso à peça.
-    held: Option<Slot>,
     motion: Option<Slot>,
     last: u32,
     out: Out,
@@ -67,6 +68,7 @@ pub struct Calls {
 struct Now {
     routine: u32,
     base: Option<u32>,
+    /// No armário: ele já está dentro, e a peça parada à espera.
     held: Option<bool>,
 }
 
@@ -92,13 +94,12 @@ impl Calls {
                 routine: slot("_Routine")?,
                 part,
                 base: slot("_BaseRoutine").ok(),
-                held: slot("_IsJack").ok(),
                 motion: slot("_Motion").ok(),
                 last,
                 out,
             };
             let lacks = match out {
-                Out::Moves => part.is_none() || lair.held.is_none() || lair.motion.is_none(),
+                Out::Moves => part.is_none() || lair.motion.is_none(),
                 Out::Steps => part.is_none() || lair.base.is_none(),
                 Out::Bursts | Out::Shared => false,
             };
@@ -147,8 +148,8 @@ impl Calls {
                 Some(slot) => Some(number(slot)?),
                 None => None,
             },
-            held: match lair.held {
-                Some(slot) => Some(number(slot)? & 0xff != 0),
+            held: match lair.part.filter(|_| lair.out == Out::Moves) {
+                Some(part) => Some(number(part)? == SHUT_IN),
                 None => None,
             },
         })
