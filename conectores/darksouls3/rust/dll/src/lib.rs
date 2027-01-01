@@ -25,6 +25,7 @@ mod gifts;
 mod grab;
 mod hands;
 mod head;
+mod kinds;
 mod levers;
 mod notice;
 mod objects;

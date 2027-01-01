@@ -52,6 +52,11 @@ const EASE: f32 = 0.15;
 /// Do osso da mão à palma, onde fica o controle: à frente, e para dentro.
 const PALM: f32 = 0.08;
 const DEEP: f32 = 0.02;
+/// Com a arma nas duas mãos, a esquerda a segura a esta distância da direita, para o lado do pomo.
+const APART: f32 = 0.12;
+/// Ela vai ao cabo com a mão da pessoa a menos disto dele, e o solta a mais disto.
+const GRABS: f32 = 0.25;
+const LETS_GO: f32 = 0.4;
 
 /// Um osso do jogo nos nossos eixos, e de volta.
 fn mirrored(mut bone: Bone) -> Bone {
@@ -187,8 +192,18 @@ fn follow(all: &mut [Bone], s: &Skeleton, which: usize, place: Pose, weight: f32
     limb.follow(all, &s.parents, to, pole, weight)
 }
 
+/// Onde fica a mão esquerda numa arma das duas mãos, com a pessoa a segurar o cabo. `None` = ela está longe dele, e a mão é livre.
+fn on_the_handle(right: Pose, left: Vec3, held: bool) -> Option<Pose> {
+    let back = right.rotation.rotate(-Vec3::FORWARD) * APART;
+    let place = Pose::new(right.position + back, right.rotation);
+    let far = (left - place.position).length();
+    (far < if held { LETS_GO } else { GRABS }).then_some(place)
+}
+
 #[derive(Default)]
 struct State {
+    /// A mão esquerda está no cabo da arma da direita.
+    both: bool,
     skeleton: Option<Skeleton>,
     /// Um esqueleto em que os braços não foram achados.
     unknown: u64,
@@ -211,7 +226,7 @@ fn pose_of<M: Memory>(m: &M, module: u64) -> Option<u64> {
     Some(m.ptr(module + IMPORTER)? + POSE)
 }
 
-fn move_arms(m: &ProcessMemory, module: u64, body: &world::Being) -> Option<()> {
+fn move_arms(m: &ProcessMemory, module: u64, me: u64, body: &world::Being) -> Option<()> {
     let input = HANDS.read();
     let eyes = vr::eyes();
     let mut state = STATE.lock().unwrap_or_else(PoisonError::into_inner);
@@ -246,14 +261,20 @@ fn move_arms(m: &ProcessMemory, module: u64, body: &world::Being) -> Option<()> 
     let mut all = bones(&m.block(list, count * JOINT_SIZE)?);
     let before = all.clone();
     let busy = is_busy(body);
-    for which in 0..2 {
-        let hand = &input.hands[which];
-        let seen = hand.grip.filter(|_| !busy);
+    let two = world::hands_of(m, me)
+        .is_some_and(|(_, grasp)| matches!(grasp, world::BOTH_ON_LEFT | world::BOTH_ON_RIGHT));
+    let [left, right] = [0, 1].map(|i| input.hands[i].grip.map(|g| g.pose));
+    let handle = (right.zip(left).filter(|_| two))
+        .and_then(|(right, left)| on_the_handle(right, left.position, state.both));
+    state.both = handle.is_some();
+    let hands = [handle.or(left), right];
+    for (which, hand) in hands.into_iter().enumerate() {
+        let seen = hand.filter(|_| !busy);
         let to = if seen.is_some() { 1.0 } else { 0.0 };
         let step = passed / EASE;
         state.weight[which] += (to - state.weight[which]).clamp(-step, step);
         if let Some(grip) = seen {
-            let place = eyes.place(grip.pose, vr::heading(body.yaw));
+            let place = eyes.place(grip, vr::heading(body.yaw));
             follow(&mut all, s, which, place, state.weight[which]);
         }
     }
@@ -300,7 +321,7 @@ unsafe extern "system" fn animate(module: usize) {
         return;
     };
     if let Some(body) = world::being(m, me) {
-        move_arms(m, module as u64, &body);
+        move_arms(m, module as u64, me, &body);
         swings::each_frame(m, module as u64, &body);
     }
 }
@@ -369,6 +390,24 @@ mod tests {
         assert_eq!(bones(&raw(bone)), [bone]);
         assert_eq!(mirrored(mirrored(bone)), bone);
         assert_eq!(mirrored(bone).position[0], -1.0);
+    }
+
+    #[test]
+    fn the_left_hand_takes_the_handle_when_it_is_near() {
+        // A lâmina em pé: o pomo fica embaixo.
+        let up = Quat::from_axis_angle(Vec3::RIGHT, std::f32::consts::FRAC_PI_2);
+        let near = |a: Vec3, b: Vec3| a.distance(b) < 1e-5;
+        let right = Pose::new(Vec3::new(0.2, 1.2, -0.4), up);
+        let near_it = Vec3::new(0.1, 1.05, -0.4);
+        let place = on_the_handle(right, near_it, false).unwrap();
+        assert!(near(place.position, Vec3::new(0.2, 1.2 - APART, -0.4)));
+        let farther = Vec3::new(-0.1, 1.08, -0.3);
+        assert!(on_the_handle(right, farther, false).is_none());
+        assert!(
+            on_the_handle(right, farther, true).is_some(),
+            "não solta à toa"
+        );
+        assert!(on_the_handle(right, Vec3::new(-0.4, 1.0, -0.2), true).is_none());
     }
 
     #[test]
