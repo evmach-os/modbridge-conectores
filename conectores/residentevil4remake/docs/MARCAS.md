@@ -705,5 +705,5 @@ O jogo tem mensagens de rede prontas que a campanha não usa (**lido**). Mostram
 - **Os nomes dos chefes** marcados como "suposto".
 - **Escada que um inimigo deixou presa** (`coop/ladders.rs`): só foi visto que a marca a fecha e a abre; falta um inimigo de verdade preso nela.
 - **Inimigo que escolhe quem atacar por pontos** e **botões com uma alavanca ou fresta prendendo o corpo, em VR**: só lidos e testados fora do jogo.
-- **Arpão em VR:** com ele erguido, a vista gira sozinha.
+- **Arpão em VR:** a vista fica parada com ele erguido (visto no jogo); falta acertar o Del Lago de verdade, e ver o vagonete e a moto aquática.
 - Quase tudo foi visto **em monitor**. Em VR, só o barco e o enigma da igreja.

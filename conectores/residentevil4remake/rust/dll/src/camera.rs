@@ -955,7 +955,10 @@ fn turn(game: &Game, camera: &Camera, state: &mut State) -> Option<Made> {
                 && let Some(body) = game.hands.feet(player)
             {
                 // O corpo do jogo olha para +Z; a vista, para −Z.
-                let heading = body.rotation.heading() + PI;
+                let mut heading = body.rotation.heading() + PI;
+                if let Some(seat) = state.seat.as_mut().filter(|_| !mounted) {
+                    heading = seat.steady(heading, game.players.aims_aboard(player), now);
+                }
                 let eyes = start_at(game, camera, player, eyes_at, &was);
                 let turn = match state.seat.as_mut() {
                     Some(seat) => {

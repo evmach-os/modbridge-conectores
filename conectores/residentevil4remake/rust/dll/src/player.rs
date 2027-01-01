@@ -24,6 +24,9 @@ pub struct Players {
     kind: Number,
     /// A peça que muda a câmera do jogador (`chainsaw.CameraDefine.GimmickType`).
     piece: Number,
+    /// A câmera no comando. Num veículo, ela diz se a vista é a de arma erguida.
+    busy: Get,
+    aimed: Is,
     head_joint: Get,
     holding: Is,
     shoots: Vec<(&'static str, Is)>,
@@ -93,6 +96,16 @@ impl Players {
                 Number
             ),
             piece: function!("chainsaw.PlayerBaseContext", "get_GimmickCamera", Number),
+            busy: function!(
+                "chainsaw.MainCameraController",
+                "get_BusyCameraController",
+                Get
+            ),
+            aimed: function!(
+                "chainsaw.VehicleCameraController",
+                "get_IsHoldStateType",
+                Is
+            ),
             head_joint: function!("chainsaw.MainCameraController", "get_TargetHeadJoint", Get),
             holding: function!("chainsaw.PlayerBaseContext", "get_IsHolding", Is),
             shoots: (SHOOTS.iter())
@@ -176,6 +189,13 @@ impl Players {
     /// Um veículo leva a pessoa, e ela o comanda: a câmera do jogo o mostra por fora.
     pub fn carried(&self, player: &Player) -> bool {
         is_carried((self.kind)(player.context, player.chooser))
+    }
+
+    /// Num veículo, com a arma erguida (o arpão do barco, a pistola no vagonete): o corpo vira para a mira.
+    pub fn aims_aboard(&self, player: &Player) -> bool {
+        let camera = || some((self.busy)(player.context, player.chooser));
+        self.carried(player)
+            && (self.holding(player) || camera().is_some_and(|v| (self.aimed)(player.context, v)))
     }
 
     /// A pessoa segura uma arma fixa: a mira é dela, e o corpo gira com a arma.
