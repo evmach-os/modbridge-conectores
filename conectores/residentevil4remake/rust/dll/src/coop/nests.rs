@@ -48,6 +48,18 @@ const OVER: i32 = 8;
 /// O regenerador que persegue espera a pessoa daqui entrar na área dele. A pedido de um amigo, essa espera sai por este tempo.
 const GATE: Duration = Duration::from_secs(10);
 
+/// Ainda não dá: o amigo pede de novo a cada dois segundos, e o registro diz cada motivo uma vez.
+fn later(code: u32, why: &'static str) -> Summoned {
+    static TOLD: Mutex<BTreeMap<u32, &str>> = Mutex::new(BTreeMap::new());
+    let mut told = TOLD.lock().unwrap_or_else(PoisonError::into_inner);
+    if told.insert(code, why) != Some(why) {
+        tell(&format!(
+            "um amigo fez nascer {code:#010x}, e aqui ainda não dá: {why}"
+        ));
+    }
+    Summoned::Later
+}
+
 /// O que vale num campo que veio de outro computador.
 #[derive(Clone, Debug, PartialEq)]
 enum Fits {
@@ -473,7 +485,7 @@ impl Nests {
         }
         let sheets = self.sheets(c);
         let Some((_, sheet)) = sheets.iter().find(|(n, _)| *n == code).copied() else {
-            return Ok(Summoned::Later);
+            return Ok(later(code, "a ficha dele não está carregada"));
         };
         // Só o que o jogo guardou diz que ele foi derrotado: a ficha também deixa de valer com a cena desligada.
         let id = some((self.id)(c, sheet)).ok_or("a ficha dele não tem número")?;
@@ -484,8 +496,14 @@ impl Nests {
         let home = (self.home)(c, sheet);
         let open = home <= 0 || (self.ready)(c, all, home) && (self.active)(c, all, home);
         let status = (self.status)(c, sheet);
-        if !open || (self.off)(c, sheet) || status & OVER != 0 {
-            return Ok(Summoned::Later);
+        let off = (self.off)(c, sheet);
+        if !open || off || status & OVER != 0 {
+            let why = match (open, off) {
+                (false, _) => "a área dele não está aberta",
+                (_, true) => "a cena dele está desligada",
+                _ => "a ficha dele não vale agora",
+            };
+            return Ok(later(code, why));
         }
         if status & ACTIVE == 0 {
             self.open(code, sheet);

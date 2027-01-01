@@ -323,6 +323,8 @@ pub struct Calls {
     pub(super) seats: Result<super::seats::Calls, String>,
     /// O que guarda um inimigo à espera.
     lairs: Result<lairs::Calls, String>,
+    /// Sem isto, um inimigo levado por outro jogo pode deixar a escada fechada.
+    pub(super) ladders: Result<super::ladders::Calls, String>,
     /// Sem isto, os bichos fogem só no jogo de quem os assustou.
     beasts: Option<Kinds<Beast>>,
     shared: Kinds<Kind>,
@@ -436,6 +438,7 @@ impl Calls {
                 seats: super::seats::Calls::find(types),
                 lairs: lairs::Calls::find(types)
                     .inspect_err(|e| super::tell(&format!("inimigos à espera: {e}"))),
+                ladders: super::ladders::Calls::find(types),
                 beasts: {
                     let one = |n: &&str| Ok((named(n), Beast::find(types, &named(n))?));
                     let all: Result<Vec<_>, String> = HERDS.iter().map(one).collect();
@@ -526,6 +529,7 @@ impl Calls {
             boat: None,
             seat: None,
             lair: None,
+            ladder: None,
             early: false,
             beast: None,
         };
@@ -537,7 +541,9 @@ impl Calls {
             piece.shared |= shared.is_some();
             let seat = self.seats.as_ref().is_ok_and(|s| s.is_one(part));
             let beast = self.beasts.as_ref().and_then(|b| b.find(part));
-            let none = shared.is_none() && door.is_none() && boat.is_none() && !lair && !seat;
+            let ladder = self.ladders.as_ref().is_ok_and(|l| l.is_one(part));
+            let none = shared.is_none() && door.is_none() && boat.is_none();
+            let none = none && !lair && !seat && !ladder;
             if none || !(self.is_set)(c, part) {
                 piece.early |= lair;
                 continue;
@@ -561,6 +567,7 @@ impl Calls {
             piece.boat = piece.boat.or(boat.map(|()| part));
             piece.seat = piece.seat.or(seat.then_some(part));
             piece.lair = piece.lair.or(lair.then_some(part));
+            piece.ladder = piece.ladder.or(ladder.then_some(part));
         }
         Some(piece)
     }
@@ -576,6 +583,14 @@ impl Calls {
     /// O `via.Transform` da peça.
     fn spot(&self, c: Object, core: Object) -> Option<Object> {
         some((self.transform)(c, some((self.body)(c, core))?))
+    }
+
+    /// Onde a peça está.
+    fn stands(&self, c: Object, core: Object) -> Option<[f32; 3]> {
+        let mut at = Four([0.0; 4]);
+        (self.place)(&mut at, c, self.spot(c, core)?);
+        let [x, y, z, _] = at.0;
+        Some([x, y, z])
     }
 
     /// Ninguém daqui abriria esta porta agora: falta a chave, a história não chegou lá, ou ela está presa pelo outro lado.
@@ -749,6 +764,7 @@ struct Piece {
     boat: Option<Object>,
     seat: Option<Object>,
     lair: Option<Object>,
+    ladder: Option<Object>,
     /// Guarda um inimigo, e ainda não está pronta: não se sabe qual.
     early: bool,
     beast: Option<(Object, Beast)>,
@@ -933,6 +949,17 @@ impl Things {
         self.loaded.iter().filter_map(one).collect()
     }
 
+    /// As escadas carregadas, e onde está cada uma.
+    pub(super) fn ladders(&mut self, c: Object, calls: &Calls) -> Vec<(u32, Object, [f32; 3])> {
+        self.meet(c, calls);
+        let one = |(core, p): (usize, &Piece)| {
+            let (core, part) = (std::ptr::with_exposed_provenance_mut(core), p.ladder?);
+            (calls.is_still(c, core, p.code, part)).then_some(())?;
+            Some((p.code, part, calls.stands(c, core)?))
+        };
+        self.loaded.iter().filter_map(one).collect()
+    }
+
     /// Os inimigos que uma peça daqui ainda segura, com a peça.
     pub(super) fn waiting(&mut self, c: Object, calls: &Calls) -> Vec<(u32, Object)> {
         let Ok(lairs) = &calls.lairs else {
@@ -993,10 +1020,7 @@ impl Things {
         let one = |(core, p): (usize, &Piece)| {
             let (core, door) = (std::ptr::with_exposed_provenance_mut(core), p.door?);
             (calls.is_still(c, core, p.code, door.0)).then_some(())?;
-            let mut at = Four([0.0; 4]);
-            (calls.place)(&mut at, c, calls.spot(c, core)?);
-            let [x, y, z, _] = at.0;
-            Some((p.code, door, [x, y, z]))
+            Some((p.code, door, calls.stands(c, core)?))
         };
         self.loaded.iter().filter_map(one).collect()
     }

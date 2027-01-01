@@ -9,12 +9,14 @@ mod body;
 #[cfg(debug_assertions)]
 mod catalog;
 mod dress;
+mod failed;
 mod fallen;
 pub mod foes;
 mod gates;
 mod grips;
 mod ground;
 mod hurt;
+mod ladders;
 pub mod lairs;
 mod lamp;
 pub mod limbs;
@@ -81,6 +83,8 @@ fn draw() -> u32 {
 
 /// Numa cena, um amigo mais perto do que isto está dentro da pessoa daqui.
 const INSIDE_M: f32 = 1.0;
+/// De quanto em quanto tempo se olham as escadas.
+const CLIMB: std::time::Duration = std::time::Duration::from_millis(500);
 /// Até quando um inimigo que acabou de chegar pode ser de uma peça que ainda não se leu.
 const UNSURE: std::time::Duration = std::time::Duration::from_secs(5);
 
@@ -197,6 +201,8 @@ pub struct Tools {
     grips: Result<grips::Calls, String>,
     /// Sem isto, quem segura um amigo só o solta com tiros e facadas.
     rescue: Result<rescue::Calls, String>,
+    /// Sem isto, o fracasso da missão é só de quem o causou.
+    failed: Result<failed::Calls, String>,
     /// Sem isto, o inimigo que espera com um papel só age para quem hospeda.
     roles: Result<(), String>,
     pieces: Result<pieces::Calls, String>,
@@ -243,6 +249,16 @@ impl Tools {
         }
         if let Err(why) = &self.rescue {
             tell(&format!("sem o chute em quem segura um amigo: {why}"));
+        }
+        if let Err(why) = &self.failed {
+            tell(&format!(
+                "o fracasso da missão é só de quem o causou: {why}"
+            ));
+        }
+        if let Err(why) = &self.things.ladders {
+            tell(&format!(
+                "a escada que um inimigo largou pode ficar fechada: {why}"
+            ));
         }
         if let Err(why) = &self.roles {
             tell(&format!(
@@ -306,6 +322,12 @@ struct Friends {
     refused: HashSet<u32>,
     /// Os inimigos de outro jogo que já estavam apanhando na última olhada.
     reeling: HashSet<u32>,
+    ends: mb_coop::ends::Ends,
+    ladders: ladders::Ladders,
+    climbed: Option<Instant>,
+    /// Quem golpeou desde a última escolha dos alvos.
+    struck: HashSet<u32>,
+    aims: mb_coop::Aims,
     /// Quando cada inimigo apareceu, e se já se sabe se uma peça o segura. Só em quem hospeda.
     met: HashMap<u32, (Instant, bool)>,
     begun: Option<Instant>,
@@ -365,6 +387,7 @@ impl Club {
                 hurt: hurt::Calls::find(types)?,
                 grips: grips::Calls::find(types),
                 rescue: rescue::Calls::find(types),
+                failed: failed::Calls::find(types),
                 roles: roles::hook(types),
                 pieces: pieces::Calls::find(types),
                 dress: dress::Calls::find(types),
@@ -619,6 +642,9 @@ impl Club {
                 one.hand = game.weapon(b);
                 let rounds = game.rounds(b);
                 one.striking = self.gun.fired(&one.hand, rounds, doing.shooting);
+                if one.striking || one.attacking {
+                    self.friends.struck.insert(b.code);
+                }
                 one.busy = game.in_scene();
                 one.rides = self.friends.boats.is_aboard();
                 if self.friends.fallen.down {
@@ -664,6 +690,7 @@ impl Club {
                     for more in [
                         self.friends.things.scares_text(),
                         self.friends.scenes.text(),
+                        self.friends.ends.text(Instant::now()),
                     ]
                     .into_iter()
                     .flatten()
@@ -790,6 +817,8 @@ impl Friends {
 
     /// Um quadro.
     fn step(&mut self, game: &Remake, tools: &Tools, room: &mb_coop::Club) {
+        // Antes do resto: com o fim de jogo na tela, a partida já não conta como rodando.
+        self.fail(game, tools);
         if !game.is_playing() {
             return;
         }
@@ -863,6 +892,43 @@ impl Friends {
         let rides = self.boats.is_aboard();
         (self.fallen).step(game, &tools.fallen, &tools.moves, me, rides);
         self.share_out(game, &all, me);
+        self.climb(game, tools, &all, standing);
+    }
+
+    /// O fracasso da missão num jogo recomeça a sala inteira.
+    fn fail(&mut self, game: &Remake, tools: &Tools) {
+        let Ok(calls) = &tools.failed else { return };
+        let (c, now) = (game.context(), Instant::now());
+        if let Some(what) = calls.taken(self.boats.is_aboard()) {
+            self.ends.began(what, now);
+        }
+        let told = self.all.iter().filter_map(|(id, b)| Some((*id, b.fails?)));
+        let told: Vec<_> = told.collect();
+        if let Some(what) = self.ends.step(&told, calls.is_over(c), now)
+            && game.is_playing()
+        {
+            calls.repeat(c, what);
+        }
+    }
+
+    /// As escadas que um inimigo largou sem o jogo daqui saber.
+    fn climb(&mut self, game: &Remake, tools: &Tools, all: &[Being], me: Option<&Being>) {
+        let Ok(calls) = &tools.things.ladders else {
+            return;
+        };
+        let now = Instant::now();
+        if self.climbed.is_some_and(|at| now - at < CLIMB) {
+            return;
+        }
+        self.climbed = Some(now);
+        let c = game.context();
+        let ladders = self.things.ladders(c, &tools.things);
+        let foes = &self.foes;
+        let me = me.map(|me| game.place(me).0);
+        self.ladders.step(c, calls, &ladders, me, |id| {
+            let b = all.iter().find(|b| b.code == id)?;
+            Some((game.place(b).0, foes.follows(id)))
+        });
     }
 
     /// O inimigo de outro jogo que começou a apanhar aqui sem perder vida foi aparado pela pessoa daqui: a luta é dela.
@@ -1025,21 +1091,52 @@ impl Friends {
         i64::try_from(begun.elapsed().as_millis()).unwrap_or(i64::MAX)
     }
 
-    /// Os inimigos que são deste jogo vão atrás de quem está mais perto (a regra é `mb_coop::prey`). O jogo só os manda atrás de quem joga aqui.
-    fn share_out(&mut self, game: &Remake, all: &[Being], me: &Being) {
+    /// De quem cada inimigo deste jogo vai atrás: a regra da sala (`mb_coop::Aims`), com os pesos de um inimigo comum ou de um chefe.
+    fn choose(&mut self, game: &Remake, all: &[Being], me: &Being) -> HashMap<u64, u32> {
+        let c = game.context();
+        let struck = std::mem::take(&mut self.struck);
+        let rival = |b: &Being| mb_coop::Rival {
+            id: b.code,
+            at: game.place(b).0,
+            health: game.life(b).map_or(0, |l| l[0]),
+            striking: struck.contains(&b.code),
+        };
         let up = self.all.iter().filter(|(_, b)| !b.is_down());
-        let friends: Vec<_> = up.map(|(code, b)| (*code, b.pose.at)).collect();
-        let place = (!self.fallen.down).then(|| game.place(me).0);
+        let up = up.filter_map(|(code, _)| all.iter().find(|b| b.code == *code));
+        let mut rivals: Vec<_> = up.map(rival).collect();
+        if !self.fallen.down {
+            rivals.push(rival(me));
+        }
+        let boss = |b: &Being| (game.veil.as_ref()).is_ok_and(|v| v.is_boss(c, b.who));
+        let mine = all.iter().filter(|b| b.is == Is::Foe);
+        let mine = mine.filter(|b| !self.foes.knows(b.code));
+        let foes: Vec<_> = mine
+            .map(|b| {
+                let (at, turn) = game.place(b);
+                mb_coop::Hunter {
+                    id: b.code.into(),
+                    at,
+                    yaw: yaw(turn),
+                    health: game.life(b).map_or(0, |l| l[0]),
+                    weights: if boss(b) {
+                        mb_coop::Weights::BOSS
+                    } else {
+                        mb_coop::Weights::COMMON
+                    },
+                }
+            })
+            .collect();
+        self.aims.choose(&foes, &rivals, Instant::now())
+    }
+
+    /// O jogo só manda os inimigos atrás de quem joga aqui: os que escolheram um amigo são mandados atrás dele.
+    fn share_out(&mut self, game: &Remake, all: &[Being], me: &Being) {
+        let aims = self.choose(game, all, me);
         let old = std::mem::take(&mut self.prey);
         for foe in all.iter().filter(|b| b.is == Is::Foe) {
             let before = old.get(&foe.code).copied();
-            let mine = !self.foes.knows(foe.code);
-            let to = mine.then(|| {
-                let chasing = game.aware(foe) == Some(true);
-                mb_coop::prey(game.place(foe).0, place, &friends, before, chasing)
-            });
-            let friend = to.flatten();
-            if let Some(b) = friend.and_then(|f| all.iter().find(|b| b.code == f)) {
+            let friend = aims.get(&foe.code.into()).filter(|id| **id != me.code);
+            if let Some(b) = friend.and_then(|f| all.iter().find(|b| b.code == *f)) {
                 // Quem está distraído também nota um amigo ao lado dele.
                 if !game.redirect(foe, b)
                     && game.life(foe).is_some_and(|l| l[0] > 0)
@@ -1085,6 +1182,9 @@ impl Friends {
         self.met.clear();
         roles::friends(&[]);
         rescue::end();
+        self.ends = mb_coop::ends::Ends::default();
+        self.aims = mb_coop::Aims::default();
+        self.ladders = ladders::Ladders::default();
         self.unveil(game);
         if let Ok(nests) = &game.nests {
             nests.end();
@@ -1235,6 +1335,7 @@ impl Engine for Hands<'_> {
     /// O tiro do amigo já vem com os movimentos dele; faltam o clarão e o som.
     fn strike(&mut self, id: u32) {
         if let Some(f) = self.friends.all.get_mut(&id) {
+            self.friends.struck.insert(id);
             f.shoot();
         }
     }
@@ -1336,9 +1437,12 @@ impl Engine for Hands<'_> {
         let done = (self.game.nests.as_ref())
             .map_err(Clone::clone)
             .and_then(|n| n.summon(self.game.context(), id, birth));
-        tell(&format!(
-            "um amigo fez nascer {id:#010x}: {done:?} {birth:?}"
-        ));
+        // O motivo de ainda não dar já foi dito, uma vez ([`nests`]).
+        if !matches!(done, Ok(Summoned::Later)) {
+            tell(&format!(
+                "um amigo fez nascer {id:#010x}: {done:?} {birth:?}"
+            ));
+        }
         done
     }
 
