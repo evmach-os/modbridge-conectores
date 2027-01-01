@@ -13,8 +13,8 @@ use mb_loader::filelog::FileLog;
 const FILE: &str = "GraphicsConfig.xml";
 /// Na pasta de dados: as escolhas de antes, no mesmo formato.
 const BEFORE: &str = "tela-de-antes.xml";
+/// De quando a suavização saía por este arquivo. Agora ela sai na hora (`smooth.rs`), e a da pessoa volta para cá.
 const SMOOTH_BEFORE: &str = "suavizacao-de-antes.xml";
-const NVIDIA: &str = "nvngx_dlss.dll";
 
 /// Os tamanhos que o jogo oferece, da tabela dele.
 const SIZES: [[u32; 2]; 12] = [
@@ -67,14 +67,10 @@ const FIRST: &str = "<?xml version=\"1.0\" encoding=\"UTF-16\" ?>\r
 /// Chame antes de o jogo ler o arquivo. `saves`: a nossa pasta; `dir`: a de dados deste jogo; `folders`: onde está o DLSS.
 pub fn prepare(saves: &Path, dir: &Path, folders: &[std::path::PathBuf], log: &FileLog) {
     let choice = service::chosen(dir);
-    // Sem o arquivo da NVIDIA ninguém ampliaria: o jogo desenha no tamanho do monitor.
-    let ready = folders.iter().any(|f| f.join(NVIDIA).is_file());
-    let mode = service::upscale(&choice).filter(|_| ready);
+    let mode = service::expected(dir, folders);
     let file = saves.join(FILE);
-    // A do jogo mistura cada quadro com os anteriores, sem saber do tremor que o DLSS pede: com as duas, a imagem treme.
     let smooth = [(QUALITY, "CUSTOM"), (SMOOTH, "OFF")];
-    match put(&file, &dir.join(SMOOTH_BEFORE), smooth, mode.is_some()) {
-        Ok(true) if mode.is_some() => log.line("a suavização do jogo saiu: o DLSS faz a dele"),
+    match put(&file, &dir.join(SMOOTH_BEFORE), smooth, false) {
         Ok(true) => log.line("a suavização do jogo voltou a ser a de antes"),
         Ok(false) => {}
         Err(e) => log.line(format!("a suavização do jogo fica como está: {e}")),

@@ -133,9 +133,12 @@ pub fn listen(chr: u64) {
     heard.0.extend(queue_of(chr));
 }
 
+/// Tudo o que se faz numa escada começa assim.
+pub const LADDER: &str = "W_Ladder";
+
 /// O que a pessoa faz que não é luta, nem gesto, nem andar: usar um item, e tudo numa escada.
 fn is_hers(name: &str) -> bool {
-    ["W_Item", "W_QuickItem", "W_Ladder"]
+    ["W_Item", "W_QuickItem", LADDER]
         .iter()
         .any(|start| name.starts_with(start))
 }

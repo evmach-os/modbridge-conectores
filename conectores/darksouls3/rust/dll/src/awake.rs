@@ -180,10 +180,10 @@ pub fn start() {
     });
 }
 
-pub fn hook(at: u64, code: [u8; 16], to: usize, original: &'static AtomicUsize) {
+pub fn hook(at: u64, code: [u8; 16], to: usize, original: &'static AtomicUsize) -> bool {
     if ProcessMemory.array::<16>(at) != Some(code) {
-        tracing::warn!("os inimigos não reparam nos amigos: esta versão do jogo é outra");
-        return;
+        tracing::warn!("função {at:#x} sem gancho: esta versão do jogo é outra");
+        return false;
     }
     // SAFETY: função conferida pelo começo; o desvio passa adiante os mesmos argumentos.
     let done = unsafe {
@@ -194,9 +194,10 @@ pub fn hook(at: u64, code: [u8; 16], to: usize, original: &'static AtomicUsize) 
             Ok(())
         })
     };
-    if let Err(e) = done {
-        tracing::warn!("os inimigos não reparam nos amigos: {e}");
+    if let Err(e) = &done {
+        tracing::warn!("função {at:#x} sem gancho: {e}");
     }
+    done.is_ok()
 }
 
 #[cfg(test)]

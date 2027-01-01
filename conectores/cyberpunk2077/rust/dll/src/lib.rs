@@ -128,6 +128,7 @@ fn start_vr(log: &FileLog, dir: &Path) -> bool {
     let vr_log = log.clone();
     let vr_log = Log::new(move |line| vr_log.line(format!("VR: {line}")));
     let mut options = Options::new("Cyberpunk 2077", dir.join("vr.toml"), vr_log.clone());
+    own_dlss::configure(dir, &vr_log);
     let line = vr_log.clone();
     let framegen = mb_framegen::Follower::start(move |text| line.line(text))
         .map_err(|e| log.line(format!("geração de quadros: não criei a thread: {e}")))

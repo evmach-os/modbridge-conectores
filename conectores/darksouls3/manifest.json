@@ -3,7 +3,7 @@
   "id": "darksouls3",
   "name": "Dark Souls III",
   "connector": "0.0.0",
-  "needs": { "modbridge": "0.10.0", "protocol": 15 },
+  "needs": { "modbridge": "0.10.2", "protocol": 15 },
   "find": { "steam": "374320", "folder": "DARK SOULS III", "exe": "DarkSoulsIII.exe" },
   "versions": [{ "label": "1.15.2" }],
   "install": { "kind": "dll", "to": "Game", "proxy": "dinput8.dll", "files": ["dinput8.dll", "modbridge_darksouls3.dll"], "asks": true },

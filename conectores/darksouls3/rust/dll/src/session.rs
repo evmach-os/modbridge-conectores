@@ -167,6 +167,17 @@ fn people() -> Option<HashMap<u32, String>> {
     (!named.is_empty()).then_some(named)
 }
 
+/// Quais mapas o jogo mantém juntos na memória: vai para o log quando muda.
+fn note_maps(place: &str, near: &[String]) {
+    static LAST: Mutex<String> = Mutex::new(String::new());
+    let now = format!("{place} + [{}]", near.join(", "));
+    let mut last = LAST.lock().unwrap_or_else(PoisonError::into_inner);
+    if *last != now {
+        tracing::info!("mapas carregados: {now}");
+        *last = now;
+    }
+}
+
 pub fn beings() -> Vec<Being> {
     let world = objects::get(objects::WORLD);
     let mut all = world.map_or_else(Vec::new, |w| world::read(&ProcessMemory, w));
@@ -184,9 +195,12 @@ pub fn beings() -> Vec<Being> {
             }
         }
         let place = world::place_of(&ProcessMemory, world, None).id;
-        for b in &mut all {
+        for b in all.iter_mut().filter(|b| b.player || b.place.is_empty()) {
             b.place.clone_from(&place);
         }
+        let me = &mut all[0];
+        me.near.retain(|w| *w != place);
+        note_maps(&place, &me.near);
     }
     all
 }
@@ -219,6 +233,7 @@ fn publish(link: &Link, dir: &Path) {
     let mut orders = Orders::default();
     let mut story = Story::default();
     let (mut coop, mut friends, mut fights) = (coop(), Friends::default(), Fights::default());
+    let mut aims = mb_darksouls3_coop::Aims::default();
     let began = Instant::now();
     let mut looked = began;
     let (mut gifts, mut opened) = (Gifts::default(), began);
@@ -238,7 +253,7 @@ fn publish(link: &Link, dir: &Path) {
         friends::fight(&mut fights, &mut beings, Instant::now());
         ears.see(&mut beings, began.elapsed().as_millis() as i64);
         friends.see(&beings);
-        crate::prey::see(&beings);
+        crate::prey::see(&mut aims, &beings);
         crate::notice::tick(beings.first().map(|b| b.position));
         let now: Vec<_> = beings.iter().map(world::state).collect();
         let people: Vec<_> = beings.iter().map(friends::someone).collect();
@@ -270,6 +285,7 @@ fn publish(link: &Link, dir: &Path) {
             if let Some(all) = gifts.read() {
                 let owed = coop.items(all, |id| gifts.name(id));
                 gifts.give(&owed);
+                gifts.open_chests();
                 gifts.owed_by_bosses();
                 won::complete();
             }

@@ -11,18 +11,21 @@ use crate::{objects, params};
 
 /// Quem cuida dos objetos que se usam: um bloco por mapa carregado.
 const USABLES: u64 = 0x475_2F20;
-const BLOCKS: u64 = 0x20;
-const BLOCK_LIST: u64 = 0x28;
+pub const BLOCKS: u64 = 0x20;
+pub const BLOCK_LIST: u64 = 0x28;
 const BLOCK: usize = 0xC0;
 const BLOCK_MAP: usize = 0x00;
-const BLOCK_OBJECTS: usize = 0x78;
-const BLOCK_COUNT: usize = 0x80;
+pub const BLOCK_OBJECTS: usize = 0x78;
+pub const BLOCK_COUNT: usize = 0x80;
 /// Um objeto do bloco.
-const OBJECT: usize = 0x130;
+pub const OBJECT: usize = 0x130;
+const OBJECT_ENTITY: usize = 0x0C;
 const OBJECT_BODY: usize = 0x50;
 const OBJECT_DOING: usize = 0x54;
 const OBJECT_STATE: usize = 0x88;
 const OBJECT_SIDE: usize = 0xAC;
+/// Ninguém o usou ainda. Fica diferente disto quando alguém o usa e quando o roteiro do mapa o dá por usado.
+const IDLE: i32 = 0;
 /// Ele está no meio da animação.
 const MOVING: i32 = 3;
 /// As classes de estado que guardam a marca: porta, objeto que vai e volta, e porta que só abre por um lado.
@@ -76,22 +79,87 @@ static STUCK: Mutex<Vec<(u32, u32)>> = Mutex::new(Vec::new());
 /// Uns dez segundos.
 const TRIES: u32 = 20;
 
-/// Os objetos com esta marca: o bloco, a posição nele e se ele pode se abrir agora. Não pode o que não tem corpo e o que já está se mexendo. Os lados de uma porta são
-/// objetos à parte, que seguem o principal.
-fn usables<M: Memory>(m: &M, all: u64, states: &[u64], flag: u32) -> Vec<(u64, i32, bool)> {
+/// Um bloco com os objetos dele, como estavam na hora da leitura.
+pub struct Block {
+    pub at: u64,
+    pub map: u64,
+    objects: Vec<u8>,
+}
+
+/// Um objeto da lista do jogo.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Usable {
+    pub block: u64,
+    pub index: i32,
+}
+
+/// Como está um objeto.
+pub struct State {
+    pub entity: i32,
+    body: i32,
+    doing: i32,
+}
+
+impl State {
+    /// Está no mundo, e ninguém o usou.
+    pub fn is_closed(&self) -> bool {
+        self.body != -1 && self.doing == IDLE
+    }
+}
+
+impl Block {
+    pub fn object(&self, index: i32) -> Option<State> {
+        let all = self.objects.as_chunks::<OBJECT>().0;
+        let object = all.get(usize::try_from(index).ok()?)?;
+        Some(State {
+            entity: i32_at(object, OBJECT_ENTITY)?,
+            body: i32_at(object, OBJECT_BODY)?,
+            doing: i32_at(object, OBJECT_DOING)?,
+        })
+    }
+}
+
+/// Os blocos dos mapas carregados.
+pub fn blocks<M: Memory>(m: &M, all: u64) -> Vec<Block> {
     let count = m
         .u32(all + BLOCKS)
         .filter(|n| (1..=MANY_BLOCKS).contains(n));
     let Some((list, count)) = m.ptr(all + BLOCK_LIST).zip(count) else {
         return Vec::new();
     };
+    let read = |at: u64| {
+        let block = m.block(at, BLOCK)?;
+        let map = u64_at(&block, BLOCK_MAP).filter(|map| *map != 0)?;
+        let count = i32_at(&block, BLOCK_COUNT).filter(|n| (1..=MANY_OBJECTS).contains(n))?;
+        let objects = m.block(u64_at(&block, BLOCK_OBJECTS)?, count as usize * OBJECT)?;
+        Some(Block { at, map, objects })
+    };
+    let all = (0..u64::from(count)).map(|i| list + i * BLOCK as u64);
+    all.filter_map(read).collect()
+}
+
+/// Quem cuida dos objetos, com a função de usar conferida.
+pub fn keeper() -> Option<u64> {
+    ProcessMemory
+        .ptr(module_base() + USABLES)
+        .filter(|_| known())
+}
+
+/// Usa um objeto como se outro jogador o tivesse usado. Falso = o jogo não quis.
+///
+/// # Safety
+/// Só dentro de um quadro do jogo, com [`keeper`] conferido e o objeto lido neste mesmo quadro.
+pub unsafe fn use_one(which: Usable) -> bool {
+    let f = (module_base() + USE) as usize;
+    // SAFETY: as condições são as desta função.
+    unsafe { std::mem::transmute::<usize, Use>(f)(which.block, which.index, NOBODY, OPEN) != 0 }
+}
+
+/// Os objetos com esta marca: o bloco, a posição nele e se ele pode se abrir agora. Não pode o que não tem corpo e o que já está se mexendo. Os lados de uma porta são
+/// objetos à parte, que seguem o principal.
+fn usables<M: Memory>(m: &M, all: u64, states: &[u64], flag: u32) -> Vec<(u64, i32, bool)> {
     let mut found = Vec::new();
-    for at in (0..u64::from(count)).map(|i| list + i * BLOCK as u64) {
-        let objects = m.block(at, BLOCK).and_then(|block| {
-            u64_at(&block, BLOCK_MAP).filter(|map| *map != 0)?;
-            let count = i32_at(&block, BLOCK_COUNT).filter(|n| (1..=MANY_OBJECTS).contains(n))?;
-            m.block(u64_at(&block, BLOCK_OBJECTS)?, count as usize * OBJECT)
-        });
+    for block in blocks(m, all) {
         let is = |object: &[u8]| {
             let state = u64_at(object, OBJECT_STATE).filter(|s| *s != 0)?;
             let ready =
@@ -99,9 +167,8 @@ fn usables<M: Memory>(m: &M, all: u64, states: &[u64], flag: u32) -> Vec<(u64, i
             let ours = i32_at(object, OBJECT_SIDE)? == 0 && states.contains(&m.ptr(state)?);
             (ours && m.u32(state + STATE_FLAG)? == flag).then_some(ready)
         };
-        let objects = objects.unwrap_or_default();
-        let ours = (0..).zip(objects.as_chunks::<OBJECT>().0);
-        found.extend(ours.filter_map(|(i, o)| is(o).map(|ready| (at, i, ready))));
+        let ours = (0..).zip(block.objects.as_chunks::<OBJECT>().0);
+        found.extend(ours.filter_map(|(i, o)| is(o).map(|ready| (block.at, i, ready))));
     }
     found
 }
@@ -166,11 +233,7 @@ unsafe fn unlock(flag: u32) -> bool {
     let mut fine = true;
     for (block, i, ready) in usables(m, all, &STATES.map(|s| base + s), flag) {
         // SAFETY: função conferida pelo começo; o objeto está agora na lista do jogo, e isto é um quadro dele.
-        let done = ready
-            && unsafe {
-                std::mem::transmute::<usize, Use>((base + USE) as usize)(block, i, NOBODY, OPEN)
-                    != 0
-            };
+        let done = ready && unsafe { use_one(Usable { block, index: i }) };
         if done {
             tracing::info!("marca {flag}: objeto {i} aberto agora");
         }
