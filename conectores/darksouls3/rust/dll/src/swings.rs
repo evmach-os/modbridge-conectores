@@ -1,0 +1,364 @@
+//! A arma e o escudo pelo movimento dos braços: o Kit (`mb_vr_hands::melee`) diz que golpe a pessoa deu, e aqui ele vira o do jogo.
+//!
+//! O dano, a energia e a sequência são os do jogo. Muda o que só serve a quem olha de fora: o preparo do golpe, que a pessoa já fez com o
+//! braço, passa depressa, e o corpo não avança sozinho. O acerto é contado na lâmina que está na mão (`arms.rs`).
+
+use std::sync::atomic::{AtomicBool, Ordering::Relaxed};
+use std::sync::{Mutex, MutexGuard, PoisonError};
+use std::time::{Duration, Instant};
+
+use mb_loader::memory::{Memory, ProcessMemory};
+use mb_loader::pad::{Gamepad, button};
+use mb_vr::HandInput;
+use mb_vr::hands::HANDS;
+use mb_vr::math::{Pose, Vec3};
+use mb_vr::runtime::InputState;
+use mb_vr_hands::deflect::Blade;
+use mb_vr_hands::melee::{Set, Shield, Stroke, Strokes};
+
+use crate::world::Being;
+use crate::{arms, objects, params, screen, vr, world};
+
+/// Por quanto tempo o botão fica apertado: o jogo lê o controle uma vez por quadro.
+const PRESS: Duration = Duration::from_millis(90);
+/// O ritmo é o do jogo: um golpe não sai mais perto que isto do anterior, conforme a força dele.
+const LIGHT_EVERY: Duration = Duration::from_millis(520);
+const HEAVY_EVERY: Duration = Duration::from_millis(900);
+
+/// No `SprjChrBehaviorModule`: quantas vezes mais depressa o corpo se move.
+const SPEED: u64 = 0xA58;
+/// O preparo do golpe.
+const FAST: f32 = 5.0;
+/// O jogo tem de começar o golpe até aqui depois do gesto, e o preparo nunca passa disto.
+const STARTS: Duration = Duration::from_millis(700);
+/// Quanta energia some de uma vez quando o golpe passa a valer: andar e defender não gastam assim.
+const SPENT: i32 = 4;
+/// Mais longe que isto num quadro, não foi o golpe que moveu o corpo. Com o preparo depressa, um golpe pesado anda quase meio metro.
+const PUSHED: f32 = 1.2;
+
+/// O que cada família de arma do jogo é para o Kit. `None` = pelos botões: arco, besta, cajado e escudo na mão direita.
+fn set_of(family: u8) -> Option<Set> {
+    Some(match family {
+        20 => Set::DAGGER,
+        // Espada reta e espada grande.
+        23 => Set::STRAIGHT,
+        25 => Set {
+            length: 1.15,
+            ..Set::STRAIGHT
+        },
+        28 | 29 => Set::CURVED,
+        // Rapieira e lança.
+        27 | 36 => Set::POINT,
+        // Machado, martelo, chicote e tocha.
+        30 | 33 | 43 | 49 => Set::BLUNT,
+        // Espada enorme, machado e martelo grandes, alabarda e foice.
+        26 | 32 | 35 | 38 => Set::HUGE,
+        FIST => Set::FIST,
+        _ => return None,
+    })
+}
+
+const FIST: u8 = 42;
+/// Escudo grande e escudo.
+const SHIELDS: [u8; 2] = [47, 48];
+
+/// O que está em cada mão. Com as duas numa arma só, é a direita que a leva, e a outra arma fica nas costas.
+fn in_hands([left, right]: [u8; 2], grasp: u32) -> [u8; 2] {
+    match grasp {
+        world::BOTH_ON_LEFT => [0, left],
+        world::BOTH_ON_RIGHT => [0, right],
+        _ => [left, right],
+    }
+}
+
+/// As armas de agora, lidas quando mudam: achar a linha de uma lê a tabela inteira.
+#[derive(Default)]
+struct Held {
+    codes: [u32; 2],
+    families: [u8; 2],
+    grasp: u32,
+}
+
+impl Held {
+    fn read(&mut self, me: u64) -> Option<()> {
+        let m = &ProcessMemory;
+        let (hands, grasp) = world::hands_of(m, me)?;
+        self.grasp = grasp;
+        let codes = hands.held();
+        if codes != self.codes {
+            let params = objects::get(objects::PARAMS)?;
+            self.families = codes.map(|c| params::family(m, params, c).unwrap_or(0));
+            self.codes = codes;
+        }
+        Some(())
+    }
+}
+
+/// A pessoa escolheu golpear só pelos botões.
+static BUTTONS: AtomicBool = AtomicBool::new(false);
+
+pub fn only_buttons(yes: bool) {
+    BUTTONS.store(yes, Relaxed);
+}
+
+struct State {
+    held: Held,
+    strokes: Strokes,
+    shield: Shield,
+    /// Os botões que os gestos apertam, e até quando.
+    strike: Option<(Stroke, Instant)>,
+    parry: Option<Instant>,
+    next: Option<Instant>,
+    given: [u32; 4],
+}
+
+impl State {
+    const fn empty() -> Option<Self> {
+        None
+    }
+
+    fn new() -> Self {
+        Self {
+            held: Held::default(),
+            strokes: Strokes::default(),
+            shield: Shield::default(),
+            strike: None,
+            parry: None,
+            next: None,
+            given: [0; 4],
+        }
+    }
+
+    /// O que os braços fizeram, por cima do controle.
+    fn step(&mut self, now: Instant, head: Pose, input: &InputState, pad: &mut Gamepad) -> bool {
+        let front = head.rotation.rotate(Vec3::FORWARD);
+        let [left, right] = in_hands(self.held.families, self.held.grasp);
+        let set = set_of(right);
+        let blade = set.and_then(|s| blade(&input.hands[1], head, s.length, right == FIST));
+        let set = set.unwrap_or(Set::STRAIGHT);
+        let stroke = self.strokes.step(now, blade, front, &set);
+        let shield = SHIELDS.contains(&left).then_some(&input.hands[0]);
+        self.shield.step(now, shield, head, front, false);
+        let mut began = false;
+        if let Some(stroke) = stroke.filter(|_| self.next.is_none_or(|n| now >= n)) {
+            let every = if stroke.heavy {
+                HEAVY_EVERY
+            } else {
+                LIGHT_EVERY
+            };
+            self.next = Some(now + every);
+            self.strike = Some((stroke, now + PRESS));
+            self.given[usize::from(stroke.heavy)] += 1;
+            began = true;
+        }
+        if self.shield.parries() {
+            self.parry = Some(now + PRESS);
+            self.given[2] += 1;
+        }
+        let parries = self.parry.is_some_and(|u| now < u);
+        let strikes = self.strike.filter(|(_, u)| now < *u);
+        if let Some((stroke, _)) = strikes {
+            if stroke.heavy {
+                pad.right_trigger = u8::MAX;
+            } else {
+                pad.buttons |= button::RB;
+            }
+        }
+        if parries {
+            pad.left_trigger = u8::MAX;
+        } else if self.shield.guards() && strikes.is_none() {
+            pad.buttons |= button::LB;
+        }
+        began
+    }
+}
+
+/// A lâmina sai pelo cabo do controle: a frente do punho é o lado do polegar. Num soco, ela são os nós dos dedos.
+fn blade(hand: &HandInput, head: Pose, length: f32, fist: bool) -> Option<Blade> {
+    let grip = hand.grip?.pose;
+    let hilt = grip.position - head.position;
+    let way = (grip.rotation).rotate(if fist { -Vec3::UP } else { Vec3::FORWARD });
+    Some(Blade {
+        hilt,
+        tip: hilt + way * length,
+    })
+}
+
+static STATE: Mutex<Option<State>> = Mutex::new(State::empty());
+/// O golpe pedido por um gesto que o jogo ainda prepara.
+static PACE: Mutex<Pace> = Mutex::new(Pace::new());
+
+fn lock<T>(m: &Mutex<T>) -> MutexGuard<'_, T> {
+    m.lock().unwrap_or_else(PoisonError::into_inner)
+}
+
+/// A cada leitura do controle, com o que ele já tem.
+pub fn add(now: Instant, head: Option<Pose>, input: &InputState, pad: &mut Gamepad) {
+    let mut state = lock(&STATE);
+    let free = || {
+        let m = &ProcessMemory;
+        let me = m.ptr(objects::get(objects::WORLD)? + world::WORLD_PLAYER)?;
+        let body = world::being(m, me)?;
+        (!screen::has_menu() && !arms::is_busy(&body)).then_some(me)
+    };
+    let on = vr::in_the_eyes() && !BUTTONS.load(Relaxed);
+    let Some((head, me)) = head.filter(|_| on).and_then(|h| Some((h, free()?))) else {
+        if let Some(s) = &mut *state {
+            (s.strokes, s.shield) = Default::default();
+            (s.strike, s.parry) = (None, None);
+        }
+        return;
+    };
+    let state = state.get_or_insert_with(State::new);
+    if state.held.read(me).is_some() && state.step(now, head, input, pad) {
+        lock(&PACE).wants(now);
+    }
+}
+
+/// Golpes leves, pesados e aparadas até agora, para quem testa, e se o escudo está erguido.
+#[cfg_attr(not(debug_assertions), allow(dead_code))]
+pub fn told() -> String {
+    let pace = lock(&PACE).told;
+    lock(&STATE).as_ref().map_or("nada ainda".into(), |s| {
+        let [light, heavy, parried, _] = s.given;
+        let up = s.shield.guards();
+        let families = s.held.families;
+        let grasp = s.held.grasp;
+        format!("famílias {families:?} pegada {grasp} leves {light} pesados {heavy} aparadas {parried} escudo {up}; preparo {pace:?}")
+    })
+}
+
+struct Pace {
+    asked: Option<Instant>,
+    /// Quando o golpe do jogo começou, e a energia na última leitura.
+    begun: Option<Instant>,
+    doing: i32,
+    stamina: i32,
+    /// Onde o corpo estava quando golpeou.
+    stays: Option<[f32; 3]>,
+    fast: bool,
+    /// Do gesto ao golpe valer, em ms, no último.
+    told: Option<u128>,
+}
+
+impl Pace {
+    const fn new() -> Self {
+        Self {
+            asked: None,
+            begun: None,
+            doing: -1,
+            stamina: 0,
+            stays: None,
+            fast: false,
+            told: None,
+        }
+    }
+
+    fn wants(&mut self, now: Instant) {
+        (self.asked, self.begun) = (Some(now), None);
+    }
+
+    /// Quantas vezes mais depressa o corpo anda no próximo quadro.
+    fn speed(&mut self, now: Instant, doing: i32, stamina: i32) -> f32 {
+        let spent = self.stamina - stamina >= SPENT;
+        let new = doing != self.doing;
+        (self.stamina, self.doing) = (stamina, doing);
+        let Some(asked) = self.asked else {
+            return 1.0;
+        };
+        if now - asked > STARTS {
+            self.asked = None;
+            return 1.0;
+        }
+        if !world::is_strike(doing) {
+            return 1.0;
+        }
+        if new {
+            self.begun = Some(now);
+        }
+        if spent && self.begun.is_some() {
+            self.told = Some((now - asked).as_millis());
+            self.asked = None;
+            return 1.0;
+        }
+        // Um golpe no fim do outro: o resto do anterior também passa depressa.
+        FAST
+    }
+}
+
+/// Depois de o jogo mover o corpo da pessoa, a cada quadro.
+pub fn each_frame(m: &ProcessMemory, module: u64, body: &Being) {
+    let now = Instant::now();
+    let mut pace = lock(&PACE);
+    let ours = vr::in_the_eyes() && HANDS.read().is_some() && !arms::is_busy(body);
+    let speed = if ours {
+        pace.speed(now, body.doing, body.stamina[0])
+    } else {
+        pace.asked = None;
+        1.0
+    };
+    let fast = speed > 1.0;
+    if fast || pace.fast {
+        m.write(module + SPEED, &speed.to_le_bytes());
+        pace.fast = fast;
+    }
+    // O golpe leva o corpo para a frente, e quem está no headset não deu o passo.
+    if !ours || !world::is_strike(body.doing) {
+        pace.stays = None;
+        return;
+    }
+    let [x, y, z] = body.position;
+    let from = *pace.stays.get_or_insert(body.position);
+    if (x - from[0]).hypot(z - from[2]) > PUSHED {
+        pace.stays = Some(body.position);
+    } else if let Some((at, what)) = world::shifted(m, body, [from[0] - x, 0.0, from[2] - z]) {
+        m.write(at, &what);
+        pace.stays = Some([from[0], y, from[2]]);
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn two_hands_on_one_weapon_leave_the_other_on_the_back() {
+        let sword_and_shield = [48, 23];
+        assert_eq!(in_hands(sword_and_shield, 1), [48, 23]);
+        assert_eq!(in_hands(sword_and_shield, world::BOTH_ON_RIGHT), [0, 23]);
+        // O escudo nas duas mãos: nada de gesto, só os botões.
+        let [left, right] = in_hands(sword_and_shield, world::BOTH_ON_LEFT);
+        assert!(!SHIELDS.contains(&left) && set_of(right).is_none());
+    }
+
+    #[test]
+    fn bows_and_staves_answer_only_to_the_buttons() {
+        for family in [0, 41, 44, 45, 46, 47, 48] {
+            assert_eq!(set_of(family), None);
+        }
+    }
+
+    #[test]
+    fn only_the_windup_of_a_gesture_is_fast() {
+        let (mut pace, start) = (Pace::new(), Instant::now());
+        let at = |ms| start + Duration::from_millis(ms);
+        // Um golpe pelo botão anda como sempre.
+        assert_eq!(pace.speed(at(0), 23_030_000, 95), 1.0);
+        assert_eq!(pace.speed(at(16), 0, 95), 1.0);
+        pace.wants(at(20));
+        assert_eq!(pace.speed(at(32), 0, 95), 1.0, "ainda não começou");
+        assert_eq!(pace.speed(at(48), 23_030_000, 95), FAST);
+        assert_eq!(pace.speed(at(64), 23_030_000, 95), FAST);
+        assert_eq!(pace.speed(at(80), 23_030_000, 75), 1.0, "passou a valer");
+        assert_eq!(pace.speed(at(96), 23_030_000, 75), 1.0);
+    }
+
+    #[test]
+    fn a_strike_that_never_comes_lets_the_body_go() {
+        let (mut pace, start) = (Pace::new(), Instant::now());
+        pace.wants(start);
+        let late = start + STARTS + Duration::from_millis(1);
+        assert_eq!(pace.speed(late, 23_030_000, 95), 1.0);
+        assert_eq!(pace.asked, None);
+    }
+}

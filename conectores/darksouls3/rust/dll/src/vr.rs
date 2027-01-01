@@ -13,14 +13,14 @@ use std::time::{Duration, Instant};
 use mb_loader::memory::{Memory, ProcessMemory, f32_at};
 use mb_vr::camera::MAX_OFFSET;
 use mb_vr::head::{FOLLOWING, SLOT};
-use mb_vr::math::{Fov, Quat, Vec3};
+use mb_vr::math::{Fov, Pose, Quat, Vec3};
 use mb_vr_d3d12::config::StereoMode;
 use mb_vr_d3d12::one_eye::{Images, Made, OneEye, Switch};
 use mb_vr_d3d12::stereo::Shot;
 use mb_vr_d3d12::{Log, Options};
 
 use crate::scene::{self, flipped};
-use crate::{asks, fallen, head, objects, screen, steady, world};
+use crate::{arms, asks, fallen, head, objects, screen, steady, world};
 
 /// Da junta da cabeça, na base do crânio, aos olhos.
 const EYES: Vec3 = Vec3::new(0.0, 0.13, -0.15);
@@ -41,8 +41,53 @@ pub fn in_the_eyes() -> bool {
 }
 
 /// O giro do corpo, do jogo para os nossos eixos: a frente do jogo é +Z e a nossa é -Z.
-fn heading(yaw: f32) -> Quat {
+pub fn heading(yaw: f32) -> Quat {
     Quat::from_yaw(std::f32::consts::PI - yaw)
+}
+
+/// Os olhos da pessoa no corpo do personagem, no último quadro.
+#[derive(Clone, Copy, Debug)]
+pub struct Eyes {
+    /// O meio do espaço do headset, a partir dos pés, e o giro dele no mundo.
+    from: Vec3,
+    turn: Quat,
+    /// A cabeça como o headset a vê, e onde ela ficou no jogo.
+    head: Vec3,
+    shown: Vec3,
+}
+
+impl Eyes {
+    /// Uma pose do headset, a partir dos pés de um corpo virado para `body`: fica diante da vista como está diante dos olhos.
+    pub fn place(&self, pose: Pose, body: Quat) -> Pose {
+        let back = body.conjugate();
+        let at = self.from + self.turn.rotate(pose.position - self.head + self.shown);
+        Pose::new(
+            back.rotate(at),
+            (back * self.turn * pose.rotation).normalized(),
+        )
+    }
+}
+
+static EYES_AT: Mutex<Option<Eyes>> = Mutex::new(None);
+
+/// `None` = a vista não está nos olhos do personagem.
+pub fn eyes() -> Option<Eyes> {
+    (*lock(&EYES_AT)).filter(|_| in_the_eyes())
+}
+
+/// A cabeça não sai de perto do corpo.
+fn kept_near(moved: Vec3) -> Vec3 {
+    let far_away = moved.length();
+    if far_away > MAX_OFFSET {
+        moved * (MAX_OFFSET / far_away)
+    } else {
+        moved
+    }
+}
+
+/// O giro, só para os lados, de quem olha para `to`.
+fn level(to: Vec3) -> Quat {
+    Quat::from_yaw((-to.x).atan2(-to.z))
 }
 
 /// Onde a cabeça está em relação ao corpo, sem o balanço dos passos.
@@ -128,12 +173,8 @@ fn placed(
     if !to.is_finite() || to.x.hypot(to.z) < 1e-3 {
         return None;
     }
-    let turn = Quat::from_yaw((-to.x).atan2(-to.z));
-    let mut moved = made.head.position;
-    let far_away = moved.length();
-    if far_away > MAX_OFFSET {
-        moved = moved * (MAX_OFFSET / far_away);
-    }
+    let turn = level(to);
+    let moved = kept_near(made.head.position);
     let looks = turn * made.head.rotation;
     let base = flipped(feet) + neck + turn.rotate(EYES);
     let at = base + turn.rotate(moved) + looks.rotate(Vec3::RIGHT) * made.aside;
@@ -191,6 +232,13 @@ pub fn camera(m: &ProcessMemory, usual: u64) -> Option<Camera> {
         let planes = [at(scene::CAMERA_LENS + 8)?, at(scene::CAMERA_LENS + 12)?];
         let made = Made { head, aside, lens };
         let (axes, lens) = placed(body.position, neck, ahead, made, planes)?;
+        let turn = level(flipped(ahead));
+        *lock(&EYES_AT) = Some(Eyes {
+            from: neck + turn.rotate(EYES),
+            turn,
+            head: head.position,
+            shown: kept_near(head.position),
+        });
         let guards = body.asks.is_some_and(asks::guards);
         if lock(&AIM).turns(body.doing, guards, body.position, now)
             && body.held.is_none()
@@ -273,6 +321,7 @@ impl Switch for Game {
     fn turn_on(&self, lens: Fov) -> Result<(), String> {
         *lock(&WISH) = Some((lens, 0.0));
         fallen::each_frame()?;
+        arms::start();
         ON.store(true, Release);
         Ok(())
     }

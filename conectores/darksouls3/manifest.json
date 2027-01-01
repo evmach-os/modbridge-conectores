@@ -34,6 +34,13 @@
         { "value": "both", "name": "No canto e em cima da cabeça" },
         { "value": "head", "name": "Só em cima da cabeça" }
       ]
+    },
+    {
+      "key": "strikes",
+      "name": "Golpes em VR",
+      "hint": "Golpear e defender mexendo os braços, ou só pelos botões do controle",
+      "section": "comfort",
+      "values": [{ "value": "move", "name": "Com os braços" }, { "value": "buttons", "name": "Só pelos botões" }]
     }
   ],
   "notice": "Com o mod instalado, o Dark Souls III joga só offline: o ModBridge fecha a internet para ele, porque mods no online podem banir a conta. Para voltar ao online, remova o mod. Os saves de jogar com o mod ficam numa pasta do ModBridge. Na primeira vez ela recebe uma cópia dos seus, e os seus não são mais tocados.",

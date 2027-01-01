@@ -53,6 +53,16 @@ fn lines<M: Memory>(m: &M, params: u64, table: u64) -> Option<Vec<(u32, u64)>> {
     )
 }
 
+/// O tipo de movimento de uma arma (`wepmotionCategory`): é ele que começa o número das animações dela.
+const WEAPON_MOTION: u64 = 0xE3;
+
+/// A família de uma arma, pelo código dela com ou sem reforço.
+pub fn family<M: Memory>(m: &M, params: u64, weapon: u32) -> Option<u8> {
+    let row = line(m, params, WEAPONS, weapon / 10_000 * 10_000)?;
+    let [family] = m.array::<1>(row + WEAPON_MOTION)?;
+    Some(family)
+}
+
 /// Os códigos que uma tabela tem.
 pub fn ids<M: Memory>(m: &M, params: u64, table: u64) -> Option<HashSet<u32>> {
     let all = lines(m, params, table)?.into_iter();

@@ -563,6 +563,18 @@ fn run(line: &str) -> String {
             let now = crate::camera::now();
             format!("{:?}", now.map(|(a, _)| a.map(|v| v.to_degrees().round())))
         }
+        // Os golpes dados pelo movimento dos braços.
+        ["golpes"] => crate::swings::told(),
+        // Os ossos do personagem neste instante.
+        ["ossos"] => crate::objects::get(crate::objects::WORLD)
+            .and_then(|w| ProcessMemory.ptr(w + crate::world::WORLD_PLAYER))
+            .and_then(|me| crate::arms::told(&ProcessMemory, me))
+            .unwrap_or_else(|| "sem personagem".into()),
+        // Onde o jogo guarda a junta `n`, em relação à de cima e ao corpo, e o lugar dela agora.
+        ["junta", n] => crate::objects::get(crate::objects::WORLD)
+            .and_then(|w| ProcessMemory.ptr(w + crate::world::WORLD_PLAYER))
+            .and_then(|me| crate::arms::joint(&ProcessMemory, me, n.parse().ok()?))
+            .unwrap_or_else(|| "sem personagem".into()),
         ["ritmo"] => {
             let count = || {
                 let shown = mb_vr_d3d12::flat::SHOWN.each_ref().map(|n| n.load(Relaxed));

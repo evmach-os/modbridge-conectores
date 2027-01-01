@@ -14,7 +14,7 @@ use mb_vr::runtime::InputState;
 use mb_vr_hands::pad::{Keys, Mapper, Requests};
 use mb_vr_hands::walk::Walk;
 
-use crate::{screen, vr};
+use crate::{screen, swings, vr};
 
 const KEYS: Keys = Keys {
     both_sticks: 0,
@@ -109,10 +109,10 @@ pub fn joined(real: Option<Gamepad>) -> Option<Gamepad> {
     let head = SLOT.read();
     let mut pad = real.unwrap_or_default();
     if let Some(input) = input {
-        pad = merge(
-            pad,
-            mine.buttons(Instant::now(), head, input, screen::has_menu()),
-        );
+        let now = Instant::now();
+        let mut ours = mine.buttons(now, head, input, screen::has_menu());
+        swings::add(now, head, &input, &mut ours);
+        pad = merge(pad, ours);
     } else {
         mine.mapper = Mapper::new(KEYS);
         mine.picked = [0; 2];

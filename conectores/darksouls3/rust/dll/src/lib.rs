@@ -6,6 +6,7 @@
 #![cfg(windows)]
 
 mod ambush;
+mod arms;
 mod asks;
 mod awake;
 mod beaten;
@@ -43,6 +44,7 @@ mod souls;
 mod spent;
 mod steady;
 mod story;
+mod swings;
 mod tale;
 mod terms;
 mod texts;

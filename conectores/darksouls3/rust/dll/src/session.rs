@@ -296,6 +296,8 @@ fn publish(link: &Link, dir: &Path) {
         if asked.is_none_or(|at| at.elapsed() >= CHOICES) {
             asked = Some(Instant::now());
             let place = choices::read(dir, "friend_life").unwrap_or_default();
+            let strikes = choices::read(dir, "strikes").unwrap_or_default();
+            crate::swings::only_buttons(strikes == "buttons");
             mb_d3d11::notice::place(mb_d3d11::notice::Place::named(&place));
         }
         let mates = coop.mates().into_iter();

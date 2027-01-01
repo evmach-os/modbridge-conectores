@@ -103,6 +103,10 @@ const WORN: u64 = 0x32C;
 const WORN_ARMOR: u64 = 0x35C;
 /// Qual das armas de cada mão está nela: a esquerda e a direita.
 const WORN_NOW: u64 = 0x2BC;
+/// Como ele segura as armas: uma em cada mão, ou a esquerda ou a direita com as duas.
+const GRASP: u64 = 0x2B8;
+pub const BOTH_ON_LEFT: u32 = 2;
+pub const BOTH_ON_RIGHT: u32 = 3;
 /// Armas por mão.
 pub const PER_HAND: usize = 3;
 const ATTRIBUTES: [(&str, usize); 9] = [
@@ -588,6 +592,11 @@ pub struct Hands {
 }
 
 impl Hands {
+    /// O código da arma que está em cada mão agora, a esquerda e a direita.
+    pub fn held(&self) -> [u32; 2] {
+        [0, 1].map(|hand| self.codes[hand][self.now[hand]])
+    }
+
     /// A mão já está com a arma do lugar `n`? Todos os lugares vazios são o mesmo: a mão nua.
     pub fn holds(&self, hand: usize, n: usize) -> bool {
         let at = |n: usize| self.codes[hand].get(n).copied().unwrap_or(BARE_HAND);
@@ -596,7 +605,16 @@ impl Hands {
 }
 
 pub fn hands<M: Memory>(m: &M, player: &Being) -> Option<Hands> {
-    let at = player.progress.as_ref()?.at;
+    hands_at(m, player.progress.as_ref()?.at)
+}
+
+/// As armas do personagem da pessoa, e como ele as segura, direto do endereço dele.
+pub fn hands_of<M: Memory>(m: &M, chr: u64) -> Option<(Hands, u32)> {
+    let at = progress(m, chr)?.at;
+    Some((hands_at(m, at)?, m.u32(at + GRASP)?))
+}
+
+fn hands_at<M: Memory>(m: &M, at: u64) -> Option<Hands> {
     let now = m.block(at + WORN_NOW, 8)?;
     let codes = m.block(at + WORN, 2 * PER_HAND * 4)?;
     let code = |hand: usize, n: usize| u32_at(&codes, (n * 2 + hand) * 4).unwrap_or(BARE_HAND);
