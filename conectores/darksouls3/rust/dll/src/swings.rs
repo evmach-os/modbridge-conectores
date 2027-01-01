@@ -14,8 +14,9 @@ use mb_vr::hands::HANDS;
 use mb_vr::math::{Pose, Vec3};
 use mb_vr::runtime::InputState;
 use mb_vr_hands::deflect::Blade;
-use mb_vr_hands::melee::{Set, Shield, Stroke, Strokes};
+use mb_vr_hands::melee::{Set, Shield, Stroke, Strokes, Way};
 
+use crate::kinds::Kinds;
 use crate::world::Being;
 use crate::{arms, objects, params, screen, vr, world};
 
@@ -77,6 +78,7 @@ struct Held {
     codes: [u32; 2],
     families: [u8; 2],
     grasp: u32,
+    strikes: u32,
 }
 
 impl Held {
@@ -89,6 +91,13 @@ impl Held {
             let params = objects::get(objects::PARAMS)?;
             self.families = codes.map(|c| params::family(m, params, c).unwrap_or(0));
             self.codes = codes;
+        }
+        // A arma que golpeia: a da direita, ou a da esquerda com as duas mãos nela.
+        let strikes = codes[usize::from(grasp != world::BOTH_ON_LEFT)];
+        if strikes != self.strikes {
+            let params = objects::get(objects::PARAMS)?;
+            lock(&PACE).holds(m, Kinds::read(m, params, strikes));
+            self.strikes = strikes;
         }
         Some(())
     }
@@ -211,20 +220,24 @@ pub fn add(now: Instant, head: Option<Pose>, input: &InputState, pad: &mut Gamep
     };
     let state = state.get_or_insert_with(State::new);
     if state.held.read(me).is_some() && state.step(now, head, input, pad) {
-        lock(&PACE).wants(now);
+        let way = state.strike.map(|(s, _)| s.way);
+        lock(&PACE).wants(now, way == Some(Way::Thrust));
     }
 }
 
 /// Golpes leves, pesados e aparadas até agora, para quem testa, e se o escudo está erguido.
 #[cfg_attr(not(debug_assertions), allow(dead_code))]
 pub fn told() -> String {
-    let pace = lock(&PACE).told;
+    let (pace, kinds) = {
+        let pace = lock(&PACE);
+        (pace.told, pace.kinds.as_ref().map(Kinds::told))
+    };
     lock(&STATE).as_ref().map_or("nada ainda".into(), |s| {
         let [light, heavy, parried, _] = s.given;
         let up = s.shield.guards();
         let families = s.held.families;
         let grasp = s.held.grasp;
-        format!("famílias {families:?} pegada {grasp} leves {light} pesados {heavy} aparadas {parried} escudo {up}; preparo {pace:?}")
+        format!("famílias {families:?} pegada {grasp} leves {light} pesados {heavy} aparadas {parried} escudo {up}; preparo {pace:?}; {kinds:?}")
     })
 }
 
@@ -237,6 +250,9 @@ struct Pace {
     /// Onde o corpo estava quando golpeou.
     stays: Option<[f32; 3]>,
     fast: bool,
+    /// O último gesto foi uma estocada? `None` = nenhum golpe por gesto agora.
+    thrust: Option<bool>,
+    kinds: Option<Kinds>,
     /// Do gesto ao golpe valer, em ms, no último.
     told: Option<u128>,
 }
@@ -250,12 +266,28 @@ impl Pace {
             stamina: 0,
             stays: None,
             fast: false,
+            thrust: None,
+            kinds: None,
             told: None,
         }
     }
 
-    fn wants(&mut self, now: Instant) {
+    fn wants(&mut self, now: Instant, thrust: bool) {
         (self.asked, self.begun) = (Some(now), None);
+        self.thrust = Some(thrust);
+    }
+
+    /// Outra arma na mão: os golpes da de antes voltam a ser os do jogo.
+    fn holds(&mut self, m: &ProcessMemory, kinds: Option<Kinds>) {
+        self.thrust = None;
+        self.choose(m);
+        self.kinds = kinds;
+    }
+
+    fn choose(&mut self, m: &ProcessMemory) {
+        for (at, what) in (self.kinds.iter_mut()).flat_map(|k| k.choose(self.thrust)) {
+            m.write(at, &what);
+        }
     }
 
     /// Quantas vezes mais depressa o corpo anda no próximo quadro.
@@ -297,6 +329,10 @@ pub fn each_frame(m: &ProcessMemory, module: u64, body: &Being) {
         pace.asked = None;
         1.0
     };
+    if !ours || pace.asked.is_none() && !world::is_strike(body.doing) {
+        pace.thrust = None;
+    }
+    pace.choose(m);
     let fast = speed > 1.0;
     if fast || pace.fast {
         m.write(module + SPEED, &speed.to_le_bytes());
@@ -345,7 +381,7 @@ mod tests {
         // Um golpe pelo botão anda como sempre.
         assert_eq!(pace.speed(at(0), 23_030_000, 95), 1.0);
         assert_eq!(pace.speed(at(16), 0, 95), 1.0);
-        pace.wants(at(20));
+        pace.wants(at(20), false);
         assert_eq!(pace.speed(at(32), 0, 95), 1.0, "ainda não começou");
         assert_eq!(pace.speed(at(48), 23_030_000, 95), FAST);
         assert_eq!(pace.speed(at(64), 23_030_000, 95), FAST);
@@ -356,7 +392,7 @@ mod tests {
     #[test]
     fn a_strike_that_never_comes_lets_the_body_go() {
         let (mut pace, start) = (Pace::new(), Instant::now());
-        pace.wants(start);
+        pace.wants(start, false);
         let late = start + STARTS + Duration::from_millis(1);
         assert_eq!(pace.speed(late, 23_030_000, 95), 1.0);
         assert_eq!(pace.asked, None);

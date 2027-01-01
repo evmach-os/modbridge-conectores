@@ -1,6 +1,6 @@
 //! As tabelas de números do jogo ("parâmetros"): de quem é cada nome e quais fogueiras existem.
 
-use std::collections::HashSet;
+use std::collections::{HashMap, HashSet};
 
 use mb_loader::memory::{Memory, i32_at, u32_at, u64_at};
 
@@ -8,6 +8,9 @@ use crate::texts;
 
 /// Onde cada tabela está no repositório.
 pub const WEAPONS: u64 = 0x70;
+/// O dano de cada golpe de uma pessoa (`AtkParam_Pc`), e o que liga um golpe a ele (`BehaviorParam_PC`).
+pub const BLOWS: u64 = 0x2B0;
+pub const LINKS: u64 = 0x418;
 pub const ARMORS: u64 = 0xB8;
 pub const SPELLS: u64 = 0x460;
 pub const EFFECTS: u64 = 0x4A8;
@@ -67,6 +70,11 @@ pub fn family<M: Memory>(m: &M, params: u64, weapon: u32) -> Option<u8> {
 pub fn ids<M: Memory>(m: &M, params: u64, table: u64) -> Option<HashSet<u32>> {
     let all = lines(m, params, table)?.into_iter();
     Some(all.map(|(id, _)| id).collect())
+}
+
+/// Onde está cada linha de uma tabela.
+pub fn places<M: Memory>(m: &M, params: u64, table: u64) -> Option<HashMap<u32, u64>> {
+    Some(lines(m, params, table)?.into_iter().collect())
 }
 
 /// Onde está uma linha.
