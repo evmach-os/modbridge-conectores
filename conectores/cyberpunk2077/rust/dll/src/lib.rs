@@ -17,8 +17,6 @@ mod both_eyes;
 mod buffers;
 #[cfg(debug_assertions)]
 mod console;
-#[cfg(debug_assertions)]
-mod crash;
 mod depth_eye;
 #[cfg(debug_assertions)]
 mod enter;
@@ -90,10 +88,6 @@ fn start() -> u32 {
             {
                 let log = log.clone();
                 mb_steam::no_prizes::start(move |text| log.line(text));
-            }
-            #[cfg(debug_assertions)]
-            {
-                crash::watch(&log);
             }
             // Antes de tudo: só vale se for antes de o jogo criar o vídeo.
             both_eyes::prepare(&log, &dir.join("vr.toml"));
