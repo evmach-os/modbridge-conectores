@@ -1015,16 +1015,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "mb-d3d9"
-version = "0.0.0"
-source = "git+https://github.com/evmach-os/modbridge?rev=87cfe27979f600f9e57205e27c46fdeeb64cae2f#87cfe27979f600f9e57205e27c46fdeeb64cae2f"
-dependencies = [
- "mb-loader",
- "mb-menu",
- "windows",
-]
-
-[[package]]
 name = "mb-darksouls3-coop"
 version = "0.0.0"
 dependencies = [
@@ -1054,15 +1044,6 @@ dependencies = [
 name = "mb-detail"
 version = "0.0.0"
 source = "git+https://github.com/evmach-os/modbridge?rev=87cfe27979f600f9e57205e27c46fdeeb64cae2f#87cfe27979f600f9e57205e27c46fdeeb64cae2f"
-
-[[package]]
-name = "mb-dinput"
-version = "0.0.0"
-source = "git+https://github.com/evmach-os/modbridge?rev=87cfe27979f600f9e57205e27c46fdeeb64cae2f#87cfe27979f600f9e57205e27c46fdeeb64cae2f"
-dependencies = [
- "mb-loader",
- "windows",
-]
 
 [[package]]
 name = "mb-dlss"
@@ -1207,20 +1188,6 @@ source = "git+https://github.com/evmach-os/modbridge?rev=87cfe27979f600f9e57205e
 dependencies = [
  "mb-loader",
  "windows-sys 0.101.0",
-]
-
-[[package]]
-name = "mb-re4-2005-dll"
-version = "0.0.0"
-dependencies = [
- "mb-coop",
- "mb-d3d9",
- "mb-dinput",
- "mb-loader",
- "mb-menu",
- "mb-shim",
- "mb-third-person",
- "windows",
 ]
 
 [[package]]

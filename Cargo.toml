@@ -15,7 +15,6 @@ members = [
     "conectores/cyberpunk2077/rust/touch",
     "conectores/darksouls3/rust/coop",
     "conectores/darksouls3/rust/dll",
-    "conectores/residentevil4/rust/dll",
     "conectores/residentevil4remake/rust/dll",
     "provas",
 ]
@@ -32,8 +31,6 @@ publish = false
 # --- o que é de todos: o ModBridge, preso a um commit da main dele (ferramentas/vizinho.py) ---
 mb-coop = { git = "https://github.com/evmach-os/modbridge", rev = "87cfe27979f600f9e57205e27c46fdeeb64cae2f" }
 mb-d3d11 = { git = "https://github.com/evmach-os/modbridge", rev = "87cfe27979f600f9e57205e27c46fdeeb64cae2f" }
-mb-d3d9 = { git = "https://github.com/evmach-os/modbridge", rev = "87cfe27979f600f9e57205e27c46fdeeb64cae2f" }
-mb-dinput = { git = "https://github.com/evmach-os/modbridge", rev = "87cfe27979f600f9e57205e27c46fdeeb64cae2f" }
 mb-dlss = { git = "https://github.com/evmach-os/modbridge", rev = "87cfe27979f600f9e57205e27c46fdeeb64cae2f" }
 mb-framegen = { git = "https://github.com/evmach-os/modbridge", rev = "87cfe27979f600f9e57205e27c46fdeeb64cae2f" }
 mb-fsr2 = { git = "https://github.com/evmach-os/modbridge", rev = "87cfe27979f600f9e57205e27c46fdeeb64cae2f" }
@@ -46,7 +43,6 @@ mb-proto = { git = "https://github.com/evmach-os/modbridge", rev = "87cfe27979f6
 mb-re-types = { git = "https://github.com/evmach-os/modbridge", rev = "87cfe27979f600f9e57205e27c46fdeeb64cae2f" }
 mb-shim = { git = "https://github.com/evmach-os/modbridge", rev = "87cfe27979f600f9e57205e27c46fdeeb64cae2f" }
 mb-steam = { git = "https://github.com/evmach-os/modbridge", rev = "87cfe27979f600f9e57205e27c46fdeeb64cae2f" }
-mb-third-person = { git = "https://github.com/evmach-os/modbridge", rev = "87cfe27979f600f9e57205e27c46fdeeb64cae2f" }
 mb-vr = { git = "https://github.com/evmach-os/modbridge", rev = "87cfe27979f600f9e57205e27c46fdeeb64cae2f" }
 mb-vr-api = { git = "https://github.com/evmach-os/modbridge", rev = "87cfe27979f600f9e57205e27c46fdeeb64cae2f" }
 mb-vr-d3d12 = { git = "https://github.com/evmach-os/modbridge", rev = "87cfe27979f600f9e57205e27c46fdeeb64cae2f" }

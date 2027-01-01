@@ -19,8 +19,6 @@ O que os conectores usam de outros autores. Os textos completos das licenças do
 | [Streamline](https://github.com/NVIDIA-RTX/Streamline), (c) 2022-2023 NVIDIA, [FidelityFX SDK](https://github.com/GPUOpen-LibrariesAndSDKs/FidelityFX-SDK), (c) 2026 AMD, e [FidelityFX Super Resolution 2](https://github.com/GPUOpen-Effects/FidelityFX-FSR2), (c) 2022-2023 AMD | formatos e nomes, para conversar com o que o jogo já traz; nenhum código nem DLL deles vai junto | MIT |
 | [cyberpunk-vr-port](https://github.com/dariulone/cyberpunk-vr-port), (c) 2026 dariulone | VR do Cyberpunk: onde ficam pontos do motor e como chamar funções dele; o código é nosso | MIT |
 | [REFramework](https://github.com/praydog/REFramework), (c) 2019 praydog | Resident Evil 4 (remake): o formato do sistema de tipos da RE Engine, as etapas do quadro e como desenhar o segundo olho; o código é nosso | MIT |
-| [re4uhd-modern-controls](https://github.com/TuxLux40/re4uhd-modern-controls), (c) 2026 TuxLux40, e [re4-boshjerns-sdk](https://github.com/boshjerns/re4-boshjerns-sdk), (c) 2026 boshjerns | Resident Evil 4 (2005): onde ficam funções e dados do jogo; o código é nosso | MIT |
-| [re4_tweaks](https://github.com/nipkownix/re4_tweaks), (c) 2021 nipkow | Resident Evil 4 (2005): nomes e lugares de dados do jogo; o código é nosso | zlib |
 | Bibliotecas Rust | os mods em DLL | [LICENCAS-DEPENDENCIAS.txt](LICENCAS-DEPENDENCIAS.txt) |
 
 ## Plugin do Skyrim (compilado por você)
