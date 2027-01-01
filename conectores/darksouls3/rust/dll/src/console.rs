@@ -602,12 +602,12 @@ fn run(line: &str) -> String {
             let count = count.parse().unwrap_or(8);
             let path = std::path::PathBuf::from(path);
             // À parte: durante a gravação ainda chegam pedidos, como o de um golpe.
-            std::thread::spawn(move || {
-                match mb_vr_d3d12::tape::record(path, count, 1, patience) {
+            std::thread::spawn(
+                move || match mb_vr_d3d12::tape::record(path, count, 1, patience) {
                     Ok(text) => tracing::info!("teste: fita gravada: {text}"),
                     Err(e) => tracing::error!("teste: fita: {e}"),
-                }
-            });
+                },
+            );
             "gravando".into()
         }
         ["crua", id, path] => {
