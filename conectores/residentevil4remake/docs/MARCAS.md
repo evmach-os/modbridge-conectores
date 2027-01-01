@@ -312,6 +312,8 @@ O sino é a cena `scene:1:10011`: os aldeões olham para ele e vão embora.
 - Saindo da área, eles somem. Voltando, nascem de novo e com outra vida: o mesmo aldeão veio com 540, 720 e 900.
 - Não mais de **30** inimigos ao mesmo tempo (`EnemySpawnNumLimit`). *Visto no jogo.*
 - Um inimigo avisa os outros a 3, 5 ou 7 m, conforme o quanto está alerta (`getEnemyLinkRange`). *Visto no jogo.*
+- **O que cada inimigo sabe de cada pessoa** (`coop/senses.rs`): de quem joga aqui, vale o jogo (`HateTargetInfo`: 0 perdeu, 1 atento, 2 achou, 3 procura); do amigo, a conta do Kit. *Visto no jogo:* um amigo na frente é notado em 1,4 s, e largado uns 12 s depois de sair da vista. `get_FindSource` diz como ele soube; nascer sabendo (1), ordem da cena (7) e território (8) são cerco: aí ele sabe de todos.
+- **Os animais (`ch8_`; a vaca é `ch8_g3z0`) entram na lista de inimigos do jogo.** *Visto no jogo:* uma vaca avisada de alguém alerta a vila inteira, e por isso ficam fora da escolha do alvo.
 - Consequência: para haver inimigos em volta de um amigo longe, a **área dele** precisa estar carregada também. Uma distância em metros não resolve.
 
 ### O que o cenário mostra, e por quem o jogo escolhe
@@ -704,6 +706,7 @@ O jogo tem mensagens de rede prontas que a campanha não usa (**lido**). Mostram
 - **Item até o fim:** a tela abriu; não li a marca depois de fechá-la.
 - **Os nomes dos chefes** marcados como "suposto".
 - **Escada que um inimigo deixou presa** (`coop/ladders.rs`): só foi visto que a marca a fecha e a abre; falta um inimigo de verdade preso nela.
-- **Inimigo que escolhe quem atacar por pontos** e **botões com uma alavanca ou fresta prendendo o corpo, em VR**: só lidos e testados fora do jogo.
+- **Inimigo que escolhe quem atacar por pontos:** visto só com a amiga simulada. O cerco, em que todos são conhecidos, só em teste automático.
+- **Botões com uma alavanca ou fresta prendendo o corpo, em VR**: só lidos e testados fora do jogo.
 - **Arpão em VR:** a vista fica parada com ele erguido (visto no jogo); falta acertar o Del Lago de verdade, e ver o vagonete e a moto aquática.
 - Quase tudo foi visto **em monitor**. Em VR, só o barco e o enigma da igreja.
