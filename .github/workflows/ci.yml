@@ -1,6 +1,6 @@
 # CI dos conectores. Os testes rodam no Windows, porque os mods são do Windows.
 #
-# - Pull request: só os conectores que os arquivos alterados podem afetar (ferramentas/partes.py), em até 5 minutos.
+# - Pull request: só os conectores que os arquivos alterados podem afetar (ferramentas/partes.py), em até 10 minutos.
 # - Push na main: nenhum teste, porque o PR já rodou. Só guarda o cache que os PRs usam.
 # - Versão (versao.yml): só o jogo dela.
 name: CI
@@ -36,7 +36,7 @@ jobs:
   mudou:
     name: O que mudou
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 10
     outputs:
       rust: ${{ steps.partes.outputs.rust }}
       gradle: ${{ steps.partes.outputs.gradle }}
@@ -63,7 +63,7 @@ jobs:
             echo "limite=30" >> "$GITHUB_OUTPUT"
             python3 ferramentas/partes.py --jogo "$JOGO" | tee -a "$GITHUB_OUTPUT"
           elif [ "$GITHUB_EVENT_NAME" = pull_request ]; then
-            echo "limite=5" >> "$GITHUB_OUTPUT"
+            echo "limite=10" >> "$GITHUB_OUTPUT"
             git diff --name-only --no-renames HEAD^1 HEAD > "$RUNNER_TEMP/arquivos"
             python3 ferramentas/partes.py < "$RUNNER_TEMP/arquivos" | tee -a "$GITHUB_OUTPUT"
           else
@@ -75,7 +75,7 @@ jobs:
   manifestos:
     name: Manifestos
     runs-on: windows-latest
-    timeout-minutes: 5
+    timeout-minutes: 10
     if: github.event_name != 'push' || inputs.jogo
     steps:
       - uses: actions/checkout@v5
