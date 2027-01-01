@@ -232,7 +232,16 @@ impl Players {
 
     /// Alguém o agarrou?
     pub fn gripped(&self, player: &Player) -> bool {
-        let is = ACTING.iter().position(|name| *name == GRIPPED);
+        self.does(player, GRIPPED)
+    }
+
+    /// Uma peça prende o corpo dele (alavanca, fresta, laser, esconderijo), com a câmera do jogo ainda atrás.
+    pub fn jacked(&self, player: &Player) -> bool {
+        self.does(player, JACKED)
+    }
+
+    fn does(&self, player: &Player, what: &str) -> bool {
+        let is = ACTING.iter().position(|name| *name == what);
         is.is_some_and(|i| (self.acting[i])(player.context, player.who))
     }
 
@@ -327,6 +336,7 @@ fn is_carried(kind: i32) -> bool {
 }
 
 const GRIPPED: &str = "get_IsInGrappleDamage";
+const JACKED: &str = "get_IsJacked";
 
 /// O que pesa num tiro recusado.
 const SHOOTS: [&str; 8] = [
@@ -354,7 +364,7 @@ const ACTING: [&str; 12] = [
     GRIPPED,
     "get_IsLiftActing",
     "get_IsHoldHanding",
-    "get_IsJacked",
+    JACKED,
 ];
 
 const HEAD: u32 = number("Head");

@@ -108,6 +108,7 @@ Uma peça do cenário (`Gm…`) segura o corpo com `MotionJackSupplier.startJack
 | Cena pequena | `MotionJackSupplierHelper` e `GmMiniDemoSupplierHelper`, um por corpo preso | visto no jogo: aldeão na fogueira |
 | Trocar de arma | `Equipment.equipWeapon(mão, arma, …)` (33), depois `onEquipChange` (44); sem arma = `-1` | visto no jogo em inimigos e ao nascer; troca pelo botão, não |
 
+- **Escada ocupada:** `GmLadderBase.CurrentUser` 2 (um inimigo) a fecha para a pessoa (`checkBanPlayer`); 0 a abre de novo. `endUse` solta quem ficou registrado. *Visto no jogo*, menos o `endUse` com um inimigo de verdade.
 - **A escada no corpo do amigo:** os movimentos são do banco `1280`, que é da peça, e não do Leon. Entrar por baixo `220`; subir `223`, `224`; sair por cima `226`; descer `230` a `236`.
   Neles a camada 0 do Leon some, e tudo vai nas camadas 2 e 9. *Visto no jogo.*
 - **Porta que se fecha sozinha:** enquanto `GmDoor._KeepOpen` for ligado a cada passo do jogo, ela recomeça a contar o tempo de se fechar. *Visto no jogo.*
@@ -135,6 +136,10 @@ Uma peça do cenário (`Gm…`) segura o corpo com `MotionJackSupplier.startJack
 - **Recursos do motor (`via.ResourceHolder`):** perguntar duas vezes pelo mesmo arquivo devolve objetos diferentes. Compare com `Equals`, e nunca pelo endereço. *Lido no banco.*
 - **Escada dobrável (`GmFoldableLadder`):** passos 0 parada, 1 abrindo, 2 aberta. Escondida pela história (`_LastCheckHide`), a marca não a muda. *Visto no jogo.*
   Entrar: `onGimmickOccupiedReservedAcceptCh(quem, makeOccupiedAffix(1))`. `BoatCrewPL._DisableHarpoon` tira o arpão de quem está nele. *Lido.*
+- **Arpão do barco:** é a arma `5406`. Erguer é **L1 (LB)**, e não L2; lançar é **R2**. Fora da luta ele fica travado (`_DisableHarpoon`): `BoatCrewPL.dispHarpoon(true)` solta e
+  `GmBoat.requestHarpoon(true)` o põe na mão. Erguido: `get_IsHolding` verdadeiro e `PlayerMotState` 4. *Visto no jogo*, no controle comum e no headset.
+- **O corpo de quem ergue uma arma num veículo vira para a mira.** O rumo do veículo **não** está
+  nos objetos que ele registra em `VehicleCameraController` (`UserData[].User`): eles giram junto com o corpo, com o barco parado. *Visto no jogo.*
 
 **Quem decide:** quem faz o movimento. Na escada, o dono da peça (veja 6).
 
@@ -589,6 +594,11 @@ Estranho Silencioso `97`, Atirador Amador `98`, Pontaria de Elite `99`, Mira Imb
 
 **Cada um ganha os seus. Nunca transmita**: seria dar conquista por algo que a pessoa não fez.
 
+### Fim de jogo
+
+Todo fim passa por `CharacterManager.requestGameOver(tipo, causa)`. Causa `1` é `Player_Normal`, e não "nenhuma"; `2` é `Player_Breast`. Barco afundado vem como `(1, 1)`. *Visto no jogo.*
+Não repita no jogo do amigo a causa de outra pessoa: `NPC_Die` num trecho sem a Ashley fechou o jogo ao continuar (`TipsManager.updateDeadTipsData`). Use sempre `Player_Normal`. *Visto no jogo.*
+
 ### Salvar (visto no jogo)
 
 `requestStartSaveGameDataFlow` → cerca de 2 s depois, no mesmo quadro, `ScenarioFlagManager.saveGameSaveData` e `QuestManager.saveGameSaveData`. Marcas gravadas antes disso vão para o
@@ -693,4 +703,7 @@ O jogo tem mensagens de rede prontas que a campanha não usa (**lido**). Mostram
 - **Porta pelo jogador, salto, janela e troca de arma pelo botão:** não consegui no roteiro.
 - **Item até o fim:** a tela abriu; não li a marca depois de fechá-la.
 - **Os nomes dos chefes** marcados como "suposto".
-- Tudo foi visto **em monitor**. Em VR, falta repetir.
+- **Escada que um inimigo deixou presa** (`coop/ladders.rs`): só foi visto que a marca a fecha e a abre; falta um inimigo de verdade preso nela.
+- **Inimigo que escolhe quem atacar por pontos** e **botões com uma alavanca ou fresta prendendo o corpo, em VR**: só lidos e testados fora do jogo.
+- **Arpão em VR:** com ele erguido, a vista gira sozinha.
+- Quase tudo foi visto **em monitor**. Em VR, só o barco e o enigma da igreja.

@@ -198,10 +198,12 @@ fn joined(real: Gamepad) -> Gamepad {
         Some(input) => {
             let head = SLOT.read();
             mine.mapper.left_handed = acts::left_handed();
-            // No mundo os laterais são das mãos: nos menus, os botões de cima.
-            mine.mapper.playing = camera::in_world();
+            // No mundo os laterais são das mãos. Nos menus, nos veículos e nas peças que prendem o corpo, são os botões de cima, e tudo chega
+            // ao jogo como no controle.
+            let free = camera::in_world() && !camera::held();
+            mine.mapper.playing = free;
             let mut pad = mine.mapper.step(Instant::now(), head, &input, &REQUESTS);
-            if let Some(view) = WORLD.read().filter(|_| camera::in_world()) {
+            if let Some(view) = WORLD.read().filter(|_| free) {
                 // Em frente é para onde a pessoa olha, e quem olha para cima e para baixo é a cabeça.
                 let look = view.camera.rotation;
                 pad.left = (mine.walk).step(&camera::AXES, camera::looking(), look, pad.left);

@@ -113,6 +113,7 @@ struct Game {
 static GAME: OnceLock<Game> = OnceLock::new();
 static ON: AtomicBool = AtomicBool::new(false);
 static WALKING: AtomicBool = AtomicBool::new(false);
+static HELD: AtomicBool = AtomicBool::new(false);
 /// Uma câmera precisa durar isto para o mundo voltar para a volta da cabeça: entre telas o jogo passa por ela num piscar.
 const SURE: Duration = Duration::from_millis(150);
 /// Desenhar os dois olhos.
@@ -380,6 +381,11 @@ fn find() -> Result<String, String> {
 /// A pessoa está no comando do personagem, em primeira pessoa?
 pub fn in_world() -> bool {
     WALKING.load(Relaxed)
+}
+
+/// Uma peça do cenário prende o corpo dela: os botões são os da peça, sem passar pelas mãos.
+pub fn held() -> bool {
+    HELD.load(Relaxed)
 }
 
 /// Quantos quadros o jogo já fez, desde que o ModBridge ligou.
@@ -802,6 +808,10 @@ fn turn(game: &Game, camera: &Camera, state: &mut State) -> Option<Made> {
     let carried = carried.filter(|_| playing.is_some());
     let theirs = carried.is_some() || at_piece;
     WALKING.store(on && playing.is_some() && !theirs, Relaxed);
+    HELD.store(
+        on && playing.is_some_and(|p| game.players.jacked(&p)),
+        Relaxed,
+    );
     if !on {
         state.entered = false;
     }

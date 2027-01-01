@@ -258,6 +258,8 @@ pub struct Body {
     pub calls: Option<(mb_coop::SceneId, [f32; 3])>,
     /// Os bichos que fogem dele.
     pub scares: Vec<u32>,
+    /// O fracasso da missão no jogo dele.
+    pub fails: Option<u64>,
     /// Numa cena da história os dois fazem o mesmo papel, no mesmo lugar: o corpo dele sai da frente.
     pub aside: bool,
     /// O lugar dele no veículo daqui: vale mais do que o que a sala diz.
@@ -302,6 +304,7 @@ impl Body {
             uses: Vec::new(),
             calls: None,
             scares: Vec::new(),
+            fails: None,
             aside: false,
             seat: None,
             playing: Playing::default(),
@@ -329,6 +332,7 @@ impl Body {
         self.uses = mb_coop::busy::read(what);
         self.calls = mb_coop::scene_calls(what);
         self.scares = mb_coop::herd::read(what);
+        self.fails = mb_coop::ends::read(what);
         self.lamp.lit = super::lamp::read(what);
         self.left_handed = what.split(' ').any(|p| p == LEFT_HANDED);
         let all = Heard::read(what, Instant::now());
