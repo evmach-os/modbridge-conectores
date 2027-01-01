@@ -33,7 +33,16 @@ Os controles do headset fazem as vezes do controle comum (`hands.rs`): gatilho d
 defender, lateral esquerdo = habilidade ou aparar. O analógico direito para cima e para baixo troca feitiço e item; menu segurado com o analógico
 esquerdo é o direcional inteiro, e num menu basta o analógico. Andar para a frente é andar para onde a pessoa olha.
 
-Visto só com o headset simulado. Falta testar num de verdade, e em chefes, escadas, cenas e co-op. Falta fazer: golpear com o braço e ver a arma na mão da pessoa.
+A arma e o escudo ficam nas mãos da pessoa (`arms.rs`), e o acerto é contado neles. Numa escada, num agarrão ou numa cena, os braços voltam à
+animação do jogo.
+
+Golpear e defender é com os braços (`swings.rs`, sobre o `melee` do Kit): um movimento rápido = golpe; armar a arma no alto ou atrás e soltar = golpe
+forte; escudo atravessado à frente = defender; um tapa para o lado com ele = habilidade da mão esquerda, que na maioria dos escudos é aparar. Cada família de arma tem o seu
+jeito, lido da tabela do jogo. Arco, besta e cajado são pelos botões, que continuam valendo para tudo. O preparo do golpe passa depressa, porque
+a pessoa já o fez, e o corpo não avança sozinho. A escolha "Golpes em VR" desliga os gestos.
+
+Visto só com o headset simulado, com espada reta e escudo. Falta testar num de verdade, com as outras armas, e em chefes, escadas, cenas e co-op.
+Falta fazer: a outra mão no cabo da arma de duas mãos e o movimento escolher entre corte e estocada do jogo.
 
 Compilar as duas:
 

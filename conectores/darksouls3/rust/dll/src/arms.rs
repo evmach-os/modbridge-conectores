@@ -1,0 +1,382 @@
+//! Os braços do personagem vão até as mãos da pessoa. Logo depois de o jogo animar o corpo, e antes de ele desenhar e de contar os golpes,
+//! os ossos dos dois braços mudam na própria pose: a arma, o escudo e o acerto vão junto.
+//!
+//! Os modelos do jogo olham para -Z com a esquerda em +X: espelhados em X, ficam nos nossos eixos, e as contas são as do Kit.
+
+use std::sync::atomic::{AtomicUsize, Ordering::*};
+use std::sync::{Mutex, Once, PoisonError};
+use std::time::Instant;
+
+use mb_loader::memory::{Memory, ProcessMemory, f32_at, module_base};
+use mb_vr::hands::HANDS;
+use mb_vr::math::{Pose, Quat, Vec3};
+use mb_vr_hands::hand::Hand;
+use mb_vr_hands::limb::{Arm, Bone, Limb, hanging, model};
+
+use crate::{awake, objects, swings, vr, world};
+
+/// Gera a pose de um personagem, a cada quadro (recebe o `SprjChrBehaviorModule`).
+const ANIMATE: u64 = 0x9A_3960;
+const ANIMATE_CODE: [u8; 16] = [
+    0x48, 0x8B, 0xC4, 0x55, 0x41, 0x54, 0x41, 0x55, 0x41, 0x56, 0x41, 0x57, 0x48, 0x8D, 0x68, 0xA1,
+];
+/// Põe em dia as juntas em relação à de cima (`hkaPose::syncLocalSpace`).
+const SYNC: u64 = 0x126_C500;
+const SYNC_CODE: [u8; 11] = [
+    0x4C, 0x8B, 0xDC, 0x53, 0x48, 0x81, 0xEC, 0xB0, 0x00, 0x00, 0x00,
+];
+type Animate = unsafe extern "system" fn(usize);
+type Sync = unsafe extern "system" fn(usize);
+static ORIGINAL: AtomicUsize = AtomicUsize::new(0);
+
+/// No módulo: de quem é, e quem recebe a pose; neste, a pose.
+const MODULE_OWNER: u64 = 0x08;
+const IMPORTER: u64 = 0x28;
+const POSE: u64 = 0x38;
+/// Na pose: as juntas em relação à de cima, quantas são, a marca de cada uma e se as contas em relação ao corpo estão em dia.
+const POSE_LOCAL: u64 = 0x08;
+const POSE_MARKS: u64 = 0x28;
+const POSE_IN_SYNC: u64 = 0x38;
+/// A marca de uma junta que o jogo deve refazer em relação ao corpo.
+const STALE: u32 = 2;
+/// No esqueleto: de quem cada osso sai, os ossos (nome e mais 8 bytes) e a pose de repouso.
+const PARENTS: u64 = 0x18;
+const BONES: u64 = 0x28;
+const BONE_SIZE: u64 = 16;
+const REST: u64 = 0x38;
+const MOST_BONES: usize = 512;
+const JOINT_SIZE: usize = size_of::<Bone>();
+
+/// Em quanto tempo os braços saem da animação para as mãos, e voltam, em segundos.
+const EASE: f32 = 0.15;
+/// Do osso da mão à palma, onde fica o controle: à frente, e para dentro.
+const PALM: f32 = 0.08;
+const DEEP: f32 = 0.02;
+
+/// Um osso do jogo nos nossos eixos, e de volta.
+fn mirrored(mut bone: Bone) -> Bone {
+    bone.position[0] = -bone.position[0];
+    bone.rotation[1] = -bone.rotation[1];
+    bone.rotation[2] = -bone.rotation[2];
+    bone
+}
+
+fn bones(raw: &[u8]) -> Vec<Bone> {
+    let four =
+        |b: &[u8], at: usize| std::array::from_fn(|i| f32_at(b, at + i * 4).unwrap_or(f32::NAN));
+    (raw.as_chunks::<JOINT_SIZE>().0.iter())
+        .map(|b| {
+            mirrored(Bone {
+                position: four(b, 0),
+                rotation: four(b, 16),
+                scale: four(b, 32),
+            })
+        })
+        .collect()
+}
+
+fn raw(bone: Bone) -> [u8; JOINT_SIZE] {
+    let bone = mirrored(bone);
+    let mut all = [0; JOINT_SIZE];
+    let numbers = (bone.position.iter())
+        .chain(&bone.rotation)
+        .chain(&bone.scale);
+    for (to, v) in all.as_chunks_mut::<4>().0.iter_mut().zip(numbers) {
+        *to = v.to_le_bytes();
+    }
+    all
+}
+
+/// O que não muda num esqueleto.
+pub struct Skeleton {
+    at: u64,
+    pub names: Vec<String>,
+    pub parents: Vec<i16>,
+    sides: [Side; 2],
+}
+
+struct Side {
+    shoulder: usize,
+    arm: Arm,
+    hand: Hand,
+}
+
+impl Skeleton {
+    fn read<M: Memory>(m: &M, at: u64) -> Option<Self> {
+        let count = m.u32(at + BONES + 8)? as usize;
+        if count == 0 || count > MOST_BONES {
+            return None;
+        }
+        let list = m.ptr(at + BONES)?;
+        let names: Vec<String> = (0..count as u64)
+            .map(|i| {
+                // O Havok marca o último bit dos textos que são dele.
+                let text = m
+                    .u64(list + i * BONE_SIZE)
+                    .and_then(|p| m.block(p & !1, 32));
+                let text = text.unwrap_or_default();
+                let end = text.iter().position(|b| *b == 0).unwrap_or(text.len());
+                String::from_utf8_lossy(&text[..end]).into_owned()
+            })
+            .collect();
+        let parents = m.block(m.ptr(at + PARENTS)?, count * 2)?;
+        let parents: Vec<i16> = (parents.as_chunks::<2>().0.iter())
+            .map(|b| i16::from_le_bytes(*b))
+            .collect();
+        let rest = bones(&m.block(m.ptr(at + REST)?, count * JOINT_SIZE)?);
+        let whole: Vec<Bone> = (0..count)
+            .map(|i| {
+                let mut bone = rest[i];
+                if let Some(p) = model(&rest, &parents, i) {
+                    bone.position = [p.position.x, p.position.y, p.position.z, 1.0];
+                    bone.rotation = [p.rotation.x, p.rotation.y, p.rotation.z, p.rotation.w];
+                }
+                bone
+            })
+            .collect();
+        let side = |letter: char, right: bool| {
+            let find = |name: &str| names.iter().position(|n| *n == format!("{letter}_{name}"));
+            let wrist = find("Hand")?;
+            let mut digits = [wrist; 20];
+            for (i, name) in ["Finger0", "Finger01", "Finger02"].iter().enumerate() {
+                digits[i] = find(name)?;
+            }
+            // O jogo não tem os ossos de dentro da palma: no lugar deles, a própria mão.
+            for f in 0..4 {
+                digits[3 + 4 * f] = wrist;
+                for (j, end) in ["", "1", "2"].iter().enumerate() {
+                    digits[4 + 4 * f + j] = find(&format!("Finger{}{end}", f + 1))?;
+                }
+            }
+            Some(Side {
+                shoulder: find("Clavicle")?,
+                arm: [find("UpperArm")?, find("Forearm")?, wrist],
+                hand: Hand::find(&whole, &parents, wrist, &digits, right)?,
+            })
+        };
+        let sides = [side('L', false)?, side('R', true)?];
+        Some(Self {
+            at,
+            names,
+            parents,
+            sides,
+        })
+    }
+}
+
+/// O punho do controle (-Z vai pelo cabo, para o lado do polegar) nos eixos de [`Hand`] (direita, frente, polegar para cima). Assim o que
+/// a mão segura sai pelo cabo do controle, em qualquer headset.
+fn pointing(grip: Quat) -> Quat {
+    grip * Quat::from_axis_angle(Vec3::RIGHT, std::f32::consts::PI)
+}
+
+/// Leva um braço à mão da pessoa, que está em `place` a partir do corpo.
+fn follow(all: &mut [Bone], s: &Skeleton, which: usize, place: Pose, weight: f32) -> Option<()> {
+    let side = &s.sides[which];
+    let turn = pointing(place.rotation);
+    let palm = turn.rotate(Vec3::new(DEEP * side.hand.palm(), PALM, 0.0));
+    let to = Pose::new(place.position - palm, side.hand.wrist(turn));
+    let at = |i: usize| model(all, &s.parents, i).map(|p| p.position);
+    let pole = hanging(
+        at(side.arm[0])?,
+        at(s.sides[1 - which].arm[0])?,
+        Vec3::UP,
+        which == 1,
+    );
+    let limb = Limb::new(all, side.arm, Some(side.shoulder));
+    limb.follow(all, &s.parents, to, pole, weight)
+}
+
+#[derive(Default)]
+struct State {
+    skeleton: Option<Skeleton>,
+    /// Um esqueleto em que os braços não foram achados.
+    unknown: u64,
+    weight: [f32; 2],
+    last: Option<Instant>,
+}
+
+static STATE: Mutex<Option<State>> = Mutex::new(None);
+
+/// O jogo está com os braços: a pessoa sobe, usa algo do cenário, está presa no golpe de alguém ou morreu.
+pub fn is_busy(body: &world::Being) -> bool {
+    body.held.is_some()
+        || body.health[0] <= 0
+        || [body.doing, body.shown]
+            .iter()
+            .any(|d| world::is_scene(*d) || world::is_ladder(*d))
+}
+
+fn pose_of<M: Memory>(m: &M, module: u64) -> Option<u64> {
+    Some(m.ptr(module + IMPORTER)? + POSE)
+}
+
+fn move_arms(m: &ProcessMemory, module: u64, body: &world::Being) -> Option<()> {
+    let input = HANDS.read();
+    let eyes = vr::eyes();
+    let mut state = STATE.lock().unwrap_or_else(PoisonError::into_inner);
+    let state = state.get_or_insert_default();
+    let now = Instant::now();
+    let passed = (state.last.replace(now)).map_or(1.0, |t| (now - t).as_secs_f32());
+    let Some((input, eyes)) = input.zip(eyes) else {
+        state.weight = [0.0; 2];
+        return None;
+    };
+    let pose = pose_of(m, module)?;
+    let at = m.ptr(pose)?;
+    if state.skeleton.as_ref().is_none_or(|s| s.at != at) && state.unknown != at {
+        state.skeleton = Skeleton::read(m, at);
+        if state.skeleton.is_none() {
+            state.unknown = at;
+            tracing::warn!("VR: não achei os braços do personagem: eles ficam com a animação");
+        }
+    }
+    let s = state.skeleton.as_ref().filter(|s| s.at == at)?;
+    let sync = module_base() + SYNC;
+    if m.array(sync) != Some(SYNC_CODE) {
+        return None;
+    }
+    // SAFETY: função conferida pelo começo, que recebe a pose e só termina as contas dela, na linha em que o jogo acabou de gerá-la.
+    unsafe { std::mem::transmute::<usize, Sync>(sync as usize)(pose as usize) };
+    let list = m.ptr(pose + POSE_LOCAL)?;
+    let count = m.u32(pose + POSE_LOCAL + 8)? as usize;
+    if count != s.names.len() {
+        return None;
+    }
+    let mut all = bones(&m.block(list, count * JOINT_SIZE)?);
+    let before = all.clone();
+    let busy = is_busy(body);
+    for which in 0..2 {
+        let hand = &input.hands[which];
+        let seen = hand.grip.filter(|_| !busy);
+        let to = if seen.is_some() { 1.0 } else { 0.0 };
+        let step = passed / EASE;
+        state.weight[which] += (to - state.weight[which]).clamp(-step, step);
+        if let Some(grip) = seen {
+            let place = eyes.place(grip.pose, vr::heading(body.yaw));
+            follow(&mut all, s, which, place, state.weight[which]);
+        }
+    }
+    write(m, pose, list, &before, &all, &s.parents)
+}
+
+/// Escreve os ossos que mudaram, e marca o que sai deles para o jogo refazer.
+fn write(
+    m: &ProcessMemory,
+    pose: u64,
+    list: u64,
+    before: &[Bone],
+    all: &[Bone],
+    parents: &[i16],
+) -> Option<()> {
+    let marks = m.ptr(pose + POSE_MARKS)?;
+    let mut stale = vec![false; all.len()];
+    for (i, bone) in all.iter().enumerate() {
+        let moved = *bone != before[i];
+        let above = usize::try_from(parents[i]).is_ok_and(|p| stale[p]);
+        stale[i] = moved || above;
+        if moved {
+            m.write(list + (i * JOINT_SIZE) as u64, &raw(*bone));
+        }
+        if stale[i] {
+            let mark = marks + i as u64 * 4;
+            let now = m.u32(mark)? | STALE;
+            m.write(mark, &now.to_le_bytes());
+        }
+    }
+    if stale.contains(&true) {
+        m.write(pose + POSE_IN_SYNC, &[0]);
+    }
+    Some(())
+}
+
+unsafe extern "system" fn animate(module: usize) {
+    // SAFETY: a função do jogo, com o argumento dele.
+    unsafe { std::mem::transmute::<usize, Animate>(ORIGINAL.load(Acquire))(module) };
+    let m = &ProcessMemory;
+    let me = objects::get(objects::WORLD).and_then(|w| m.ptr(w + world::WORLD_PLAYER));
+    let owner = m.ptr(module as u64 + MODULE_OWNER);
+    let Some(me) = me.filter(|me| Some(*me) == owner) else {
+        return;
+    };
+    if let Some(body) = world::being(m, me) {
+        move_arms(m, module as u64, &body);
+        swings::each_frame(m, module as u64, &body);
+    }
+}
+
+/// Com o VR ligado. Uma vez só; sem headset, os braços ficam com a animação.
+pub fn start() {
+    static ONCE: Once = Once::new();
+    ONCE.call_once(|| {
+        awake::hook(
+            module_base() + ANIMATE,
+            ANIMATE_CODE,
+            animate as Animate as usize,
+            &ORIGINAL,
+        );
+    });
+}
+
+/// Os ossos do personagem agora, para quem testa: número, de quem sai, nome, lugar e giro a partir do corpo, nos nossos eixos.
+#[cfg_attr(not(debug_assertions), allow(dead_code))]
+pub fn told(m: &ProcessMemory, chr: u64) -> Option<String> {
+    let behavior = m.ptr(m.ptr(chr + world::CHR_MODULES)? + 0x28)?;
+    let pose = pose_of(m, behavior)?;
+    let list = m.ptr(pose + POSE_LOCAL)?;
+    let s = m.ptr(pose)?;
+    let count = m.u32(s + BONES + 8)? as usize;
+    let all = bones(&m.block(list, count * JOINT_SIZE)?);
+    let names = m.ptr(s + BONES)?;
+    let parents = m.block(m.ptr(s + PARENTS)?, count * 2)?;
+    let parents: Vec<i16> = (parents.as_chunks::<2>().0.iter())
+        .map(|b| i16::from_le_bytes(*b))
+        .collect();
+    let line = |i: usize| {
+        let name = m.u64(names + i as u64 * BONE_SIZE);
+        let name = name.and_then(|p| m.block(p & !1, 32)).unwrap_or_default();
+        let end = name.iter().position(|b| *b == 0).unwrap_or(name.len());
+        let name = String::from_utf8_lossy(&name[..end]).into_owned();
+        let at = model(&all, &parents, i).map(|p| (p.position, p.rotation));
+        format!("{i} {} {name} {at:?}", parents[i])
+    };
+    Some((0..count).map(line).collect::<Vec<_>>().join("\n"))
+}
+
+/// Para quem testa: onde o jogo guarda uma junta, e o nome e o lugar dela.
+#[cfg_attr(not(debug_assertions), allow(dead_code))]
+pub fn joint(m: &ProcessMemory, chr: u64, which: usize) -> Option<String> {
+    let behavior = m.ptr(m.ptr(chr + world::CHR_MODULES)? + 0x28)?;
+    let pose = pose_of(m, behavior)?;
+    let by = (which * JOINT_SIZE) as u64;
+    let (local, whole) = (m.ptr(pose + POSE_LOCAL)?, m.ptr(pose + 0x18)?);
+    let told = told(m, chr)?;
+    let line = told.lines().nth(which)?;
+    Some(format!("{:x} {:x} {line}", local + by, whole + by))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_bone_goes_to_our_axes_and_comes_back_the_same() {
+        let bone = Bone {
+            position: [1.0, 2.0, 3.0, 0.5],
+            rotation: [0.1, 0.2, 0.3, 0.9],
+            scale: [1.0, 1.0, 1.0, 0.0],
+        };
+        assert_eq!(bones(&raw(bone)), [bone]);
+        assert_eq!(mirrored(mirrored(bone)), bone);
+        assert_eq!(mirrored(bone).position[0], -1.0);
+    }
+
+    #[test]
+    fn the_handle_goes_out_by_the_thumb() {
+        let turn = pointing(Quat::IDENTITY);
+        let near = |a: Vec3, b: Vec3| a.distance(b) < 1e-5;
+        assert!(near(turn.rotate(Vec3::new(0.0, 0.0, 1.0)), Vec3::FORWARD));
+        assert!(near(turn.rotate(Vec3::new(0.0, 1.0, 0.0)), -Vec3::UP));
+        assert!(near(turn.rotate(Vec3::new(1.0, 0.0, 0.0)), Vec3::RIGHT));
+    }
+}

@@ -610,3 +610,17 @@ Nossos avisos e a vida dos amigos saem da frente nessas horas (`screen.rs`); os 
 | Uma cena está tocando | `[[0x4791248] + 8] + 0x154`, primeiro bit. É o que o jogo pergunta em `0xCE2790` |
 | O mundo rodou no último quadro; 0 = tela de carregamento, ou menu | `[0x47884A8] + 0x4D` |
 | A opção de HUD da pessoa; 0 = desligado | `[[0x47572B8] + 0x58] + 0x11` |
+
+## Os braços e a arma (1.15.2, visto no jogo)
+
+| O quê | Onde |
+| --- | --- |
+| Gerar a pose, a cada quadro | `0x9A3CF0` gera, `0x9A3960` copia para a `hkaPose`; a física, o acerto e o desenho leem depois |
+| Os ossos do braço direito | clavícula 79, braço 81, antebraço 83, mão 86, arma 103; esquerdo: 48, 50, 52, 55, 72 |
+| Quantas vezes mais depressa o corpo se anima | `SprjChrBehaviorModule + 0xA58` (1,0 é o normal) |
+| Como as armas são seguradas | ficha da pessoa `+ 0x2B8`: 1 uma em cada mão, 2 a esquerda com as duas, 3 a direita com as duas |
+| A família da arma (`wepmotionCategory`) | `EquipParamWeapon + 0xE3`; é o começo do número das animações dela |
+
+Famílias: 20 adaga, 23 espada reta, 25 espada grande, 26 espada enorme, 27 rapieira, 28 curva, 29 katana, 30 machado, 32 machado grande, 33 martelo,
+35 martelo grande, 36 lança, 38 alabarda e foice, 41 cajado, talismã e sino, 42 punho e garra, 43 chicote, 44 arco, 45 arco grande, 46 besta,
+47 escudo grande, 48 escudo, 49 tocha. Lidas da tabela do jogo e cruzadas com os nomes das 296 armas.
