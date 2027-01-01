@@ -305,6 +305,19 @@ impl Gifts {
     }
 }
 
+/// Para quem testa: entrega um lote. Dentro de um quadro do jogo.
+#[cfg(debug_assertions)]
+pub fn test_award(lot: i32) -> Option<()> {
+    type Award = unsafe extern "system" fn(usize, i32, u8);
+    let items = ProcessMemory.ptr(module_base() + MAP_ITEMS)?;
+    // SAFETY: só nos testes, na linha de execução do jogo, com uma partida aberta e um lote da tabela dele.
+    unsafe {
+        let award = std::mem::transmute::<usize, Award>((module_base() + AWARD) as usize);
+        award(items as usize, lot, 0);
+    }
+    Some(())
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

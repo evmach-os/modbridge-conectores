@@ -264,7 +264,13 @@ fn move_arms(m: &ProcessMemory, module: u64, me: u64, body: &world::Being) -> Op
     let two = world::hands_of(m, me)
         .is_some_and(|(_, grasp)| matches!(grasp, world::BOTH_ON_LEFT | world::BOTH_ON_RIGHT));
     let [left, right] = [0, 1].map(|i| input.hands[i].grip.map(|g| g.pose));
-    let handle = (right.zip(left).filter(|_| two))
+    let bow = swings::bow();
+    // Com a corda puxada, as mãos ficam longe uma da outra.
+    let left = left.map(|l| {
+        let turn = bow.map_or(l.rotation, |b| b.held(l.rotation));
+        Pose::new(l.position, turn)
+    });
+    let handle = (right.zip(left).filter(|_| two && bow.is_none()))
         .and_then(|(right, left)| on_the_handle(right, left.position, state.both));
     state.both = handle.is_some();
     let hands = [handle.or(left), right];

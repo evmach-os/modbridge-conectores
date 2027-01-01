@@ -40,6 +40,7 @@ mod saves;
 mod scene;
 mod screen;
 mod session;
+mod shots;
 mod smooth;
 mod souls;
 mod spent;

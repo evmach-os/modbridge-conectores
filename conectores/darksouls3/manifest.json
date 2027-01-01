@@ -38,7 +38,7 @@
     {
       "key": "strikes",
       "name": "Golpes em VR",
-      "hint": "Golpear e defender mexendo os braços, ou só pelos botões do controle",
+      "hint": "Golpear, defender, puxar o arco e lançar feitiços mexendo os braços, ou só pelos botões do controle",
       "section": "comfort",
       "values": [{ "value": "move", "name": "Com os braços" }, { "value": "buttons", "name": "Só pelos botões" }]
     }

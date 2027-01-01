@@ -622,6 +622,8 @@ Nossos avisos e a vida dos amigos saem da frente nessas horas (`screen.rs`); os 
 | O tipo de dano de um golpe | `AtkParam_Pc + 0x75`: 1 corte, 2 pancada, 3 estocada, 4 comum; `+ 0x77` o que se ouve: 0 corte, 1 pancada, 2 estocada |
 | Que golpe é cada um | `BehaviorParam_PC`, linha 100000000 + variação da arma (`EquipParamWeapon + 0x00`) x 1000 + o golpe; em `+ 0x0C`, a linha do dano. O que a variação não tem vem da família (a centena dela) |
 | O ataque físico da arma | `EquipParamWeapon + 0xC4` |
+| Criar um projétil | `0x980F60` (gerente, resposta, pedido); flecha e feitiço passam por ele. No pedido: dono `+0x00`, linha `+0x10` (feitiço; a flecha traz -1), ponto do corpo `+0x18` (58 arco, 10180 cajado), matriz 3x4 do lugar `+0x40`, a do corpo `+0x70` |
+| A direção do projétil | com um ponto do corpo, o jogo refaz o lugar e a direção a partir do personagem (`0x9727B0`), e a matriz do pedido não vale; com -1, vale ela |
 | A família da arma (`wepmotionCategory`) | `EquipParamWeapon + 0xE3`; é o começo do número das animações dela |
 
 Famílias: 20 adaga, 23 espada reta, 25 espada grande, 26 espada enorme, 27 rapieira, 28 curva, 29 katana, 30 machado, 32 machado grande, 33 martelo,

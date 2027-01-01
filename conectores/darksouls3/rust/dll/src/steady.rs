@@ -27,6 +27,13 @@ static WALLS: AtomicBool = AtomicBool::new(false);
 /// Só nos testes: deixa a câmera como a do jogo, para comparar.
 pub static LOOSE: AtomicBool = AtomicBool::new(false);
 
+static ON_TARGET: AtomicBool = AtomicBool::new(false);
+
+/// Em VR, a mira está travada em alguém?
+pub fn is_locked() -> bool {
+    ON_TARGET.load(Acquire)
+}
+
 /// O que gravar na câmera que segue o personagem. Com a mira travada, nada.
 fn writes<M: Memory>(m: &M, camera: u64, table: u64) -> Option<Vec<(u64, f32)>> {
     let follows = m.ptr(camera + FOLLOWS)?;
@@ -60,6 +67,8 @@ pub fn hold(m: &ProcessMemory, camera: Option<u64>) {
         });
         return;
     };
+    // Travada, não há o que gravar.
+    ON_TARGET.store(all.is_empty(), Release);
     for (at, v) in all {
         m.write(at, &v.to_le_bytes());
     }

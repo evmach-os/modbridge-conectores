@@ -395,6 +395,27 @@ unsafe fn show(who: u64, sheet: u64) {
     }
 }
 
+/// Para quem testa: troca armas (lugar e código) e o feitiço da pessoa, com atributos para usá-los. Dentro de um quadro do jogo.
+#[cfg(debug_assertions)]
+pub fn arm_me(worn: &[(usize, u32)], spell: Option<u32>) -> Option<bool> {
+    let m = &ProcessMemory;
+    let me = m.ptr(objects::get(objects::WORLD)? + crate::world::WORLD_PLAYER)?;
+    let sheet = m.ptr(me + SHEET)?;
+    let mut p = Person::read(m, sheet)?;
+    for (at, code) in worn {
+        *p.worn.get_mut(*at)? = *code;
+    }
+    p.traits = [40; TRAIT_COUNT];
+    p.learned = [5; 2];
+    if let Some(spell) = spell {
+        (p.spells[0], p.spell) = (spell, 0);
+    }
+    // SAFETY: só nos testes, com a pessoa achada agora, dentro de um quadro.
+    let done = p.dress(sheet);
+    unsafe { show(me, sheet) };
+    Some(done)
+}
+
 /// Troca a roupa de um corpo que já existe. Dentro de um quadro do jogo.
 pub fn change(id: u32, p: &Person) -> bool {
     let m = &ProcessMemory;

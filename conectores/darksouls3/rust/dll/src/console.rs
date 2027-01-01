@@ -563,6 +563,23 @@ fn run(line: &str) -> String {
             let now = crate::camera::now();
             format!("{:?}", now.map(|(a, _)| a.map(|v| v.to_degrees().round())))
         }
+        // Armas de prova: lugar=código, e o feitiço por último.
+        #[cfg(debug_assertions)]
+        ["veste", ref rest @ ..] => {
+            let pairs = rest.iter().filter_map(|w| w.split_once('='));
+            let worn: Vec<(usize, u32)> = pairs
+                .filter_map(|(a, b)| Some((a.parse().ok()?, b.parse().ok()?)))
+                .collect();
+            let spell = rest.iter().find_map(|w| w.parse().ok());
+            crate::asks::TEST_AMMO.store(50, Release);
+            in_game(move || format!("{:?}", crate::person::arm_me(&worn, spell)))
+        }
+        // Um lote de itens da tabela do jogo, só para quem testa.
+        #[cfg(debug_assertions)]
+        ["premia", lot] => {
+            let lot = lot.parse().unwrap_or(0);
+            in_game(move || format!("{:?}", crate::gifts::test_award(lot)))
+        }
         // Os golpes dados pelo movimento dos braços.
         ["golpes"] => crate::swings::told(),
         // Os ossos do personagem neste instante.

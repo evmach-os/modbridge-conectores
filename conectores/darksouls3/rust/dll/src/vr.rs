@@ -57,6 +57,11 @@ pub struct Eyes {
 }
 
 impl Eyes {
+    /// Uma direção do headset, a partir de um corpo virado para `body`.
+    pub fn way(&self, way: Vec3, body: Quat) -> Vec3 {
+        (body.conjugate() * self.turn).rotate(way)
+    }
+
     /// Uma pose do headset, a partir dos pés de um corpo virado para `body`: fica diante da vista como está diante dos olhos.
     pub fn place(&self, pose: Pose, body: Quat) -> Pose {
         let back = body.conjugate();
@@ -322,6 +327,7 @@ impl Switch for Game {
         *lock(&WISH) = Some((lens, 0.0));
         fallen::each_frame()?;
         arms::start();
+        crate::shots::start();
         ON.store(true, Release);
         Ok(())
     }
