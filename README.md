@@ -8,7 +8,6 @@ ModBridge, vá em **Jogar** e escolha **Preparar** no seu jogo.
 | Cyberpunk 2077 | [cyberpunk2077](conectores/cyberpunk2077) | DLL própria |
 | Dark Souls III | [darksouls3](conectores/darksouls3) | DLL própria, só offline |
 | Minecraft Java | [minecraftjavaedition](conectores/minecraftjavaedition) | mod do Fabric |
-| Resident Evil 4 (2005) | [residentevil4](conectores/residentevil4) | DLL própria, de 32 bits |
 | Resident Evil 4 (remake) | [residentevil4remake](conectores/residentevil4remake) | DLL própria, monitor ou VR |
 | Skyrim Special Edition | [theelderscrolls5skyrimspecialedition](conectores/theelderscrolls5skyrimspecialedition) | plugin do SKSE, só para quem o compila |
 | VRChat | [vrchat](conectores/vrchat) | sem mod, pelo OSC do jogo |
