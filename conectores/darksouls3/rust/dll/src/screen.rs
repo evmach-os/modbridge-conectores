@@ -15,6 +15,9 @@ const SCENE_NOW: u64 = 0x154;
 /// sem a pessoa, pode ser o menu.
 const LOADING: u64 = 0x478_84A8;
 const RUNS: u64 = 0x4D;
+/// Quem cuida dos menus (`MenuMan`), e nele se há um aberto.
+const MENUS: u64 = 0x476_3258;
+const MENU_OPEN: u64 = 0x54;
 /// As opções da pessoa, a partir do progresso dela, e a do HUD: 0 = desligado.
 const OPTIONS: u64 = 0x58;
 const HUD: u64 = 0x11;
@@ -45,6 +48,21 @@ pub fn is_shown_by_the_game() -> bool {
     busy(&ProcessMemory, at, None, true)
 }
 
+fn menu<M: Memory>(m: &M, menus: u64) -> bool {
+    let open = m.ptr(menus).and_then(|all| m.u32(all + MENU_OPEN));
+    open.is_some_and(|n| n != 0)
+}
+
+/// O jogo já criou os menus: a tela do título vem em seguida.
+pub fn has_menus() -> bool {
+    ProcessMemory.ptr(module_base() + MENUS).is_some()
+}
+
+/// Há um menu do jogo aberto por cima do mundo?
+pub fn has_menu() -> bool {
+    menu(&ProcessMemory, module_base() + MENUS)
+}
+
 /// A tela de carregamento ainda se apaga por um instante depois que o mundo já roda.
 const FADES: Duration = Duration::from_secs(2);
 
@@ -73,6 +91,16 @@ mod tests {
         assert!(busy.see(true, start));
         assert!(busy.see(false, start + FADES / 2));
         assert!(!busy.see(false, start + FADES));
+    }
+
+    #[test]
+    fn an_open_menu_is_seen() {
+        let m = Fake::new(0x1000);
+        assert!(!menu(&m, BASE), "o jogo ainda abrindo");
+        m.pointer(BASE, BASE + 0x100);
+        assert!(!menu(&m, BASE));
+        m.put(BASE + 0x100 + MENU_OPEN, &2u32.to_le_bytes());
+        assert!(menu(&m, BASE));
     }
 
     #[test]

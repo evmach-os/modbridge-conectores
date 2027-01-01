@@ -23,16 +23,20 @@ A vista fica nos olhos do personagem (`vr.rs`), presa à junta da cabeça dele, 
 imagem, maior que o monitor (`video.rs`), e a do outro olho sai da profundidade dela. O HUD vai para um painel. Numa cena do jogo ou no
 carregamento, a imagem vai para uma tela parada.
 
-Visto só com o headset simulado. Falta testar num de verdade, e em lutas, escadas, cenas e co-op. Falta fazer: os controles nas mãos.
+Quando um golpe começa, e quando a pessoa defende parada, o corpo vira para onde ela olha: o jogo o deixaria virado para onde andou por último.
+Com a mira travada, o próprio jogo leva o golpe ao inimigo.
+
+A câmera do jogo gira sozinha em volta de quem anda de lado e para sair de perto das paredes. Em VR, não (`steady.rs`): só giram a vista o analógico
+direito, a cabeça e a mira travada.
+
+Os controles do headset fazem as vezes do controle comum (`hands.rs`): gatilho direito = golpe, lateral direito = golpe forte, gatilho esquerdo =
+defender, lateral esquerdo = habilidade ou aparar. O analógico direito para cima e para baixo troca feitiço e item; menu segurado com o analógico
+esquerdo é o direcional inteiro, e num menu basta o analógico. Andar para a frente é andar para onde a pessoa olha.
+
+Visto só com o headset simulado. Falta testar num de verdade, e em chefes, escadas, cenas e co-op. Falta fazer: golpear com o braço e ver a arma na mão da pessoa.
 
 Compilar as duas:
 
 ```powershell
 python ferramentas/pacote.py darksouls3   # na raiz do repositório: compila e deixa em dist/
 ```
-
-Quando um golpe começa, e quando a pessoa defende parada, o corpo vira para onde ela olha: o jogo o deixaria virado para onde andou por último.
-Com a mira travada, o próprio jogo leva o golpe ao inimigo.
-
-A câmera do jogo gira sozinha em volta de quem anda de lado e para sair de perto das paredes. Em VR, não (`steady.rs`): só giram a vista o analógico
-direito, a cabeça e a mira travada.

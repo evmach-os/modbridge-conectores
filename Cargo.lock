@@ -1036,6 +1036,7 @@ dependencies = [
  "mb-steam",
  "mb-vr",
  "mb-vr-d3d12",
+ "mb-vr-hands",
  "tracing",
  "windows-sys 0.101.0",
 ]

@@ -33,6 +33,12 @@ const ON_THE_WAY: usize = 4;
 
 static EYE: OneEye = OneEye::centred();
 static ON: AtomicBool = AtomicBool::new(false);
+/// Neste quadro, a vista está nos olhos do personagem.
+static IN_EYES: AtomicBool = AtomicBool::new(false);
+
+pub fn in_the_eyes() -> bool {
+    IN_EYES.load(Acquire)
+}
 
 /// O giro do corpo, do jogo para os nossos eixos: a frente do jogo é +Z e a nossa é -Z.
 fn heading(yaw: f32) -> Quat {
@@ -157,6 +163,7 @@ pub fn camera(m: &ProcessMemory, usual: u64) -> Option<Camera> {
     if !ON.load(Acquire) {
         head::hide(m, None);
         steady::hold(m, None);
+        IN_EYES.store(false, Release);
         return None;
     }
     let found = (|| {
@@ -203,6 +210,7 @@ pub fn camera(m: &ProcessMemory, usual: u64) -> Option<Camera> {
         Some((camera, made.lens.up * 2.0))
     })();
     FOLLOWING.publish(found.map(|(_, tall)| tall));
+    IN_EYES.store(found.is_some(), Release);
     steady::hold(m, found.map(|_| usual));
     // Fora da vista dele, o personagem tem cabeça.
     if found.is_none() {
@@ -299,10 +307,15 @@ fn in_world() -> bool {
     me.is_some() && objects::creator().is_some()
 }
 
+/// O jogo já abriu, nem que seja na tela do título: dali em diante ela também aparece no headset.
+fn has_opened() -> bool {
+    screen::has_menus() && objects::creator().is_some()
+}
+
 pub fn options(dir: &Path, log: Log) -> Options {
     let to = log.clone();
     let mut o = Options::new("Dark Souls III", dir.join("vr.toml"), log);
-    o.ready = Arc::new(in_world);
+    o.ready = Arc::new(has_opened);
     o.in_world = Arc::new(in_world);
     o.on_stereo = Arc::new(move |mode| stereo(mode, &to));
     o.default_stereo = StereoMode::Depth;

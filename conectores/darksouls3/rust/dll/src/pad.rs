@@ -1,10 +1,10 @@
-//! O controle do jogo: o de verdade, com o que um script pediu por cima. É assim que ele anda, rola e ataca sem teclado nem mouse.
+//! O controle do jogo: o de verdade e o do headset (`hands.rs`), com o que um script pediu por cima. É assim que ele anda, rola e ataca sem teclado nem mouse.
 
 use std::time::{Duration, Instant};
 
 use mb_loader::pad::{Game, Gamepad, Presses, hook, stick};
 
-use crate::camera;
+use crate::{camera, hands};
 
 pub const JUMP: u16 = 0x2000; // B: rola ou recua; correndo, pula
 pub const RUN: u16 = 0x2000;
@@ -33,7 +33,8 @@ struct Controller;
 
 impl Game for Controller {
     fn pad(&self, real: Option<Gamepad>) -> Option<Gamepad> {
-        let mut pad = real.unwrap_or_default();
+        let joined = hands::joined(real);
+        let mut pad = joined.or(real).unwrap_or_default();
         crate::fallen::pad(pad.buttons, pad.right);
         let pressed = PRESSES.over(Instant::now(), &mut pad);
         if cfg!(debug_assertions) {
@@ -43,7 +44,16 @@ impl Game for Controller {
         if let Some(look) = look {
             pad.right = stick(look);
         }
-        (pressed || look.is_some() || cfg!(debug_assertions)).then_some(pad)
+        let ours = joined.is_some() || pressed || look.is_some();
+        (ours || cfg!(debug_assertions)).then_some(pad)
+    }
+
+    fn worn(&self) -> bool {
+        hands::present()
+    }
+
+    fn shake(&self, strength: [f32; 2]) {
+        hands::shake(strength);
     }
 }
 
@@ -59,5 +69,5 @@ fn triggers(pad: &mut Gamepad) {
 }
 
 pub fn start() -> Result<(), String> {
-    hook::read("XINPUT1_3.dll", hook::GET_STATE, &Controller)
+    hook::whole("XINPUT1_3.dll", &Controller)
 }
