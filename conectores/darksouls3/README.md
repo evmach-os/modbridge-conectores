@@ -33,3 +33,6 @@ python ferramentas/pacote.py darksouls3   # na raiz do repositório: compila e d
 
 Quando um golpe começa, e quando a pessoa defende parada, o corpo vira para onde ela olha: o jogo o deixaria virado para onde andou por último.
 Com a mira travada, o próprio jogo leva o golpe ao inimigo.
+
+A câmera do jogo gira sozinha em volta de quem anda de lado e para sair de perto das paredes. Em VR, não (`steady.rs`): só giram a vista o analógico
+direito, a cabeça e a mira travada.

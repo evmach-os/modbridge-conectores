@@ -40,6 +40,7 @@ mod session;
 mod smooth;
 mod souls;
 mod spent;
+mod steady;
 mod story;
 mod tale;
 mod terms;

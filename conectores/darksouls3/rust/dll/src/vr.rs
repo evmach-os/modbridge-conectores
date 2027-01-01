@@ -20,7 +20,7 @@ use mb_vr_d3d12::stereo::Shot;
 use mb_vr_d3d12::{Log, Options};
 
 use crate::scene::{self, flipped};
-use crate::{asks, fallen, head, objects, screen, world};
+use crate::{asks, fallen, head, objects, screen, steady, world};
 
 /// Da junta da cabeça, na base do crânio, aos olhos.
 const EYES: Vec3 = Vec3::new(0.0, 0.13, -0.15);
@@ -156,6 +156,7 @@ fn bytes<const N: usize>(numbers: &[f32]) -> [u8; N] {
 pub fn camera(m: &ProcessMemory, usual: u64) -> Option<Camera> {
     if !ON.load(Acquire) {
         head::hide(m, None);
+        steady::hold(m, None);
         return None;
     }
     let found = (|| {
@@ -202,6 +203,7 @@ pub fn camera(m: &ProcessMemory, usual: u64) -> Option<Camera> {
         Some((camera, made.lens.up * 2.0))
     })();
     FOLLOWING.publish(found.map(|(_, tall)| tall));
+    steady::hold(m, found.map(|_| usual));
     // Fora da vista dele, o personagem tem cabeça.
     if found.is_none() {
         head::hide(m, None);

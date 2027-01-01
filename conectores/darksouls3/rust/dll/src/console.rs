@@ -555,6 +555,14 @@ fn run(line: &str) -> String {
         ["quadro"] => trace_report(),
         // O que chegou à tela num segundo.
         ["etapas"] => mb_d3d11::feed::look_inside(),
+        // Para onde a câmera do jogo aponta, em graus; e, com 1 ou 0, se ela volta a girar sozinha em VR.
+        ["giro", ref rest @ ..] => {
+            if let Some(on) = rest.first() {
+                crate::steady::LOOSE.store(*on == "1", Relaxed);
+            }
+            let now = crate::camera::now();
+            format!("{:?}", now.map(|(a, _)| a.map(|v| v.to_degrees().round())))
+        }
         ["ritmo"] => {
             let count = || {
                 let shown = mb_vr_d3d12::flat::SHOWN.each_ref().map(|n| n.load(Relaxed));
