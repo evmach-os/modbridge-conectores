@@ -9,6 +9,7 @@ use std::path::Path;
 
 use mb_d3d11::{full, service};
 use mb_loader::filelog::FileLog;
+use mb_vr_d3d12::config::VrConfig;
 
 const FILE: &str = "GraphicsConfig.xml";
 /// Na pasta de dados: as escolhas de antes, no mesmo formato.
@@ -31,6 +32,10 @@ const SIZES: [[u32; 2]; 12] = [
     [3200, 1800],
     [3840, 2160],
 ];
+
+/// Com o VR ligado ao abrir: cada olho vê só um pedaço da imagem, e a nitidez do headset pede a maior. Na segunda, "Nitidez" do menu está
+/// na do monitor.
+const IN_VR: [[u32; 2]; 2] = [[3840, 2160], [2560, 1440]];
 
 const MODE: &str = "ScreenMode";
 const WIDTH: &str = "Resolution-WindowScreenWidth";
@@ -75,8 +80,10 @@ pub fn prepare(saves: &Path, dir: &Path, folders: &[std::path::PathBuf], log: &F
         Ok(false) => {}
         Err(e) => log.line(format!("a suavização do jogo fica como está: {e}")),
     }
-    let mut size = None;
-    if choice.fill {
+    let mut size = for_eyes(&fs::read_to_string(dir.join("vr.toml")).unwrap_or_default());
+    if size.is_some() {
+        full::claim_larger();
+    } else if choice.fill {
         full::claim();
         size = full::main_screen().and_then(|s| full::image_for(s, mode, &SIZES));
         if size.is_none() {
@@ -92,6 +99,14 @@ pub fn prepare(saves: &Path, dir: &Path, folders: &[std::path::PathBuf], log: &F
         Ok(false) => {}
         Err(e) => log.line(format!("a resolução do jogo fica como está: {e}")),
     }
+}
+
+/// O tamanho para o headset, se o jogo abre com o VR ligado.
+fn for_eyes(config: &str) -> Option<[u32; 2]> {
+    let (config, _) = VrConfig::parse(config).ok()?;
+    config
+        .enabled
+        .then(|| IN_VR[usize::from(!config.stereo.sharp)])
 }
 
 /// `size` = em janela, neste tamanho; `None` = como a pessoa tinha deixado.
@@ -177,6 +192,13 @@ fn write(file: &Path, text: &str) -> io::Result<()> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn the_headset_asks_for_a_larger_image() {
+        assert_eq!(for_eyes(""), None);
+        assert_eq!(for_eyes("enabled = true\n"), Some([3840, 2160]));
+        assert!(IN_VR.iter().all(|s| SIZES.contains(s)));
+    }
 
     #[test]
     fn the_choice_of_the_player_comes_back() {
