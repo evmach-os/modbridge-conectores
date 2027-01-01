@@ -9,6 +9,7 @@ use std::path::Path;
 
 use mb_d3d11::{full, service};
 use mb_loader::filelog::FileLog;
+use mb_loader::memory::{Memory, ProcessMemory, module_base};
 use mb_vr_d3d12::config::VrConfig;
 
 const FILE: &str = "GraphicsConfig.xml";
@@ -36,6 +37,12 @@ const SIZES: [[u32; 2]; 12] = [
 /// Com o VR ligado ao abrir: cada olho vê só um pedaço da imagem, e a nitidez do headset pede a maior. Na segunda, "Nitidez" do menu está
 /// na do monitor.
 const IN_VR: [[u32; 2]; 2] = [[3840, 2160], [2560, 1440]];
+
+/// Em janela, o jogo só aceita os tamanhos que cabem no monitor. São as duas comparações dele, largura e altura, e os saltos de cada uma
+/// (`docs/MARCAS.md`).
+const FITS: u64 = 0xEF_9414;
+const FITS_CODE: [u8; 10] = [0x39, 0x77, 0xFC, 0x7F, 0x23, 0x44, 0x39, 0x3F, 0x7F, 0x1E];
+const ANY_CODE: [u8; 10] = [0x39, 0x77, 0xFC, 0x90, 0x90, 0x44, 0x39, 0x3F, 0x90, 0x90];
 
 const MODE: &str = "ScreenMode";
 const WIDTH: &str = "Resolution-WindowScreenWidth";
@@ -83,6 +90,9 @@ pub fn prepare(saves: &Path, dir: &Path, folders: &[std::path::PathBuf], log: &F
     let mut size = for_eyes(&fs::read_to_string(dir.join("vr.toml")).unwrap_or_default());
     if size.is_some() {
         full::claim_larger();
+        if let Err(e) = accept_any() {
+            log.line(format!("no headset, a nitidez fica na do monitor: {e}"));
+        }
     } else if choice.fill {
         full::claim();
         size = full::main_screen().and_then(|s| full::image_for(s, mode, &SIZES));
@@ -99,6 +109,17 @@ pub fn prepare(saves: &Path, dir: &Path, folders: &[std::path::PathBuf], log: &F
         Ok(false) => {}
         Err(e) => log.line(format!("a resolução do jogo fica como está: {e}")),
     }
+}
+
+/// Deixa o jogo usar um tamanho maior que o monitor. Só nesta vez em que ele está aberto: nada muda no disco.
+fn accept_any() -> Result<(), String> {
+    let at = module_base() + FITS;
+    if ProcessMemory.array(at) != Some(FITS_CODE) {
+        return Err("esta versão do jogo é outra".into());
+    }
+    // O jogo ainda não passou por ali: ele só lê a resolução depois.
+    let done = ProcessMemory.write(at, &ANY_CODE);
+    done.then_some(()).ok_or_else(|| "o Windows recusou".into())
 }
 
 /// O tamanho para o headset, se o jogo abre com o VR ligado.

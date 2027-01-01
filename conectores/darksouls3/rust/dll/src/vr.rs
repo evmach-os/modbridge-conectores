@@ -8,6 +8,7 @@ use std::collections::VecDeque;
 use std::path::Path;
 use std::sync::atomic::{AtomicBool, Ordering::*};
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
+use std::time::Instant;
 
 use mb_loader::memory::{Memory, ProcessMemory, f32_at};
 use mb_vr::camera::MAX_OFFSET;
@@ -19,16 +20,27 @@ use mb_vr_d3d12::stereo::Shot;
 use mb_vr_d3d12::{Log, Options};
 
 use crate::scene::{self, flipped};
-use crate::{fallen, objects, screen, world};
+use crate::{fallen, head, objects, screen, world};
 
-/// Dos pés aos olhos, e quanto à frente do meio do corpo: fora da cabeça dele, para não a ver por dentro. Ainda sem a junta da cabeça.
-const EYES_M: f32 = 1.62;
-const AHEAD_M: f32 = 0.15;
+/// Da junta da cabeça, na base do crânio, aos olhos.
+const EYES: Vec3 = Vec3::new(0.0, 0.13, -0.15);
+/// A cabeça em pé, para quando não achamos a junta.
+const STANDING: Vec3 = Vec3::new(0.0, 1.5, 0.0);
+/// Em quantos segundos a vista alcança a cabeça do personagem: o balanço dos passos cansa, e rolar ou cair ainda se sentem.
+const SOFT: f32 = 0.15;
 /// Quantos quadros do jogo podem estar a caminho da tela.
 const ON_THE_WAY: usize = 4;
 
 static EYE: OneEye = OneEye::centred();
 static ON: AtomicBool = AtomicBool::new(false);
+
+/// O giro do corpo, do jogo para os nossos eixos: a frente do jogo é +Z e a nossa é -Z.
+fn heading(yaw: f32) -> Quat {
+    Quat::from_yaw(std::f32::consts::PI - yaw)
+}
+
+/// Onde a cabeça está em relação ao corpo, sem o balanço dos passos.
+static NECK: Mutex<Option<(Vec3, Instant)>> = Mutex::new(None);
 
 /// O que a câmera deve ter: a lente, e quanto ao lado do meio da cabeça.
 static WISH: Mutex<Option<(Fov, f32)>> = Mutex::new(None);
@@ -46,9 +58,20 @@ pub struct Camera {
     pub lens: [u8; 16],
 }
 
-/// A câmera nos olhos de quem está em `feet`, com a vista do jogo virada para `ahead`. `near` e `far` são os do jogo.
+/// A cabeça `to`, alcançada aos poucos. Depois de uma pausa, vai direto.
+fn softened(last: Option<(Vec3, Instant)>, to: Vec3, now: Instant) -> Vec3 {
+    let Some((from, at)) = last else { return to };
+    let passed = now.saturating_duration_since(at).as_secs_f32();
+    if passed > 0.5 {
+        return to;
+    }
+    from + (to - from) * (1.0 - (-passed / SOFT).exp())
+}
+
+/// A câmera nos olhos de quem está em `feet`, com a cabeça em `neck` (nos nossos eixos, a partir dos pés) e a vista do jogo virada para `ahead`. `near` e `far` são os do jogo.
 fn placed(
     feet: [f32; 3],
+    neck: Vec3,
     ahead: [f32; 3],
     made: Made,
     [near, far]: [f32; 2],
@@ -64,7 +87,7 @@ fn placed(
         moved = moved * (MAX_OFFSET / far_away);
     }
     let looks = turn * made.head.rotation;
-    let base = flipped(feet) + Vec3::UP * EYES_M + turn.rotate(Vec3::FORWARD) * AHEAD_M;
+    let base = flipped(feet) + neck + turn.rotate(EYES);
     let at = base + turn.rotate(moved) + looks.rotate(Vec3::RIGHT) * made.aside;
     let row = |v: Vec3, w: f32| [v.x, v.y, -v.z, w];
     let axes = [
@@ -90,6 +113,7 @@ fn bytes<const N: usize>(numbers: &[f32]) -> [u8; N] {
 /// A câmera deste quadro, na linha de execução do jogo. `usual` = a câmera de sempre dele. `None` = vale a dele.
 pub fn camera(m: &ProcessMemory, usual: u64) -> Option<Camera> {
     if !ON.load(Acquire) {
+        head::hide(m, None);
         return None;
     }
     let found = (|| {
@@ -99,14 +123,24 @@ pub fn camera(m: &ProcessMemory, usual: u64) -> Option<Camera> {
         if screen::is_shown_by_the_game() {
             return None;
         }
-        let feet = world::where_is(m, me)?;
+        let body = world::being(m, me)?;
+        let neck = head::place(m, me).unwrap_or(STANDING);
+        let neck = heading(body.yaw).rotate(neck);
+        head::hide(m, Some(me));
+        let now = Instant::now();
+        let neck = {
+            let mut last = lock(&NECK);
+            let neck = softened(*last, neck, now);
+            *last = Some((neck, now));
+            neck
+        };
         let block = m.block(usual, scene::CAMERA_SIZE)?;
         let at = |i: usize| f32_at(&block, i);
         let ahead = scene::CAMERA_AXES + 32;
         let ahead = [at(ahead)?, at(ahead + 4)?, at(ahead + 8)?];
         let planes = [at(scene::CAMERA_LENS + 8)?, at(scene::CAMERA_LENS + 12)?];
         let made = Made { head, aside, lens };
-        let (axes, lens) = placed(feet, ahead, made, planes)?;
+        let (axes, lens) = placed(body.position, neck, ahead, made, planes)?;
         let camera = Camera {
             axes: bytes(axes.as_flattened()),
             lens: bytes(&lens),
@@ -117,6 +151,10 @@ pub fn camera(m: &ProcessMemory, usual: u64) -> Option<Camera> {
         Some((camera, made.lens.up * 2.0))
     })();
     FOLLOWING.publish(found.map(|(_, tall)| tall));
+    // Fora da vista dele, o personagem tem cabeça.
+    if found.is_none() {
+        head::hide(m, None);
+    }
     found.map(|(camera, _)| camera)
 }
 
@@ -240,7 +278,7 @@ mod tests {
             aside,
             lens: LENS,
         };
-        let (axes, lens) = placed([10.0, 2.0, 5.0], ahead, made, [0.08, 1000.0]).unwrap();
+        let (axes, lens) = placed([10.0, 2.0, 5.0], STANDING, ahead, made, [0.08, 1000.0]).unwrap();
         let mut block = vec![0; scene::CAMERA_SIZE];
         block[scene::CAMERA_AXES..scene::CAMERA_LENS]
             .copy_from_slice(&bytes::<64>(axes.as_flattened()));
@@ -253,7 +291,7 @@ mod tests {
     fn the_game_camera_is_the_head_of_the_person() {
         // O jogo aponta para +X: a frente da pessoa é +X, e a direita, -Z do jogo.
         let s = seen([1.0, -0.4, 0.0], Pose::IDENTITY, 0.032);
-        let right_eye = Vec3::new(10.0 + AHEAD_M, 2.0 + EYES_M, -5.0 + 0.032);
+        let right_eye = Vec3::new(10.15, 3.63, -5.0 + 0.032);
         assert!(
             s.camera.position.distance(right_eye) < 1e-4,
             "{:?}",
@@ -271,7 +309,31 @@ mod tests {
         let s = seen([1.0, 0.0, 0.0], head, 0.0);
         let looks = s.camera.rotation.rotate(Vec3::FORWARD);
         assert!(looks.distance(Vec3::FORWARD) < 1e-4, "{looks:?}");
-        assert!((s.camera.position.y - (2.1 + EYES_M)).abs() < 1e-4);
+        assert!((s.camera.position.y - 3.73).abs() < 1e-4);
+    }
+
+    #[test]
+    fn a_body_leaning_forward_takes_the_head_to_where_it_walks() {
+        // Visto no jogo: andando de (5,357; 557,582) para (5,864; 556,802), com o corpo em -0,577.
+        let (from, to) = ([5.357, 0.0, 557.582], [5.864, 0.0, 556.802]);
+        let way = (scene::flipped(to) - scene::flipped(from))
+            .normalized()
+            .unwrap();
+        let lean = heading(world::facing(from, to)).rotate(Vec3::FORWARD);
+        assert!((lean - way).length() < 0.01, "{lean:?} {way:?}");
+    }
+
+    #[test]
+    fn the_view_follows_the_head_without_the_bounce_of_the_steps() {
+        let start = Instant::now();
+        let later = |s: f32| start + std::time::Duration::from_secs_f32(s);
+        let to = Vec3::new(0.0, 1.0, 0.0);
+        assert_eq!(softened(None, STANDING, start), STANDING);
+        let one = softened(Some((STANDING, start)), to, later(1.0 / 60.0));
+        assert!(one.y < 1.5 && one.y > 1.4, "{one:?}");
+        assert!(softened(Some((STANDING, start)), to, later(0.45)).y < 1.05);
+        // Depois de um carregamento, direto.
+        assert_eq!(softened(Some((STANDING, start)), to, later(2.0)), to);
     }
 
     #[test]
@@ -281,6 +343,6 @@ mod tests {
             aside: 0.0,
             lens: LENS,
         };
-        assert!(placed([0.0; 3], [0.0, -1.0, 0.0], made, [0.1, 10.0]).is_none());
+        assert!(placed([0.0; 3], STANDING, [0.0, -1.0, 0.0], made, [0.1, 10.0]).is_none());
     }
 }

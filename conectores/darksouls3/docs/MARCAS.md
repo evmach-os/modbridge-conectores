@@ -204,6 +204,12 @@ Código: `fallen.rs`. A espera e a volta numa fogueira escolhida pela sala funci
 | Quem desenha a cena (`GameRend`, tabela `0x27D9ED0`) | `[FieldArea + 0x18]` |
 | Câmera livre do jogo: ligada (1), controles dela desligados (1), e a câmera | `GameRend + 0xE0`, `+0xE4`, `+0xE8` |
 | Numa câmera: direita, cima, frente e lugar; depois a lente | `+0x10` a `+0x4F`; `+0x50` a `+0x5F` |
+| Pose do corpo (`hkaPose`): esqueleto, juntas em relação à de cima (`+0x8`) e ao corpo (`+0x18`), 48 bytes cada | `[[módulos + 0x28] + 0x28] + 0x38` |
+| Esqueleto (`hkaSkeleton`): ossos, nome e mais 8 bytes cada; a pessoa tem 110, e `Head` é o 78 | `+0x28` |
+| Em janela, o jogo só oferece os tamanhos que cabem no monitor: as duas comparações | `0xEF9414` |
+| Corpo desenhado, com a armadura (`ChrAsmModel`), no personagem; nele, as matrizes de cada osso | `+0x20B0`; `+0x60` e `+0x78` |
+| Monta essas matrizes a cada quadro, com as proporções do corpo | `0xC37670` |
+| Ossos do modelo desenhado (136; `Head` é o 57): quantos e a lista, com o nome em `+0x20` de cada 0x30 | `[[corpo + 0x10] + 8]` `+0x18`, `+0x20` |
 
 ## Dois jogos no mesmo computador
 
