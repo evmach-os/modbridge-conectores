@@ -126,7 +126,7 @@ extern "system-unwind" fn begin<const KIND: usize>(c: Object, work: Object) -> b
         // Um filme não tem como ocupar o jogo antes de começar: qualquer botão o cancelaria.
         let waits = KIND == 0 && state().ask(work.addr(), which, Instant::now());
         let how = if waits {
-            "espera os amigos"
+            "espera os amigos, ou a troca de roupa"
         } else {
             state().note(which);
             "começa"
@@ -365,6 +365,15 @@ impl Scenes {
     /// Uma cena espera os amigos? O que o pedido dela já mudou na história só vale quando ela começar.
     pub fn waits(&self) -> bool {
         state().waits()
+    }
+
+    /// Uma vez por quadro. `costume`: a pessoa daqui veste a roupa de outro; `on`: o jogo está em cena. Verdadeiro = é hora de vestir a dela, para a cena.
+    pub fn undresses(&self, costume: bool, on: bool) -> bool {
+        let mut state = state();
+        let now = Instant::now();
+        state.wears(costume);
+        state.plays(on, now);
+        state.undresses(now)
     }
 
     pub fn lines(&mut self, c: Object, calls: &Calls) -> Vec<Line> {

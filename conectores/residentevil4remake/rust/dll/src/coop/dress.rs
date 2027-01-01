@@ -108,6 +108,8 @@ type On = (usize, usize, u32);
 pub struct Wardrobe {
     /// O tipo do dono da roupa; `None` = a dele mesmo.
     pub wants: Option<i32>,
+    /// Uma cena da história vai começar: nela aparece ele mesmo.
+    pub in_story: bool,
     /// Quem a veste a vê de dentro.
     pub in_headset: bool,
     worn: Option<(On, i32)>,
@@ -150,7 +152,7 @@ impl Wardrobe {
             return;
         };
         let own = calls.own(c, who);
-        let kind = self.wants.unwrap_or(own.kind);
+        let kind = (self.wants.filter(|_| !self.in_story)).unwrap_or(own.kind);
         let kind = match self.in_headset {
             true => super::body::from_inside(kind),
             false => kind,
