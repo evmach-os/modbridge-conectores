@@ -108,10 +108,6 @@ extern "system-unwind" fn setup(context: Object, shell: Object) {
     // SAFETY: a mesma de cima.
     let original = unsafe { std::mem::transmute::<usize, Setup>(SETUP.load(Acquire)) };
     original(context, shell);
-    // A cópia da granada de um amigo não gasta o arremesso da mão daqui.
-    if crate::coop::shells::is_others(shell) {
-        return;
-    }
     let Some((going, at)) = going().zip(MOVES.get().and_then(|m| m.at(shell))) else {
         return;
     };
