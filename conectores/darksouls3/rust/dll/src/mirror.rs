@@ -11,7 +11,7 @@ use mb_shim::v1::coop_request::Action;
 use mb_shim::v1::value::Kind;
 use mb_shim::v1::{
     Command, CoopPoseFrame, CoopPuppetAction, CoopPuppetEquip, CoopPuppetSpawn, CoopRequest,
-    CoopShare, CoopStream, Event, Vec3,
+    CoopShare, CoopStream, CoopTerms, Event, Vec3,
 };
 
 use crate::friends::Friends;
@@ -129,6 +129,11 @@ impl Mirror {
                 ..CoopPuppetSpawn::default()
             };
             say(coop, friends, people, Action::PuppetSpawn(spawn), now);
+            let two = CoopTerms {
+                players: 2,
+                ..CoopTerms::default()
+            };
+            say(coop, friends, people, Action::Terms(two), now);
         }
         let his = beings.iter().find(|b| b.made).map(|b| (b.handle, b.doing));
         let doing = (me.doing, his);

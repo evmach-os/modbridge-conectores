@@ -278,7 +278,7 @@ impl Given {
             if !shared && players > 1 {
                 // Também quem renasceu: o jogo o devolveu sem o efeito.
                 self.tries += 1;
-                (self.players, self.journey, self.stale) = (players, journey, false);
+                (self.players, self.journey, self.stale) = (players, journey, true);
                 return Some(Do::Give);
             }
         }
@@ -288,7 +288,9 @@ impl Given {
         if !shared {
             self.players = 1;
         }
-        let old = self.stale && !shared || self.journey != journey;
+        // O efeito novo só conta no quadro seguinte: refeita no mesmo, a vida sai igual (visto em 355 vezes, em 02/01/2027).
+        let settled = shared == (self.players > 1);
+        let old = self.stale && settled || self.journey != journey;
         old.then(|| {
             (self.stale, self.journey) = (false, journey);
             Do::Renew
@@ -358,6 +360,7 @@ fn apply(todo: &[(u32, Do)], players: u32) -> Option<String> {
                 };
                 let chr = b.chr as usize;
                 std::mem::transmute::<usize, Give>(at(GIVE))(chr, effect, chr);
+                continue;
             }
             std::mem::transmute::<usize, Renew>(at(RENEW))(data as usize, true);
         }
@@ -397,11 +400,19 @@ mod tests {
     fn each_enemy_follows_the_number_of_people_and_goes_back() {
         let (mut g, mut shared) = (Given::new(1, -1), false);
         assert_eq!(run(&mut g, &mut shared, 1, -1), [], "sozinho, nada muda");
-        assert_eq!(run(&mut g, &mut shared, 2, -1), [Do::Give], "uma vez só");
-        assert_eq!(run(&mut g, &mut shared, 3, -1), [Do::Take, Do::Give]);
+        // A vida se refaz um passo depois, com o efeito já valendo.
+        assert_eq!(
+            run(&mut g, &mut shared, 2, -1),
+            [Do::Give, Do::Renew],
+            "uma vez só"
+        );
+        assert_eq!(
+            run(&mut g, &mut shared, 3, -1),
+            [Do::Take, Do::Give, Do::Renew]
+        );
         // Renasceu: o jogo o devolveu sem o efeito.
         shared = false;
-        assert_eq!(run(&mut g, &mut shared, 3, -1), [Do::Give]);
+        assert_eq!(run(&mut g, &mut shared, 3, -1), [Do::Give, Do::Renew]);
         assert_eq!(run(&mut g, &mut shared, 1, -1), [Do::Take, Do::Renew]);
         assert_eq!(run(&mut g, &mut shared, 1, -1), []);
     }
@@ -411,13 +422,18 @@ mod tests {
         let (mut g, mut shared) = (Given::new(1, -1), false);
         assert_eq!(run(&mut g, &mut shared, 1, 2), [Do::Renew]);
         assert_eq!(run(&mut g, &mut shared, 1, -1), [Do::Renew]);
-        assert_eq!(run(&mut g, &mut shared, 2, 2), [Do::Give], "as duas juntas");
+        assert_eq!(
+            run(&mut g, &mut shared, 2, 2),
+            [Do::Give, Do::Renew],
+            "as duas juntas"
+        );
     }
 
     #[test]
     fn who_does_not_take_the_effect_is_left_alone() {
         let mut g = Given::new(1, -1);
-        let tried = (0..20).filter_map(|_| g.next(false, 2, -1)).count();
+        let all = (0..20).filter_map(|_| g.next(false, 2, -1));
+        let tried = all.filter(|what| *what == Do::Give).count();
         assert_eq!(tried, usize::from(TRIES));
         assert_eq!(
             g.next(false, 3, -1),
