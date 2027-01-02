@@ -341,18 +341,18 @@ pub struct Friends {
     balance: Balance,
 }
 
-/// O que a cópia de um inimigo repete: os golpes e as mudanças de forma, de qualquer um. O chefe que se levanta com o gesto de alguém é de `wake`.
+/// O que a cópia de um inimigo repete: os golpes, as esquivas e as mudanças de forma, de qualquer um. O chefe que se levanta com o gesto de alguém é de `wake`.
 fn repeats(b: &Being, doing: i32) -> bool {
     let rise = wake::WAKES.iter().map(|w| &w.rise);
     let rises = rise
         .into_iter()
         .any(|r| r.kind == b.kind && r.animation == doing);
-    world::is_enemy_strike(doing) || world::is_change(doing) && !rises
+    world::enemy_move(doing).is_some() || world::is_change(doing) && !rises
 }
 
 /// Falta esta cópia fazer isto? Um roteiro do mapa pode já ter levantado ou transformado quem está aqui, e a mudança tocaria de novo.
 fn lacks(b: &Being, doing: i32) -> bool {
-    !world::is_change(doing) || b.doing != doing
+    !world::is_change(doing) || world::plain(b.doing) != world::plain(doing)
 }
 
 /// A pessoa agarrou um inimigo, ou foi agarrada por um.
@@ -691,8 +691,21 @@ impl Engine for Friends {
         }
         if let Some(enemy) = self.find(id).filter(|b| b.hostile()) {
             let blow = which.parse().ok().filter(|n| repeats(enemy, *n));
-            let blow = blow.filter(|n| lacks(enemy, *n));
-            write(blow.and_then(|n| world::animate(enemy, n)));
+            let Some(n) = blow.filter(|n| lacks(enemy, *n)) else {
+                return;
+            };
+            let (chr, handle) = (enemy.chr, enemy.handle);
+            let named = world::enemy_move(n).is_some_and(|name| {
+                let done = in_frame(move || {
+                    let same = ProcessMemory.u32(chr + world::CHR_HANDLE) == Some(handle);
+                    // SAFETY: isto é um quadro do jogo, e o personagem ainda é o mesmo.
+                    same && unsafe { events::fire(chr, &name) }
+                });
+                done == Ok(true)
+            });
+            if !named {
+                write(world::animate(enemy, n));
+            }
             return;
         }
         if !self.people.contains_key(&id) {

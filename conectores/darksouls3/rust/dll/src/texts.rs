@@ -7,6 +7,7 @@ pub const GOODS: [u64; 3] = [10, 210, 250];
 pub const WEAPONS: [u64; 3] = [11, 211, 251];
 pub const ARMOR: [u64; 3] = [12, 212, 252];
 pub const RINGS: [u64; 3] = [13, 213, 253];
+pub const SPELLS: [u64; 3] = [14, 214, 254];
 pub const PEOPLE: [u64; 3] = [18, 215, 255];
 pub const PLACES: [u64; 3] = [19, 216, 256];
 pub const BONFIRES: [u64; 3] = [200, 232, 272];

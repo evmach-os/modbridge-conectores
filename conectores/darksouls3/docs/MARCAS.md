@@ -546,6 +546,11 @@ O número pedido em `[módulos + 0x58] + 0x20` toca uma animação. Os números 
 (lidos em 29/12/2026; tocá-los no corpo do amigo só tem teste de unidade): 60000 a 62999, portas, alavancas, pegar item; 63000 a 63070, sumir e surgir numa
 viagem (não são repetidas); 68000 a 68101, a fogueira; 80000 a 85601, os gestos. Chefes: 20000 a 20029 e 7000 a 7522, cenas e mudanças de forma. A cópia de qualquer inimigo repete essas duas
 faixas, menos quando já está na mesma animação (`friends::lacks`).
+
+**Os golpes e as esquivas de um inimigo** (lido e medido em 02/01/2027). A lista de nomes é uma só para o jogo inteiro: 61 tipos de criatura de 14 mapas têm os
+mesmos 3.945. Os golpes são `W_Attack<número>` (3000 a 4700) e as esquivas `W_Step<número>` (6000 a 6200). Num corpo com variação (a zarabatana, 124011), a animação
+aparece com milhões na frente (1003005), mas o pedido é sempre o número sem eles: com eles, nada toca. Pelo número, a esquiva não sai, e 46 golpes (3050 a 3082, 3105 a
+3125, 3300, 3900...) não têm `W_Event`. Por isso a cópia dispara o nome (`world::enemy_move`), como a inteligência do jogo.
 O golpe pelas costas e o contra-ataque depois de aparar não têm número nessa lista: são agarrões (abaixo).
 
 **O golpe pelas costas** (um, medido em 29/12/2026): a pessoa faz o golpe comum (pedido `0x1`) e, uns 0,26 s depois, passa à 20030400 (arma 20, 30400), que só o
@@ -633,6 +638,10 @@ Nossos avisos e a vida dos amigos saem da frente nessas horas (`screen.rs`); os 
 | O ataque físico da arma | `EquipParamWeapon + 0xC4` |
 | Criar um projétil | `0x980F60` (gerente, resposta, pedido); flecha e feitiço passam por ele. No pedido: dono `+0x00`, linha `+0x10` (feitiço; a flecha traz -1), ponto do corpo `+0x18` (58 arco, 10180 cajado), matriz 3x4 do lugar `+0x40`, a do corpo `+0x70` |
 | A direção do projétil | com um ponto do corpo, o jogo refaz o lugar e a direção a partir do personagem (`0x9727B0`), e a matriz do pedido não vale; com -1, vale ela |
+| Os itens rápidos | ficha da pessoa `+ 0x490`: dez de 8 bytes (o punho, que começa com `0xB` e traz o código embaixo; o lugar na mochila); `+ 0x4E0`: o escolhido |
+| Os feitiços preparados | ficha `+ 0x470`, e nele a lista em `+ 0x18` (14 de 8 bytes) e o escolhido em `+ 0x88`. Nomes nas tabelas de texto 14, 214 e 254 |
+| O osso que leva a arma | `L_Weapon` e `R_Weapon`, filhos da mão: movê-los leva o modelo, sem mudar o equipamento |
+| Um cajado, e não talismã, sino ou chama | `EquipParamWeapon + 0x00` = `0x1005` (todos são da família 41) |
 | A família da arma (`wepmotionCategory`) | `EquipParamWeapon + 0xE3`; é o começo do número das animações dela |
 
 Famílias: 20 adaga, 23 espada reta, 25 espada grande, 26 espada enorme, 27 rapieira, 28 curva, 29 katana, 30 machado, 32 machado grande, 33 martelo,
