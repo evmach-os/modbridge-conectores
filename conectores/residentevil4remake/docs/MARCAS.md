@@ -646,6 +646,9 @@ O jogo tem mensagens de rede prontas que a campanha não usa (**lido**). Mostram
 | Lugar e movimento do amigo | camadas de movimento do corpo | cada um, o seu | `body`, `loan` | pronto: `coop/body.rs:275`, `coop/moves.rs:163` |
 | Mãos e cabeça em VR | ossos do corpo | cada um | `mb-vr-hands`, `mb-coop-pose` | pronto: `coop/limbs.rs:185` |
 | Arma na mão, tiro, som e clarão | `equipWeapon`, `onEquipChange` | quem segura | `body` | pronto: `coop/weapon.rs:364` e `:407` |
+| Arma na mão do inimigo, acesa ou não | `isIgnitedWeapon`, `weaponIgnite`, `weaponExtinguishing` (verdadeiro = a mão principal) | quem move o inimigo | `held` | pronto: `coop/arms.rs`; só a família `Ch1c0` acende arma na mão |
+| Tiro na dinamite na mão | `notifyWeaponDamage` (o tiro a chama); a casca pode acabar sem `onShellStart` | quem atirou | `thrown` (`burst`) | pronto: `coop/arms.rs` e `coop/shells.rs` |
+| O que os inimigos arremessam | `ShellBase` e o gerador dela; o campo `OwnerShellGenerator` só é preenchido em `onShellStart` | quem move o inimigo | `thrown` | pronto: `coop/shells.rs`; faltam os chefes. A granada de uma pessoa não: a cópia derruba o jogo, porque `OwnerArms` fica vazio |
 | Recarregar | ação `Reload` | quem recarrega | `body` | parcial: vai como movimento, sem conferir a munição na imagem |
 | Inimigos: lugar, golpe, vida | `forceApplyAction`, vida | quem comanda o inimigo | `foe`, `Led`, `tempo`, `blend` | parcial: `coop/foes.rs:191`; a mistura dos movimentos está em outra frente |
 | Alvo do inimigo | alvo atual | quem comanda | `chase` | pronto: `coop.rs:462` |
