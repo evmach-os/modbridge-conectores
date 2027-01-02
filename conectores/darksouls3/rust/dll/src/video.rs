@@ -133,7 +133,7 @@ pub fn prepare(saves: &Path, dir: &Path, folders: &[std::path::PathBuf], log: &F
 /// A resolução em que o jogo deve desenhar com o que está escolhido agora. `None` = a pessoa manda, ou é a do headset.
 fn drawn(dir: &Path, folders: &[PathBuf]) -> Option<[u32; 2]> {
     let text = fs::read_to_string(dir.join("vr.toml")).unwrap_or_default();
-    if for_eyes(&text).is_some() || !service::chosen(dir).fill {
+    if for_eyes(&text, None).is_some() || !service::chosen(dir).fill {
         return None;
     }
     full::main_screen().and_then(|s| full::image_for(s, service::expected(dir, folders), &SIZES))
