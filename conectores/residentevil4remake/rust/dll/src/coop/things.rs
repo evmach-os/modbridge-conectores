@@ -17,6 +17,7 @@ use mb_loader::memory::{Memory, ProcessMemory};
 use mb_re_types::db::Db;
 use mb_re_types::engine::Object;
 use mb_re_types::list::{array, by_number, by_number_part};
+use mb_re_types::name::number;
 use mb_re_types::object::{Family, Four, Kinds, Slot, function, some};
 use mb_re_types::virtuals;
 use mb_re_types::words::Words;
@@ -26,6 +27,8 @@ use super::lairs;
 type GetStatic = extern "system-unwind" fn(Object) -> Object;
 type Get = extern "system-unwind" fn(Object, Object) -> Object;
 type Number = extern "system-unwind" fn(Object, Object) -> i32;
+type SetMark = extern "system-unwind" fn(Object, Object, i32, u8);
+type SetHash = extern "system-unwind" fn(Object, Object, u32);
 type Is = extern "system-unwind" fn(Object, Object) -> bool;
 type SetNumber = extern "system-unwind" fn(Object, Object, i32);
 type IsItem = extern "system-unwind" fn(Object, i32) -> bool;
@@ -60,13 +63,30 @@ enum How {
     Call(&'static str),
     /// Um bicho em que a marca também se liga quando ele foge (`updateRun`, `updateMove`): morto é só quem está neste passo.
     Dies(&'static str),
+    /// O portão grande: o movimento dele, para o lado para onde o amigo o abriu ([`super::gates`]).
+    Swing,
+    /// A carroça e a estante que se empurram: a animação com este nome, e a passagem aberta também para os inimigos.
+    Roll(&'static str),
+    /// A estante que cai: as ações que o movimento de quem a derruba manda, e com a marca ligada.
+    Topple,
+    /// A estante que se empurra para tapar a janela: o movimento dela, e no fim o passo em que tapa.
+    Shove(&'static str, &'static str),
+    /// O alçapão com tábuas pregadas: elas saem, e ele se abre.
+    Unboard,
     /// Não há como mudá-la à vista. Ela fica como está, com o botão ou os golpes valendo, e aparece feita quando o jogo a carregar de novo.
     Later,
 }
-use How::{Act as Acts, Call, Dies, Flag, Later, Play, Shown, Step};
+use How::{
+    Act as Acts, Call, Dies, Flag, Later, Play, Roll, Shove, Shown, Step, Swing, Topple, Unboard,
+};
 
 /// A ação "abre" de `GmMotionDoor.executeFSMAction`.
 const OPENS: i32 = 10;
+
+/// A ação "já se passa por cima" das estantes que caem.
+const CLEARS: i32 = 0;
+/// O movimento da estante empurrada acaba bem antes disto, e ela o espera parada no fim dele.
+const SHOVED: Duration = Duration::from_secs(4);
 
 /// O que, feito uma vez, está feito para todos.
 const ONCE: &[(&str, How)] = &[
@@ -76,12 +96,16 @@ const ONCE: &[(&str, How)] = &[
     ("GmAtticAccessDoor", Play("Fsm_End")),
     ("GmAutoDoor", Flag),
     ("GmBarvatorGate", Flag),
-    ("GmBigDoor", Step("ForceOpened")),
+    ("GmBarricadeShelf", Shove("Execute", "Barricade")),
+    ("GmBigDoor", Swing),
     ("GmBlastFurnaceCoverOpenLever", Flag),
     ("GmBlastFurnaceLever", Flag),
     ("GmBlastRock", Shown("Break")),
     ("GmBlastWall", Flag),
     ("GmBreakDoor", Later),
+    // Nela a marca é a de quebrada.
+    ("GmBreakFallenShelf", Call("MotionBreakSet")),
+    ("GmBreakMove", Flag),
     ("GmBreakWall", Later),
     ("GmCesspoolLid", Step("Close")),
     ("GmCesspoolStick", Step("Break")),
@@ -101,10 +125,14 @@ const ONCE: &[(&str, How)] = &[
     // Do Leon com a Ashley: neste passo o jogo a põe no fim do movimento, sem os dois.
     ("GmDoubleInteract", Step("Cleared")),
     ("GmDrawbridge", Later),
+    ("GmFallenShelf", Topple),
     // O da torre da vila: inteiro num jogo e caído no outro, os dois deixavam de ver a mesma torre.
     ("GmFallingFloorDown", Play("Fall")),
+    // A porta do celeiro que o inimigo do martelo arromba: ela espera por ele, e aqui ele é só uma cópia.
+    ("GmFatBreak", Step("Break")),
     ("GmFish", Step("Die")),
     ("GmFlagLever", Flag),
+    ("GmFloorBoard", Unboard),
     ("GmFoldableLadder", Flag),
     ("GmHeptaPuzzle", Step("Cleared")),
     ("GmHitWall", Step("Break")),
@@ -117,6 +145,8 @@ const ONCE: &[(&str, How)] = &[
     ("GmOneShotDialLock", Flag),
     ("GmPedestalLinkedDoor", Flag),
     ("GmPowerSupplyLever", Flag),
+    // A carroça do caminho do lago e a estante da casa do alçapão.
+    ("GmPushMove", Roll("Move")),
     ("GmPutItemsPedestal", Flag),
     ("GmPuzzleAmida", Flag),
     ("GmPuzzleCrystalBall", Flag),
@@ -130,6 +160,7 @@ const ONCE: &[(&str, How)] = &[
     ("GmShutterItemInsertionPoint", Flag),
     ("GmSimpleGate", Flag),
     ("GmSlideGate", Flag),
+    ("GmStandFallenShelf", Topple),
     ("GmStonePiecePuzzle", Flag),
     ("GmStrikeRock", Call("forceBreak")),
     ("GmSwitchLever", Flag),
@@ -165,6 +196,9 @@ const HOLDERS: &[&str] = &[
     "GmOpenBox",
     "GmSafeBox",
     "GmShelves",
+    // O que se derruba com um tiro e solta um item, como os ninhos de pássaro e o que fica pendurado.
+    "GmShootObj",
+    "GmShootObj_ItemFollowJoint",
     "GmSimpleBreak",
 ];
 
@@ -231,6 +265,21 @@ enum Way {
         step: Number,
         dead: i32,
     },
+    Swing,
+    Roll {
+        play: SetHash,
+        clear: From,
+        by: Slot,
+        motion: u32,
+    },
+    Topple(SetNumber),
+    Shove {
+        play: SetHash,
+        motion: u32,
+        set: SetNumber,
+        step: i32,
+    },
+    Unboard(Slot),
     Later,
 }
 
@@ -276,6 +325,26 @@ impl How {
                 Dies(name) => step_of(types, class, name)
                     .zip(function(types, class, "get_Routine", &[]).ok())
                     .map(|((set, dead), step)| Way::Dies { set, step, dead }),
+                Swing => Some(Way::Swing),
+                Roll(name) => (function(types, class, "setGmMotion", &[]).ok())
+                    .zip(function(types, class, "moveEffectorShape", &[]).ok())
+                    .zip(Slot::of(types, class, "_Move").ok())
+                    .map(|((play, clear), by)| Way::Roll {
+                        play,
+                        clear,
+                        by,
+                        motion: number(name),
+                    }),
+                Topple => (function(types, class, "executeFSMAction", &[]).ok()).map(Way::Topple),
+                Shove(name, end) => (function(types, class, "setShelfMotion", &[]).ok())
+                    .zip(step_of(types, class, end))
+                    .map(|(play, (set, step))| Way::Shove {
+                        play,
+                        motion: number(name),
+                        set,
+                        step,
+                    }),
+                Unboard => Slot::of(types, class, "_Port").ok().map(Way::Unboard),
                 Later => Some(Way::Later),
             }
         };
@@ -332,6 +401,8 @@ pub struct Calls {
     parts: Slot,
     flag: Is,
     set_flag: SwitchBy,
+    about: Get,
+    set_note: SetMark,
     /// A peça já leu o que o save diz dela. Antes disso ela responde qualquer coisa.
     is_set: Is,
     far_flag: Is,
@@ -440,6 +511,8 @@ impl Calls {
                 parts: Slot::of(types, CORE, "_GimmickMove")?,
                 flag: function(types, BASE, "getGmFlag", &[])?,
                 set_flag: function(types, BASE, "setGmFlag", &[])?,
+                about: function(types, BASE, "get_Context", &[])?,
+                set_note: function(types, FAR, "pushAttr", &["System.Int32", "System.Byte"])?,
                 is_set: function(types, BASE, "get_HasInitialized", &[])?,
                 far_flag: function(types, FAR, "getGmFlag", &[])?,
                 doors: Kinds::of(
@@ -813,6 +886,8 @@ pub struct Things {
     owed: HashSet<u32>,
     /// Destas, as que não mudam à vista: esperam a peça sair de cena, e o jogo a carrega já feita.
     later: HashSet<u32>,
+    /// As estantes empurradas por um amigo que ainda andam aqui.
+    shoved: HashMap<u32, Instant>,
     /// O que já foi para o registro, para ir uma vez só.
     told: HashSet<u32>,
     /// O que dizer do que se faz: as portas e os itens-chave.
@@ -1231,8 +1306,28 @@ impl Things {
                 ));
             }
         } else {
-            calls.finish(c, near);
+            if let Way::Shove { .. } = near.how {
+                self.shoved.insert(near.code, Instant::now());
+            }
+            calls.finish(c, near, self.gates.side(near.code));
         }
+    }
+
+    /// As estantes empurradas que já chegaram ao lugar.
+    fn settle_shelves(&mut self, c: Object, calls: &Calls) {
+        if self.shoved.values().all(|at| at.elapsed() < SHOVED) {
+            return;
+        }
+        for (core, near) in self.near() {
+            let ready = (self.shoved.get(&near.code)).is_some_and(|at| at.elapsed() >= SHOVED);
+            if let Way::Shove { set, step, .. } = near.how
+                && ready
+                && calls.is_still(c, core, near.code, near.part)
+            {
+                set(c, near.part, step);
+            }
+        }
+        self.shoved.retain(|_, at| at.elapsed() < SHOVED);
     }
 
     /// As que não mudam à vista e já saíram de cena: a marca faz o jogo carregá-las feitas.
@@ -1279,6 +1374,7 @@ impl Things {
             }
         }
         self.finish_later(c, calls);
+        self.settle_shelves(c, calls);
         self.gates.hear(told);
         let all = self.doors(c, calls);
         for (id, (door, leaf), at) in &all {
@@ -1291,7 +1387,7 @@ impl Things {
                 shut: SHUT,
                 side: match leaf {
                     Leaf::Common => (calls.side)(c, *door),
-                    Leaf::Gate => 0,
+                    Leaf::Gate => calls.gates.side(*door),
                 },
                 near: me.is_some_and(|me| is_by(*at, me)),
                 locked: calls.is_locked(c, *door, *leaf),
@@ -1315,7 +1411,7 @@ impl Things {
                         Leaf::Common => {
                             (calls.open)(c, *door, side.unwrap_or(seen.side), true);
                         }
-                        Leaf::Gate => calls.gates.open(c, *door),
+                        Leaf::Gate => calls.gates.open(c, *door, side.unwrap_or(seen.side)),
                     }
                     self.held.insert(*id);
                     super::tell(&format!("porta {id}: aberta por um amigo, lado {side:?}"));
@@ -1370,7 +1466,8 @@ impl Calls {
         step.unwrap_or_else(|| (self.flag)(c, part))
     }
 
-    fn finish(&self, c: Object, near: &Near) {
+    /// `side`: para que lado um amigo abriu o portão.
+    fn finish(&self, c: Object, near: &Near, side: Option<i32>) {
         // Já foi embora daqui, ou ainda não apareceu: os passos depois do da morte são os de quem está fora de cena.
         if let Way::Dies { step, dead, .. } = near.how
             && step(c, near.part) >= dead
@@ -1410,7 +1507,51 @@ impl Calls {
                     (self.play)(c, port, name, nothing, nothing);
                 }
             }
+            Way::Swing => {
+                let side = side.unwrap_or_else(|| self.gates.side(near.part));
+                self.gates.open(c, near.part, side);
+            }
+            // O que `onAcceptExecute` faz, sem a pessoa que empurra.
+            Way::Roll {
+                play,
+                clear,
+                by,
+                motion,
+            } => {
+                play(c, near.part, motion);
+                let mut way = [0u8; 12];
+                if (by.at(near.part)).is_some_and(|at| ProcessMemory.read(at, &mut way)) {
+                    let one =
+                        |i: usize| f32::from_le_bytes([way[i], way[i + 1], way[i + 2], way[i + 3]]);
+                    clear(c, near.part, &Four([one(0), one(4), one(8), 0.0]));
+                }
+            }
+            Way::Topple(run) => {
+                run(c, near.part, OPENS);
+                run(c, near.part, CLEARS);
+            }
+            // O passo vem depois, com ela no lugar ([`Things::settle_shelves`]).
+            Way::Shove { play, motion, .. } => {
+                self.note(c, near.part);
+                play(c, near.part, motion);
+            }
+            Way::Unboard(port) => {
+                self.note(c, near.part);
+                for name in ["Use", "Open"] {
+                    let port = port.get(near.part);
+                    if let Some((port, name)) = port.zip(self.words.text(c, name)) {
+                        (self.play)(c, port, name, nothing, nothing);
+                    }
+                }
+            }
             Way::Flag | Way::Act { .. } | Way::Call(_) | Way::Later => {}
+        }
+    }
+
+    /// O atributo 1: a estante foi movida, ou as tábuas saíram.
+    fn note(&self, c: Object, part: Object) {
+        if let Some(at) = some((self.about)(c, part)) {
+            (self.set_note)(c, at, 1, 1);
         }
     }
 
@@ -1463,8 +1604,11 @@ mod tests {
             "GmDoubleInteract",
             "GmDrawbridge",
             "GmHitWall",
+            "GmFallenShelf",
+            "GmFloorBoard",
             "GmMotionDoor",
             "GmMotionHatch",
+            "GmPushMove",
             "GmRailCarBarricade",
             "GmRailSwitch",
             "GmShieldPuzzle",

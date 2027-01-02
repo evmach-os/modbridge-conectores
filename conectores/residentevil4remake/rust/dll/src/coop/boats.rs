@@ -52,6 +52,8 @@ struct Ski {
     mine: Get,
     runs: Is,
     body: Slot,
+    /// O jogo conta o lugar por ele, sem conferir se já existe: antes de o jet ski estar montado, perguntar derruba o jogo.
+    solid: Slot,
     place: GetFour,
     turn: GetFour,
     put: SetFour,
@@ -69,6 +71,7 @@ impl Ski {
                 mine: function(types, ALL, "get_MainJetSki", &[])?,
                 runs: function(types, ALL, "get_IsRunning", &[])?,
                 body: Slot::of(types, "chainsaw.GmJetSki", "_CurrRigid")?,
+                solid: Slot::of(types, BODY, "<CharacterController>k__BackingField")?,
                 place: function(types, BODY, "get_Position", &[])?,
                 turn: function(types, BODY, "get_Rotation", &[])?,
                 put: function(types, BODY, "set_Position", &["via.vec3"])?,
@@ -82,8 +85,13 @@ impl Ski {
             .is_some_and(|m| (self.runs)(c, m) && some((self.mine)(c, m)) == Some(ski))
     }
 
+    /// O corpo físico, se já está montado.
+    fn body(&self, ski: Object) -> Option<Object> {
+        (self.body.get(ski)).filter(|body| self.solid.get(*body).is_some())
+    }
+
     fn take(&self, c: Object, ski: Object, to: Place) {
-        if let Some(body) = self.body.get(ski) {
+        if let Some(body) = self.body(ski) {
             let [x, y, z] = to.at;
             (self.put)(c, body, &Four([x, y, z, 0.0]));
             (self.face)(c, body, &Four(to.turn));
@@ -350,7 +358,7 @@ impl Calls {
     fn at(&self, c: Object, boat: &Boat) -> Place {
         let (mut at, mut turn) = (Four([0.0; 4]), Four([0.0; 4]));
         let ski = self.ski(boat.part);
-        if let Some((ski, body)) = ski.and_then(|s| Some((s, s.body.get(boat.part)?))) {
+        if let Some((ski, body)) = ski.and_then(|s| Some((s, s.body(boat.part)?))) {
             (ski.place)(&mut at, c, body);
             (ski.turn)(&mut turn, c, body);
         } else {
