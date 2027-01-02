@@ -52,6 +52,7 @@ jobs:
           python3 ferramentas/partes.py --conferir
           python3 ferramentas/tag.py --conferir
           python3 ferramentas/catalogo.py --conferir
+          python3 ferramentas/listas.py --conferir
           python3 ferramentas/conferir.py
       - id: partes
         shell: bash

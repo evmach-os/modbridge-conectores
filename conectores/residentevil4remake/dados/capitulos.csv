@@ -1,0 +1,85 @@
+numero,codigo,nome,campanha,como,nota
+0,Chp00,,,lido,"antigo, de desenvolvimento"
+1000,Chp01,,,lido,"antigo, de desenvolvimento"
+2000,Chp02,,,lido,"antigo, de desenvolvimento"
+3000,Chp03,,,lido,"antigo, de desenvolvimento"
+4000,Chp04,,,lido,"antigo, de desenvolvimento"
+5000,Chp05A,,,lido,"antigo, de desenvolvimento"
+5010,Chp05B,,,lido,"antigo, de desenvolvimento"
+6000,Chp06,,,lido,"antigo, de desenvolvimento"
+7000,Chp07,,,lido,"antigo, de desenvolvimento"
+8000,Chp08,,,lido,"antigo, de desenvolvimento"
+9000,Chp09,,,lido,"antigo, de desenvolvimento"
+10000,chap00_00,,,lido,"antigo, de desenvolvimento"
+11000,chap01_01,,,lido,"antigo, de desenvolvimento"
+12000,chap02_01,,,lido,"antigo, de desenvolvimento"
+12010,chap02_02,,,lido,"antigo, de desenvolvimento"
+13000,chap03_01,,,lido,"antigo, de desenvolvimento"
+13010,chap03_02,,,lido,"antigo, de desenvolvimento"
+14000,chap04_01,,,lido,"antigo, de desenvolvimento"
+14010,chap04_02,,,lido,"antigo, de desenvolvimento"
+15000,chap05_01,,,lido,"antigo, de desenvolvimento"
+16000,chap06_01,,,lido,"antigo, de desenvolvimento"
+16010,chap06_02,,,lido,"antigo, de desenvolvimento"
+17000,chap07_01,,,lido,"antigo, de desenvolvimento"
+17010,chap07_02,,,lido,"antigo, de desenvolvimento"
+18000,chap08_01,,,lido,"antigo, de desenvolvimento"
+19000,chap09_01,,,lido,"antigo, de desenvolvimento"
+20100,cp10_chp0_1,,principal,lido,
+21000,cp10_chp1_0,,principal,lido,
+21100,cp10_chp1_1,,principal,lido,
+21200,cp10_chp1_2,,principal,lido,
+21300,cp10_chp1_3,,principal,lido,
+22100,cp10_chp2_1,,principal,lido,
+22200,cp10_chp2_2,,principal,lido,
+22300,cp10_chp2_3,,principal,lido,
+23100,cp10_chp3_1,,principal,lido,
+23200,cp10_chp3_2,,principal,lido,
+23300,cp10_chp3_3,,principal,lido,
+24100,cp10_chp4_1,,principal,lido,
+24200,cp10_chp4_2,,principal,lido,
+24300,cp10_chp4_3,,principal,lido,
+25100,cp10_chp5_1,,principal,lido,
+25200,cp10_chp5_2,,principal,lido,
+25300,cp10_chp5_3,,principal,lido,
+25400,cp10_chp5_4,,principal,lido,
+26100,cp10_chpx_1,,principal,lido,
+26200,cp10_chpx_2,,principal,lido,
+26300,cp10_chpx_3,,principal,lido,
+30000,cp11_chpx_1,,Separate Ways,lido,
+30100,cp11_chp0_1,,Separate Ways,lido,
+31100,cp11_chp1_1,,Separate Ways,lido,
+31200,cp11_chp1_2,,Separate Ways,lido,
+32100,cp11_chp2_1,,Separate Ways,lido,
+32200,cp11_chp2_2,,Separate Ways,lido,
+33100,cp11_chp3_1,,Separate Ways,lido,
+33200,cp11_chp3_2,,Separate Ways,lido,
+34100,cp11_chp4_1,,Separate Ways,lido,
+34200,cp11_chp4_2,,Separate Ways,lido,
+35100,cp11_chp5_1,,Separate Ways,lido,
+41100,cp12_chp1_1,,Mercenários,lido,
+41200,cp12_chp1_2,,Mercenários,lido,
+41300,cp12_chp1_3,,Mercenários,lido,
+41400,cp12_chp1_4,,Mercenários,lido,
+41500,cp12_chp1_5,,Mercenários,lido,
+41600,cp12_chp1_6,,Mercenários,lido,
+42100,cp12_chp2_1,,Mercenários,lido,
+42200,cp12_chp2_2,,Mercenários,lido,
+42300,cp12_chp2_3,,Mercenários,lido,
+42400,cp12_chp2_4,,Mercenários,lido,
+42500,cp12_chp2_5,,Mercenários,lido,
+42600,cp12_chp2_6,,Mercenários,lido,
+43100,cp12_chp3_1,,Mercenários,lido,
+43200,cp12_chp3_2,,Mercenários,lido,
+43300,cp12_chp3_3,,Mercenários,lido,
+43400,cp12_chp3_4,,Mercenários,lido,
+43500,cp12_chp3_5,,Mercenários,lido,
+43600,cp12_chp3_6,,Mercenários,lido,
+44100,cp12_chp4_1,,Mercenários,lido,
+44200,cp12_chp4_2,,Mercenários,lido,
+44300,cp12_chp4_3,,Mercenários,lido,
+44400,cp12_chp4_4,,Mercenários,lido,
+44500,cp12_chp4_5,,Mercenários,lido,
+44600,cp12_chp4_6,,Mercenários,lido,
+50000,cp13_chp0_0,,outra,lido,
+50100,cp13_chp0_1,,outra,lido,

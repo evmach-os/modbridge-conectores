@@ -9,6 +9,7 @@ import sys
 from pathlib import PurePosixPath
 
 from comum import CONECTORES, LIGADO, MODBRIDGE, RAIZ, TAG, VIZINHO, como_compilar, conferir_com_o_modbridge, jogos, preso, rodar
+from listas import conferir as conferir_listas
 
 erros = []
 quer = lambda ok, texto: ok or erros.append(texto)
@@ -36,6 +37,7 @@ for pasta, m in todos.items():
     if plugin := m["install"].get("avatars"):
         quer((CONECTORES / pasta / plugin / "ModBridge.esp.toml").is_file(), f"{pasta}: falta a descrição do plugin em {plugin}/")
     quer(m["install"]["kind"] == "none" or como_compilar(pasta), f"{pasta}: falta o compilar.json, que diz como fazer o mod")
+    erros += conferir_listas(CONECTORES / pasta)
     quer(TAG.fullmatch(f"{pasta}-v1.0.0"), f"{pasta}: não dá para fazer uma tag com esse nome")
 
 # ---- o que nunca entra ---------------------------------------------------------------------------------------------

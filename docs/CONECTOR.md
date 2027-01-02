@@ -6,6 +6,7 @@ conectores/<id>/
   faixa.svg         o desenho da tela Jogar (nosso, nunca do jogo)
   conhecimento.json as criaturas, os blocos e as palavras do jogo, se o programa precisar deles (`knowledge`)
   compilar.json     como fazer o mod (só não existe em quem não tem mod)
+  dados/            as listas do jogo: personagens, itens, mapas, endereços (DADOS.md)
   README.md         para quem mexe no código; o guia de quem joga é do ModBridge
   rust/<crate>/     a DLL, para os jogos que entram por DLL
   dist/             o que foi compilado neste computador; não vai para o commit
@@ -32,6 +33,7 @@ Quem compila recebe `MODBRIDGE_VERSAO` (a versão do conector) e `MODBRIDGE_RAIZ
 ## Jogo novo
 
 1. Siga [CRIAR-CONECTOR](https://github.com/evmach-os/modbridge/blob/main/docs/CRIAR-CONECTOR.md), no ModBridge: é o guia, com o que todo jogo já nasce tendo.
-2. Crie a pasta com os arquivos acima e ponha os crates em `members`, no `Cargo.toml`.
-3. `python ferramentas/conferir.py --modbridge`: o mesmo código que o programa usa lê o manifesto e diz o que está errado.
-4. `python ferramentas/pacote.py <id>`: o ModBridge compilado ao lado já mostra o jogo.
+2. **Extraia as listas do jogo** para `dados/`, antes do código: [DADOS.md](DADOS.md).
+3. Crie os outros arquivos acima e ponha os crates em `members`, no `Cargo.toml`.
+4. `python ferramentas/conferir.py --modbridge`: o mesmo código que o programa usa lê o manifesto e diz o que está errado.
+5. `python ferramentas/pacote.py <id>`: o ModBridge compilado ao lado já mostra o jogo.
