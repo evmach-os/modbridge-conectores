@@ -35,7 +35,7 @@ O que lê os dados de um **motor** mora no ModBridge, para servir ao próximo jo
 | Motor | Leitor |
 | --- | --- |
 | RE Engine | `tools/leitores/re_engine.py` (pacotes, textos, dados e cenas) e `mb-re-types`, exemplo `banco` (tipos e funções) |
-| FromSoftware (Dark Souls III) | `tools/leitores/from_software.py` (pacotes, tabelas, textos e mapas) |
+| FromSoftware (Dark Souls III) | `tools/leitores/from_software.py` (pacotes, tabelas, textos, mapas e animações) |
 | Creation Engine (Skyrim) | `tools/leitores/bethesda.py` (registros, textos e pacotes) |
 
 Motor novo: o [DESCOBRIR-O-JOGO](https://github.com/evmach-os/modbridge/blob/main/docs/DESCOBRIR-O-JOGO.md) ensina o caminho. **Confira sempre** o que saiu do arquivo com alguns casos já vistos

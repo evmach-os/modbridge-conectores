@@ -7,8 +7,8 @@ use std::sync::atomic::{AtomicU64, AtomicUsize, Ordering::*};
 use mb_loader::memory::{Memory, ProcessMemory, f32_at, module_base};
 use mb_vr::math::Vec3;
 
-use crate::awake;
 use crate::world::CHR_MODULES;
+use crate::{awake, worn};
 
 /// Quem anima o corpo (`SprjChrBehaviorModule`), nele quem recebe a pose, e nele a pose (`hkaPose`).
 const MODULE_BEHAVIOR: u64 = 0x28;
@@ -23,6 +23,9 @@ const MOST_BONES: u32 = 512;
 /// Uma junta do Havok (lugar, giro e tamanho) ou uma matriz do corpo desenhado (três linhas): doze números.
 const JOINT_SIZE: u64 = 48;
 const NAME: &[u8; 5] = b"Head\0";
+/// Os que levam as armas.
+const LEFT_ARM: &[u8] = b"L_Weapon\0";
+const RIGHT_ARM: &[u8] = b"R_Weapon\0";
 /// Com zero, as contas de quem desenha poderiam dividir por ele.
 const HIDDEN: f32 = 0.001;
 
@@ -86,6 +89,11 @@ pub fn place<M: Memory>(m: &M, chr: u64) -> Option<Vec3> {
     (found.is_finite() && found.length() < 3.0).then_some(found)
 }
 
+/// O corpo desenhado de um personagem.
+pub fn drawn<M: Memory>(m: &M, chr: u64) -> Option<u64> {
+    m.ptr(chr + CHR_DRAWN)
+}
+
 /// O personagem que fica sem cabeça deste quadro em diante; `None` = todos a têm.
 pub fn hide(m: &ProcessMemory, chr: Option<u64>) {
     let drawn = chr.and_then(|c| m.ptr(c + CHR_DRAWN)).unwrap_or(0);
@@ -102,17 +110,17 @@ pub fn hide(m: &ProcessMemory, chr: Option<u64>) {
     }
 }
 
-/// O número da cabeça no corpo desenhado.
-fn drawn_bone<M: Memory>(m: &M, drawn: u64) -> Option<u64> {
+/// O número de um osso no corpo desenhado.
+fn drawn_bone<M: Memory>(m: &M, drawn: u64, wanted: &[u8]) -> Option<u64> {
     let data = m.ptr(m.ptr(drawn + DRAWN_MODEL)? + MODEL_DATA)?;
     let count = m.u32(data + DATA_BONES).filter(|n| *n <= MOST_BONES)?;
     let list = m.ptr(data + DATA_LIST)?;
     (0..u64::from(count)).find(|i| {
         // Os textos não ficam alinhados, e `ptr` os recusaria.
         let name = m.u64(list + i * LIST_SIZE + LIST_NAME);
-        let name = name.and_then(|p| m.array::<10>(p));
+        let name = name.and_then(|p| m.block(p, wanted.len() * 2));
         name.is_some_and(|n| {
-            n.iter().step_by(2).eq(NAME) && n.iter().skip(1).step_by(2).all(|b| *b == 0)
+            n.iter().step_by(2).eq(wanted) && n.iter().skip(1).step_by(2).all(|b| *b == 0)
         })
     })
 }
@@ -148,16 +156,20 @@ unsafe extern "system" fn dress(
     if HEADLESS.load(Acquire) != drawn {
         return;
     }
-    /// O corpo em que a cabeça já foi procurada, e o número dela mais um.
-    static FOUND: [AtomicU64; 2] = [const { AtomicU64::new(0) }; 2];
+    /// O corpo em que os ossos já foram procurados, e o número de cada um mais um.
+    static FOUND: [AtomicU64; 4] = [const { AtomicU64::new(0) }; 4];
     let m = &ProcessMemory;
     let Some(model) = m.ptr(drawn + DRAWN_MODEL) else {
         return;
     };
     if FOUND[0].load(Acquire) != model {
-        FOUND[1].store(drawn_bone(m, drawn).map_or(0, |i| i + 1), Release);
+        for (to, name) in FOUND[1..].iter().zip([&NAME[..], LEFT_ARM, RIGHT_ARM]) {
+            to.store(drawn_bone(m, drawn, name).map_or(0, |i| i + 1), Release);
+        }
         FOUND[0].store(model, Release);
     }
+    let bone = |i: usize| FOUND[i].load(Acquire).checked_sub(1);
+    worn::place(m, drawn, [bone(2), bone(3)]);
     let Some(which) = FOUND[1].load(Acquire).checked_sub(1) else {
         return;
     };
@@ -205,7 +217,7 @@ mod tests {
             m.put(at, &wide);
             m.pointer(list + i as u64 * LIST_SIZE + LIST_NAME, at);
         }
-        assert_eq!(drawn_bone(&m, drawn), Some(2));
+        assert_eq!(drawn_bone(&m, drawn, NAME), Some(2));
 
         let mut matrix = [0; 48];
         for (i, to) in matrix.as_chunks_mut::<4>().0.iter_mut().enumerate() {

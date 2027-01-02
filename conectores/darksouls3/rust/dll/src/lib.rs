@@ -66,6 +66,7 @@ mod wake;
 mod walk;
 mod won;
 mod world;
+mod worn;
 
 use std::path::{Path, PathBuf};
 use std::sync::OnceLock;

@@ -202,6 +202,18 @@ fn known() -> bool {
     })
 }
 
+/// Prende um efeito do jogo num personagem.
+///
+/// # Safety
+/// Num quadro do jogo, com o personagem nele agora.
+pub unsafe fn give(chr: u64, effect: u32) {
+    if known() {
+        let (at, chr) = ((module_base() + GIVE) as usize, chr as usize);
+        // SAFETY: a função foi conferida pelo começo; o resto, por contrato de quem chama.
+        unsafe { std::mem::transmute::<usize, Give>(at)(chr, effect.cast_signed(), chr) };
+    }
+}
+
 /// O efeito do jogo para este tipo de inimigo com `players` pessoas; o jogo só conhece até quatro.
 fn effect<M: Memory>(m: &M, tables: u64, kind: u32, players: u32) -> Option<i32> {
     let which = u64::from(players.min(4).checked_sub(2)?);

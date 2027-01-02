@@ -61,8 +61,18 @@ fn look(asked: u64) -> Option<()> {
     let front = vr::heading(body.yaw);
     let hands = [0, 1].map(|i| {
         let hand = &input.hands[i];
-        let pose = Pose::new(hand.grip?.pose.position, hand.aim?.rotation);
+        let way = swings::crossbow(&input, i).or(hand.aim.map(|a| a.rotation))?;
+        let pose = Pose::new(hand.grip?.pose.position, way);
         Some(eyes.place(pose, front))
+    });
+    // Na besta, como no arco, o lugar de onde o jogo diz que o tiro sai ainda não está pronto: vale o da mão.
+    let shoots = shooting(body.doing).and_then(|left| {
+        let held = |i: usize| swings::crossbow(&input, i).and(hands[i]);
+        if left {
+            held(0).or_else(|| held(1))
+        } else {
+            held(1).or_else(|| held(0))
+        }
     });
     let axes = Axes::of(body.yaw);
     let feet = Vec3::new(body.position[0], body.position[1], body.position[2]);
@@ -75,7 +85,13 @@ fn look(asked: u64) -> Option<()> {
             let way = way.unwrap_or(hand.rotation.rotate(Vec3::FORWARD));
             (hand.position + way * TIP, way)
         }
-        None => (from, way(hands, from)?),
+        None => match shoots {
+            Some(hand) => {
+                let way = hand.rotation.rotate(Vec3::FORWARD);
+                (hand.position + way * TIP, way)
+            }
+            None => (from, way(hands, from)?),
+        },
     };
     let to = axes.game(from) + feet;
     let mut rows = axes.aimed(rows, way);
@@ -88,6 +104,12 @@ fn look(asked: u64) -> Option<()> {
         tracing::info!("teste: projétil {kind} de {from:.2?} para {way:.3?}");
     }
     Some(())
+}
+
+/// O golpe é o tiro de uma besta? E é o da mão esquerda?
+fn shooting(doing: i32) -> Option<bool> {
+    (doing / 1_000_000 == i32::from(swings::CROSSBOW))
+        .then_some(matches!(doing % 1_000_000 / 1_000, 36..=38))
 }
 
 /// A flecha nasce a esta distância da mão do arco.
@@ -184,6 +206,15 @@ mod tests {
             let right = axes.ours(Vec3::new(to[0], to[4], to[8]));
             assert!(right.dot(way.cross(Vec3::UP)) > 0.0);
         }
+    }
+
+    #[test]
+    fn a_crossbow_shoots_from_the_hand_that_fired_it() {
+        // Lidos no jogo: a da direita, e a mesma com as duas mãos.
+        assert_eq!(shooting(46_030_000), Some(false));
+        assert_eq!(shooting(46_034_000), Some(false));
+        assert_eq!(shooting(46_038_500), Some(true));
+        assert_eq!(shooting(23_030_000), None);
     }
 
     #[test]

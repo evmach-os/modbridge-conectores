@@ -416,7 +416,7 @@ pub fn someone(b: &Being) -> Someone {
         asks,
         blow: if let Some(act) = b.act {
             act.to_string()
-        } else if b.player || b.hostile() {
+        } else if b.player || b.hostile() || b.helps() {
             b.doing.to_string()
         } else {
             String::new()
@@ -701,6 +701,9 @@ impl Engine for Friends {
         };
         if let Some(at) = who.filter(|b| b.is_human()).and_then(|b| b.asks) {
             asks::hush(at);
+        }
+        if let Some(b) = who.filter(|b| b.helps()) {
+            gentle::copy(b.chr, id);
         }
         let yaw = world::turned(way.yaw).to_radians();
         walk::steer(
@@ -997,7 +1000,24 @@ impl Engine for Friends {
     fn comers(&mut self) -> Vec<(u32, bool)> {
         let flags = objects::get(objects::FLAGS).zip(objects::get(objects::FIELD));
         let flags = flags.and_then(|(man, field)| Flags::open(&ProcessMemory, man, field));
-        flags.map_or(vec![], |flags| invaders::now(|id| flags.get(id)))
+        let Some(flags) = flags else {
+            return vec![];
+        };
+        let m = &ProcessMemory;
+        let dead = self.beings.iter().filter(|b| b.helps() && b.health[0] <= 0);
+        let dead: Vec<_> = dead.filter_map(|b| invaders::entity_of(m, b.chr)).collect();
+        for id in invaders::fallen(&dead, |id| flags.get(id)) {
+            let done = in_frame(move || {
+                let open = objects::get(objects::FLAGS).zip(objects::get(objects::FIELD));
+                let flags = open.and_then(|(man, field)| Flags::open(&ProcessMemory, man, field));
+                // SAFETY: achado agora, neste processo e neste quadro, com a partida aberta.
+                flags
+                    .and_then(|f| f.find(id))
+                    .map(|spot| unsafe { flags::set(spot, true) })
+            });
+            tracing::info!("um ajudante caiu aqui ({id}): {done:?}");
+        }
+        invaders::now(|id| flags.get(id))
     }
 
     fn switch(&mut self, id: u32, on: bool) -> Result<bool, String> {

@@ -504,7 +504,19 @@ quem está em brasa (efeito 490) e entra na área dele; por isso, antes, o outro
 - O número de um personagem nos roteiros: `[personagem + 0x2090] + 0x08`. Hodrick luta nos times 30 a 32, e os outros no 16.
 - **Golpes:** ele luta com os movimentos de quem joga (`W_AttackRightHeavy1Start`, `W_MagicFireRight`), que dependem da arma na mão. Cada golpe viaja com o número do
   movimento, a arma de cada mão, o jeito de segurar e o feitiço. A inteligência dele aperta os mesmos botões que uma pessoa (`asks.rs`): na cópia, só defender e correr passam.
-- **Falta:** quem é chamado por um sinal branco (`20005701` e `20005720`) tem o mesmo problema: só aparece para quem o chamou.
+- **Os ajudantes de sinal branco** (`20005701` e `20005720`) tinham o mesmo problema, e seguem a mesma regra: são 30, em 12 mapas. O lado deles é o de quem joga, e a
+  cópia não deve tirar vida dos inimigos (pelo código; falta ver no jogo). Visto em 02/01/2027 com Albert (`3000190`), num computador só: ligar, repetir golpes e ir embora. Falta ver com dois.
+
+## As armas que não estão na mão (`worn.rs`)
+
+Lido no executável 1.15.2 e visto no jogo em 02/01/2027.
+
+- O jogo carrega o modelo das seis armas. `0xC39B50` monta cada uma no corpo e desfaz as que não estão escolhidas. O nosso gancho entrega uma cópia das armas da
+  pessoa com aquela como a escolhida, e depois põe a peça no lugar do `carry.rs`.
+- **A peça guarda o endereço dessas armas e o lê a cada quadro** (`0xC39300` chama `0x868E70`): a cópia tem de durar para sempre. Com uma que sumia, o jogo caiu em
+  `0x868E81`. Com a fixa, 24 trocas de arma em dois mapas passaram.
+- O ponto do corpo de cada arma está em `WepAbsorpPosParam`, na linha dada por `EquipParamWeapon + 0x170`: **`+4` é a mão direita e `+6` é a esquerda** (`0xE3F9D0`).
+- O chute é `W_AttackRightLightKick`, a animação `030100` de cada família de arma: frente e golpe leve ao mesmo tempo, com o analógico solto antes.
 
 ## A defesa e a morte do amigo
 

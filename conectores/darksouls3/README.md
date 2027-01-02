@@ -38,7 +38,8 @@ animação do jogo.
 
 Golpear e defender é com os braços (`swings.rs`, sobre o `melee` do Kit): um movimento rápido = golpe; armar a arma no alto ou atrás e soltar = golpe
 forte; com a ponta na frente = estocada, que vale como tal se a arma tiver uma (`kinds.rs`); escudo atravessado à frente = defender; um tapa para o lado com ele = habilidade da mão esquerda, que na maioria dos escudos é aparar. Cada família de arma tem o seu
-jeito, lido da tabela do jogo. A besta é pelo gatilho. Os botões continuam valendo para tudo, menos para puxar o arco longe dele. O preparo do golpe passa depressa, porque
+jeito, lido da tabela do jogo. Com a mão do escudo à frente, empurrá-lo = o golpe de escudo, se a
+habilidade dele for essa, ou o chute do jogo. A besta é pelo gatilho: aponta como uma pistola e, com a outra mão debaixo dela, a mira é a linha entre as duas. Os botões continuam valendo para tudo, menos para puxar o arco longe dele. O preparo do golpe passa depressa, porque
 a pessoa já o fez, e o corpo não avança sozinho. A escolha "Golpes em VR" desliga os gestos.
 
 As armas ficam no corpo (`carry.rs`, sobre o `belt` do Kit). Leve a mão ao lugar e aperte o lateral para pegar; leve de volta e aperte para guardar:
@@ -54,8 +55,8 @@ As armas ficam no corpo (`carry.rs`, sobre o `belt` do Kit). Leve a mão ao luga
 Com "Segurar a arma" em "Enquanto aperto" (o padrão), abrir a mão a guarda, de qualquer lugar; o lateral deixa de ser golpe forte e habilidade, que
 ficam nos gestos. Em "Até eu guardar", ela fica na mão e o lateral volta a ser o botão do jogo.
 
-Guardar não mexe no equipamento nem no save: só o osso que leva a arma sai da mão. Por isso, das três armas de cada mão, só a empunhada aparece no
-corpo; as outras duas se pegam do mesmo jeito, sem se ver. Na mão, o escudo é virado para o topo ficar do lado do polegar (`arms.rs`).
+Guardar não mexe no equipamento nem no save: só o osso que leva a arma sai da mão. As armas dos outros lugares do equipamento também aparecem no corpo
+(`worn.rs`), cada uma onde se pega. Só a própria pessoa as vê: no jogo do amigo, o personagem dela segue como no original. Na mão, o escudo é virado para o topo ficar do lado do polegar (`arms.rs`).
 
 O HUD (`hud.rs`) é o do Kit com a cara do jogo. Vire a palma da mão esquerda para o rosto e olhe para ela: vida, foco, vigor, feitiço, item, armas e almas.
 Tocar num dos quatro lugares troca o que há nele. Embaixo da vista, vida e vigor aparecem quando mudam, e a vida do chefe fica durante a luta. O resto do HUD
@@ -67,7 +68,7 @@ corda para a do arco. Com cajado, talismã, sino ou chama, a estocada lança o f
 elas apontam (`shots.rs`); com a mira travada, quem mira é o jogo. O que cai do céu ou brota do chão fica como no jogo.
 
 Depois de aparar, um golpe de perto é o contra-ataque do jogo. Com a arma nas duas mãos, a esquerda vai ao cabo quando a da pessoa chega perto dele.
-Falta fazer: empurrar com o escudo, o peso das armas enormes, e mostrar no corpo as armas que não estão empunhadas.
+Falta fazer: o peso das armas enormes.
 
 Compilar as duas:
 

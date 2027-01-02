@@ -717,6 +717,9 @@ fn run(line: &str) -> String {
                 if let Some(at) = b.asks {
                     crate::asks::hush(at);
                 }
+                if b.helps() {
+                    crate::gentle::copy(b.chr, b.handle);
+                }
                 let now = began.elapsed().as_millis() as u64;
                 if let Some((_, n)) = todo.pop_if(|(t, _)| *t <= now) {
                     let (chr, handle) = (b.chr, b.handle);
@@ -1105,6 +1108,11 @@ fn run(line: &str) -> String {
             "ok".into()
         }
         // Os ossos do personagem neste instante.
+        // As seis armas no corpo desenhado: o que foi posto, e como cada peça está presa.
+        ["vestidas"] => crate::objects::get(crate::objects::WORLD)
+            .and_then(|w| ProcessMemory.ptr(w + crate::world::WORLD_PLAYER))
+            .and_then(|me| crate::head::drawn(&ProcessMemory, me))
+            .map_or_else(|| "sem personagem".into(), crate::worn::told),
         ["ossos"] => crate::objects::get(crate::objects::WORLD)
             .and_then(|w| ProcessMemory.ptr(w + crate::world::WORLD_PLAYER))
             .and_then(|me| crate::arms::told(&ProcessMemory, me))
