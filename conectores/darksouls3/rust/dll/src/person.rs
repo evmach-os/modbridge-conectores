@@ -59,6 +59,13 @@ pub struct Person {
     spell: u32,
 }
 
+impl Person {
+    /// Como segura as armas, e quais são.
+    pub fn arms(&self) -> ([u32; STANCES], [u32; 6]) {
+        (self.stance, std::array::from_fn(|i| self.worn[i]))
+    }
+}
+
 fn numbers<const N: usize>(block: &[u8]) -> [u32; N] {
     std::array::from_fn(|i| u32_at(block, i * 4).unwrap_or(NOTHING))
 }
@@ -585,6 +592,26 @@ fn start() -> Result<(), String> {
 pub fn received(text: &str) -> Option<Person> {
     let tables = objects::get(objects::PARAMS)?;
     Some(Person::parse(text)?.known(&ProcessMemory, tables))
+}
+
+/// Para quem testa: os atributos da pessoa passam a ser estes, todos iguais. Dentro de um quadro do jogo.
+#[cfg(debug_assertions)]
+pub fn traits_of_me(all: u32) -> Option<bool> {
+    let m = &ProcessMemory;
+    let me = m.ptr(objects::get(objects::WORLD)? + crate::world::WORLD_PLAYER)?;
+    let bytes = [all; TRAIT_COUNT].map(u32::to_le_bytes);
+    Some(m.write(m.ptr(me + SHEET)? + TRAITS, bytes.as_flattened()))
+}
+
+/// Para quem testa: o mesmo corpo com esta arma na mão direita, segurada assim.
+#[cfg(debug_assertions)]
+pub fn armed(text: &str, code: u32, grasp: u32) -> Option<String> {
+    let mut p = Person::parse(text)?;
+    p.worn[1] = code;
+    p.stance[0] = grasp;
+    p.stance[2] = 0;
+    p.traits = [40; TRAIT_COUNT];
+    Some(p.text())
 }
 
 #[cfg(test)]
