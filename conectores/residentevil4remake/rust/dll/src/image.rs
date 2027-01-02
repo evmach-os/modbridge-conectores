@@ -79,6 +79,7 @@ static GAME: OnceLock<Game> = OnceLock::new();
 static LOG: OnceLock<FileLog> = OnceLock::new();
 static STATE: Mutex<State> = Mutex::new(State {
     theirs: None,
+    method: None,
     asked: None,
     latency: None,
     hearing: Hearing {
@@ -190,6 +191,63 @@ type Set = extern "system-unwind" fn(Object, u32);
 struct Game {
     engine: Engine,
     functions: [(Get, Set); 3],
+    method: Method,
+}
+
+type GetConfig = extern "system-unwind" fn(Object) -> Object;
+type Read = extern "system-unwind" fn(Object, Object) -> u32;
+type Write = extern "system-unwind" fn(Object, Object, u32);
+
+/// `RenderConfig.RenderingMethod.Normal`.
+const NORMAL: u32 = 0;
+
+/// O "Modo de renderização" do jogo. Só no normal o motor roda o FSR 2; nos outros ele diz que está ligado e não roda. O menu do jogo também
+/// passa para o normal quando a pessoa liga o FSR 2.
+struct Method {
+    config: GetConfig,
+    read: Read,
+    write: Write,
+}
+
+impl Method {
+    fn find(types: &Db) -> Result<Self, String> {
+        const OF: &str = "via.render.RenderConfig";
+        const VALUE: &str = "via.render.RenderConfig.RenderingMethod";
+        let config = types.address("via.render.Renderer", "get_RenderConfig", &[])? as usize;
+        let read = types.address(OF, "getRenderingMethod", &[])? as usize;
+        let write = types.address(OF, "setRenderingMethod", &[VALUE])? as usize;
+        // SAFETY: o banco diz que ali estão estas funções.
+        Ok(unsafe {
+            Self {
+                config: std::mem::transmute::<usize, GetConfig>(config),
+                read: std::mem::transmute::<usize, Read>(read),
+                write: std::mem::transmute::<usize, Write>(write),
+            }
+        })
+    }
+
+    /// Normal enquanto `needed`, e depois o que era. `theirs`: o do jogo, enquanto o nosso vale.
+    fn keep(&self, context: Object, needed: bool, theirs: &mut Option<u32>) {
+        let config = (self.config)(context);
+        if config.is_null() {
+            return;
+        }
+        if let Some(new) = method_for(needed, (self.read)(context, config), theirs) {
+            (self.write)(context, config, new);
+        }
+    }
+}
+
+/// O que gravar no motor, se algo muda.
+fn method_for(needed: bool, now: u32, theirs: &mut Option<u32>) -> Option<u32> {
+    if !needed {
+        return theirs.take().filter(|t| *t != now);
+    }
+    // Também quando a pessoa mexe no menu com o nosso ligado: é para isto que vai voltar.
+    (now != NORMAL).then(|| {
+        *theirs = Some(now);
+        NORMAL
+    })
 }
 
 type Values = [u32; 3];
@@ -215,6 +273,7 @@ impl Game {
         };
         Ok(Self {
             engine,
+            method: Method::find(types)?,
             functions: [
                 find("getUpscalingAlgorithm", "setUpscalingAlgorithm", ALGORITHM)?,
                 find(
@@ -305,6 +364,8 @@ static CAME: Mutex<(u32, [[u32; 2]; 2])> = Mutex::new((0, [[0; 2]; 2]));
 struct State {
     /// Os ajustes do jogo, enquanto os nossos valem.
     theirs: Option<Values>,
+    /// Ver [`Method::keep`].
+    method: Option<u32>,
     /// O que pedimos por último.
     asked: Option<Values>,
     latency: Option<Latency>,
@@ -342,13 +403,34 @@ fn without_upscaler(theirs: Values) -> Option<Values> {
         .then_some([theirs[0], theirs[1], 0])
 }
 
+/// Quantas vezes [`frame`] começou, achou a tela do motor e chegou ao fim: um erro no meio dele não aparece de outro jeito.
+static RAN: [AtomicU32; 3] = [const { AtomicU32::new(0) }; 3];
+
+/// A pessoa pediu o nosso DLSS ou quadros gerados, mesmo que o motor ainda não saiba.
+fn wanted() -> bool {
+    let wish = lock(&WISHES)[usize::from(is_in_vr())];
+    wish.ours || wish.frames
+}
+
+/// O que o motor faz, para o registro.
+fn engine_says() -> String {
+    let [algorithm, size, on, known] = RUNNING.load(Relaxed).to_le_bytes();
+    let wish = lock(&WISHES)[usize::from(is_in_vr())];
+    let ran = RAN.each_ref().map(|n| n.load(Relaxed));
+    format!(
+        "no motor: quem amplia {algorithm}, tamanho {size}, ligado {on}, lido {known}; quadros {ran:?}; pedido {wish:?}"
+    )
+}
+
 /// A cada quadro, antes do desenho.
 fn frame() {
+    RAN[0].fetch_add(1, Relaxed);
     let Some(game) = GAME.get() else { return };
     // SAFETY: só roda dentro de uma etapa do motor.
     let Some(context) = (unsafe { game.engine.context() }) else {
         return;
     };
+    RAN[1].fetch_add(1, Relaxed);
     let wish = lock(&WISHES)[usize::from(IN_VR.load(Acquire))];
     let mut state = lock(&STATE);
     if state.latency != Some(wish.latency) {
@@ -361,6 +443,8 @@ fn frame() {
     OURS.store(wish.ours, Release);
     frames::want(wish.frames);
     service::sharpen(wish.sharpness);
+    let needed = wish.mode.is_some() || wish.ours || wish.frames;
+    game.method.keep(context, needed, &mut state.method);
     let now = game.read(context);
     RUNNING.store(
         u32::from_le_bytes([now[0] as u8, now[1] as u8, now[ENABLED] as u8, 1]),
@@ -396,6 +480,7 @@ fn frame() {
             }
         }
     }
+    RAN[2].fetch_add(1, Relaxed);
 }
 
 /// Só a thread do desenho usa.
@@ -482,6 +567,8 @@ pub fn start(game: &Path, data: &Path, log: &FileLog) -> Result<(), String> {
     service::configure(vec![game.into(), data.into()], move |text| to.line(text));
     frames::start(log)?;
     mb_fsr2::hand_to(Some(Box::new(on_image)));
+    let to = log.clone();
+    mb_fsr2::tell(wanted, engine_says, move |text| to.line(text)).map_err(|e| e.to_string())?;
     let log = log.clone();
     let work = move || match join() {
         Ok(()) => {
@@ -633,6 +720,21 @@ mod tests {
             ..ours
         };
         assert_eq!(values(quality, on), Some([FSR2, 1, 1]));
+    }
+
+    #[test]
+    fn the_game_draws_in_normal_mode_only_while_ours_is_on() {
+        let mut theirs = None;
+        assert_eq!(method_for(false, 2, &mut theirs), None);
+        assert_eq!(method_for(true, 2, &mut theirs), Some(NORMAL));
+        assert_eq!(method_for(true, NORMAL, &mut theirs), None);
+        // A pessoa escolheu outro no menu.
+        assert_eq!(method_for(true, 1, &mut theirs), Some(NORMAL));
+        assert_eq!(method_for(false, NORMAL, &mut theirs), Some(1));
+        assert_eq!(method_for(false, 1, &mut theirs), None);
+        // Já era normal: não há o que devolver.
+        assert_eq!(method_for(true, NORMAL, &mut theirs), None);
+        assert_eq!(method_for(false, NORMAL, &mut theirs), None);
     }
 
     #[test]

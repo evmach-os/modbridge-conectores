@@ -14,7 +14,7 @@ use mb_vr::runtime::InputState;
 use mb_vr_hands::pad::{Keys, Mapper, Requests};
 use mb_vr_hands::walk::Walk;
 
-use crate::{screen, swings, vr};
+use crate::{carry, screen, swings, vr};
 
 const KEYS: Keys = Keys {
     both_sticks: 0,
@@ -110,6 +110,7 @@ pub fn joined(real: Option<Gamepad>) -> Option<Gamepad> {
     let mut pad = real.unwrap_or_default();
     if let Some(input) = input {
         let now = Instant::now();
+        let input = carry::quieted(input);
         let mut ours = mine.buttons(now, head, input, screen::has_menu());
         swings::add(now, head, &input, &mut ours);
         pad = merge(pad, ours);

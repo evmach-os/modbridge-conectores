@@ -19,7 +19,7 @@ use mb_vr_hands::melee::{Set, Shield, Stroke, Strokes, Way};
 
 use crate::kinds::Kinds;
 use crate::world::Being;
-use crate::{arms, objects, params, screen, vr, world};
+use crate::{arms, carry, objects, params, screen, vr, world};
 
 /// Por quanto tempo o botão fica apertado: o jogo lê o controle uma vez por quadro.
 const PRESS: Duration = Duration::from_millis(90);
@@ -179,7 +179,11 @@ impl State {
     /// O que os braços fizeram, por cima do controle.
     fn step(&mut self, now: Instant, head: Pose, input: &InputState, pad: &mut Gamepad) -> bool {
         let front = head.rotation.rotate(Vec3::FORWARD);
-        let [left, right] = in_hands(self.held.families, self.held.grasp);
+        // A arma guardada no corpo não golpeia nem defende.
+        let [away_left, away_right] = carry::idle();
+        let [mut left, mut right] = in_hands(self.held.families, self.held.grasp);
+        left = if away_left { 0 } else { left };
+        right = if away_right { 0 } else { right };
         if self.held.shoots() {
             self.draw(now, input, pad);
             return false;

@@ -13,6 +13,7 @@
     "vr": true,
     "vrInProgress": true,
     "vrOneEye": true,
+    "palmByLook": true,
     "progress": 1,
     "abilities": [
       "player.query", "player.inventory", "player.equip", "player.movement", "player.look", "player.jump", "player.attack", "player.use_item",
@@ -57,7 +58,7 @@
     "fill": true,
     "note": "Só offline: o ModBridge fecha a internet para o jogo. Se ele mostrar o acordo do serviço online, recuse. Para voltar ao online, remova o mod. O save daqui é separado do seu save normal.",
     "dlss": "O jogo desenha na resolução do menu dele e a NVIDIA amplia: 1,5 vez em Qualidade, 2 vezes em Desempenho. Escolha no jogo uma resolução menor que a do monitor. Pede uma placa RTX",
-    "dlssFill": "O jogo desenha menor e a NVIDIA amplia até a resolução do monitor; em DLAA, ele já desenha nela. Vale por completo ao abrir o jogo de novo. Pede uma placa RTX",
+    "dlssFill": "O jogo desenha menor e a NVIDIA amplia até a resolução do monitor; em DLAA, ele já desenha nela. Pede uma placa RTX",
     "frames": "O jogo para em 60 por segundo; com um a mais para cada um, chega a 120. A da NVIDIA pede uma RTX 40 ou mais nova. A Reprojeção é nossa, serve a qualquer placa e responde mais rápido. Só em janela ou sem bordas",
     "removing": "O jogo volta a acessar a internet. Os saves e as suas escolhas ficam."
   }

@@ -63,6 +63,15 @@ fn numbers<const N: usize>(block: &[u8]) -> [u32; N] {
     std::array::from_fn(|i| u32_at(block, i * 4).unwrap_or(NOTHING))
 }
 
+/// O feitiço escolhido. `at` = a ficha.
+pub fn spell<M: Memory>(m: &M, at: u64) -> Option<u32> {
+    let magic = m.ptr(at + SPELLS)?;
+    let now = m
+        .u32(magic + SPELL_NOW)
+        .filter(|n| *n < SPELL_COUNT as u32)?;
+    (m.u32(magic + SPELL_LIST + u64::from(now) * 8)).filter(|id| *id != NOTHING && *id != 0)
+}
+
 impl Person {
     /// `at` = a ficha.
     pub fn read<M: Memory>(m: &M, at: u64) -> Option<Self> {

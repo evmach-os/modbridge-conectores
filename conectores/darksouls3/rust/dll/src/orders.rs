@@ -19,7 +19,7 @@ use crate::world::{self, Being, Write};
 use crate::{objects, pad};
 
 /// Entre dois toques para trocar de arma: o tempo de o personagem guardar uma e sacar a outra.
-const SWAP: Duration = Duration::from_millis(480);
+pub const SWAP: Duration = Duration::from_millis(480);
 const SWAPS: usize = world::PER_HAND + 1;
 /// Os textos dos personagens chegam a quem está perto.
 const HEARD_M: f32 = 30.0;

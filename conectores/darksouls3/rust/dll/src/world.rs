@@ -103,6 +103,12 @@ const WORN: u64 = 0x32C;
 const WORN_ARMOR: u64 = 0x35C;
 /// Qual das armas de cada mão está nela: a esquerda e a direita.
 const WORN_NOW: u64 = 0x2BC;
+/// Os dez itens rápidos (o punho de cada um, com o código nos bits de baixo, e o lugar na mochila), e qual está escolhido.
+const QUICK_ITEMS: u64 = 0x490;
+const QUICK_COUNT: usize = 10;
+const QUICK_NOW: u64 = 0x4E0;
+/// O Frasco de Estus, em cada melhoria, vazio e com goles.
+const ESTUS: std::ops::RangeInclusive<u32> = 150..=171;
 /// Como ele segura as armas: uma em cada mão, ou a esquerda ou a direita com as duas.
 const GRASP: u64 = 0x2B8;
 pub const BOTH_ON_LEFT: u32 = 2;
@@ -597,11 +603,68 @@ impl Hands {
         [0, 1].map(|hand| self.codes[hand][self.now[hand]])
     }
 
+    /// Os códigos das três de cada mão.
+    pub fn all(&self) -> [[u32; PER_HAND]; 2] {
+        self.codes
+    }
+
     /// A mão já está com a arma do lugar `n`? Todos os lugares vazios são o mesmo: a mão nua.
     pub fn holds(&self, hand: usize, n: usize) -> bool {
         let at = |n: usize| self.codes[hand].get(n).copied().unwrap_or(BARE_HAND);
         self.now[hand] == n || (at(n) == BARE_HAND && at(self.now[hand]) == BARE_HAND)
     }
+}
+
+/// O lugar do Frasco de Estus entre os itens rápidos, e o do item escolhido agora. `None` = a pessoa não o leva ali.
+pub fn flask<M: Memory>(m: &M, chr: u64) -> Option<(usize, usize)> {
+    let at = progress(m, chr)?.at;
+    let all = m.block(at + QUICK_ITEMS, QUICK_COUNT * 8)?;
+    let is_estus = |i: &usize| {
+        let handle = u32_at(&all, i * 8).unwrap_or(0);
+        // O começo do punho diz que é um item, e não uma arma.
+        handle >> 28 == 0xB && ESTUS.contains(&(handle & 0x00FF_FFFF))
+    };
+    let now = m.u32(at + QUICK_NOW)? as usize;
+    Some(((0..QUICK_COUNT).find(is_estus)?, now))
+}
+
+/// O que a pessoa tem à mão, para o HUD.
+pub struct Carried {
+    pub sheet: Option<u64>,
+    pub hands: [u32; 2],
+    /// O item rápido escolhido: o código, e quantos há na mochila.
+    pub item: Option<(u32, u32)>,
+    pub souls: i32,
+}
+
+pub fn carried<M: Memory>(m: &M, player: &Being) -> Option<Carried> {
+    let (progress, hands) = (player.progress.as_ref()?, hands(m, player)?);
+    Some(Carried {
+        sheet: Some(progress.at),
+        hands: [0, 1].map(|h| hands.codes[h][hands.now[h]]),
+        item: quick_item(m, progress.at),
+        souls: progress.souls,
+    })
+}
+
+fn quick_item<M: Memory>(m: &M, at: u64) -> Option<(u32, u32)> {
+    let now = m.u32(at + QUICK_NOW).filter(|n| *n < QUICK_COUNT as u32)?;
+    let handle = m.u32(at + QUICK_ITEMS + u64::from(now) * 8)?;
+    if handle >> 28 != 0xB {
+        return None;
+    }
+    let count = BAGS.iter().find_map(|(room, list)| {
+        let room = m.u32(at + room).filter(|n| *n <= 0x2000)? as usize;
+        let bag = m.block(m.ptr(at + list)?, room * BAG_ITEM)?;
+        let mut all = bag.as_chunks::<BAG_ITEM>().0.iter();
+        all.find(|i| u32_at(&i[..], 0) == Some(handle))
+            .and_then(|i| u32_at(&i[..], 8))
+    });
+    Some((handle & 0x0FFF_FFFF, count.unwrap_or(0)))
+}
+
+pub fn is_bare(code: u32) -> bool {
+    code == BARE_HAND || code == u32::MAX
 }
 
 pub fn hands<M: Memory>(m: &M, player: &Being) -> Option<Hands> {
@@ -754,9 +817,25 @@ pub fn yaw_now<M: Memory>(m: &M, chr: u64) -> Option<f32> {
     yaw.is_finite().then_some(yaw)
 }
 
-/// Um inimigo dando um golpe: os dele vão de 3000 a 3999, e um corpo com variações põe milhões na frente.
+/// Um inimigo dando um golpe: os `W_Attack` do jogo vão de 3000 a 4700, e um corpo com variações põe milhões na frente.
 pub fn is_enemy_strike(doing: i32) -> bool {
-    doing > 0 && (3_000..4_000).contains(&(doing % 1_000_000))
+    (3_000..5_000).contains(&plain(doing))
+}
+
+/// Um inimigo se esquivando: os `W_Step` do jogo vão de 6000 a 6200.
+pub fn is_enemy_step(doing: i32) -> bool {
+    (6_000..6_300).contains(&plain(doing))
+}
+
+/// O golpe ou a esquiva de um inimigo, pelo nome com que a inteligência do jogo o pede. Os nomes são os mesmos em toda criatura. Pelo número, o jogo
+/// não faz esquiva nenhuma, e 46 dos golpes não têm número.
+pub fn enemy_move(doing: i32) -> Option<String> {
+    let n = plain(doing);
+    if is_enemy_strike(doing) {
+        Some(format!("W_Attack{n}"))
+    } else {
+        is_enemy_step(doing).then(|| format!("W_Step{n}"))
+    }
 }
 
 /// Um inimigo mudando de forma ou se levantando, ou um chefe numa cena da luta dele. A inteligência da cópia está contida e não faria isto sozinha; e os golpes da segunda forma
@@ -779,9 +858,23 @@ pub fn is_ladder(doing: i32) -> bool {
     (28_000..29_000).contains(&doing)
 }
 
-/// Faz o corpo tocar uma animação dele, pelo número.
+/// O número de uma animação de criatura sem os milhões da variação do corpo.
+pub fn plain(animation: i32) -> i32 {
+    if animation > 0 {
+        animation % 1_000_000
+    } else {
+        animation
+    }
+}
+
+/// Faz o corpo tocar uma animação dele, pelo número. Numa criatura, o jogo põe sozinho os milhões da variação dela: pedido já com eles, nada toca.
 pub fn animate(b: &Being, animation: i32) -> Option<Write> {
     let at = b.event? + EVENT_ANIMATION;
+    let animation = if b.hostile() {
+        plain(animation)
+    } else {
+        animation
+    };
     Some((at, animation.to_le_bytes().to_vec()))
 }
 
@@ -936,11 +1029,30 @@ pub mod tests {
         assert_eq!(find(&m).unwrap().team, 2);
         put(&m, health(&b, 999));
         assert_eq!(health_now(&m, &b), Some(100));
+        let named = |n| enemy_move(n);
+        assert_eq!(named(1_003_005).as_deref(), Some("W_Attack3005"));
+        assert_eq!(named(3_050).as_deref(), Some("W_Attack3050"));
+        assert_eq!(named(6_001).as_deref(), Some("W_Step6001"));
+        assert!(named(7_000).is_none() && named(5_000).is_none() && named(-1).is_none());
         assert!(is_enemy_strike(3_005) && !is_enemy_strike(0) && !is_enemy_strike(8_000));
         assert!(is_change(20_010) && is_change(1_007_001) && !is_change(3_000) && !is_change(-1));
         assert!(is_scene(68_010) && is_scene(80_100) && is_scene(60_070));
         assert!(!is_scene(63_010) && !is_scene(22_100) && !is_scene(23_030_000));
         assert!(is_strike(23_030_000) && !is_strike(23_000_000) && !is_strike(-1));
+    }
+
+    #[test]
+    fn a_varied_enemy_is_asked_for_the_plain_number() {
+        let mut b = someone_at([0.0; 3]);
+        (b.team, b.thinks, b.event) = (6, true, Some(0x100));
+        let asked = |b: &Being, n| animate(b, n).map(|(_, bytes)| bytes);
+        let bytes = |n: i32| Some(n.to_le_bytes().to_vec());
+        assert!(b.hostile());
+        assert_eq!(asked(&b, 1_003_005), bytes(3_005), "a zarabatana");
+        assert_eq!(asked(&b, 3_005), bytes(3_005));
+        (b.player, b.team) = (true, 1);
+        assert!(!b.hostile());
+        assert_eq!(asked(&b, 23_030_000), bytes(23_030_000), "a arma da pessoa");
     }
 
     #[test]
