@@ -5,6 +5,7 @@
 
 #![cfg(windows)]
 
+mod acts;
 mod ambush;
 mod arms;
 mod asks;
@@ -27,6 +28,7 @@ mod grab;
 mod hands;
 mod head;
 mod hud;
+mod invaders;
 mod kinds;
 mod levers;
 mod notice;

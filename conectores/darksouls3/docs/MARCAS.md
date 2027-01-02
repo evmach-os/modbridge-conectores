@@ -490,6 +490,21 @@ e por isso ele quase não troca.
 Entre a pessoa e os amigos, a DLL troca o escolhido pelo mais perto (`mb_coop::prey`), só se o inimigo já o conhece. Com o amigo mais perto, os
 golpes para o lado dele passaram de 26 em 255 para 155 em 182.
 
+## Os invasores que o jogo manda (`invaders.rs`, `acts.rs`)
+
+O invasor (modelo `c0000`) já está no mapa de todo mundo, desligado (bit 1 de `[personagem + 0x18] + 0x20`). O roteiro comum `20005750` só o chama para
+quem está em brasa (efeito 490) e entra na área dele; por isso, antes, o outro jogo ficava com ele invisível. Ligar a marca "chamado" basta para o roteiro
+`20005721` ligar o corpo, no lugar certo, com a mensagem do jogo (visto em 02/01/2027 com Heysel e Hodrick).
+
+- **Marcas dos comuns**, a partir da de "morto" (`13300180`): chamado `+4000`, foi embora `+5000`. Personagens: 3300180 e 3300182 Heysel, 3300184 e 3700194 Sombra
+  Pálida, 3500194 Kirk, 3700193 Creighton, 3800196 Tsorig, 3900192 Alva, 4000197 Kriemhild.
+- **Hodrick** tem roteiros próprios: 3100190 (começa 13105160, está aqui 13105161, morto 13100720, sair 13105162) e 3300170 (13305160, 13305161, 13300160,
+  13305162). **Ariandel:** 4500176 (14505185, 14505186, 14500176; não vai embora).
+- O número de um personagem nos roteiros: `[personagem + 0x2090] + 0x08`. Hodrick luta nos times 30 a 32, e os outros no 16.
+- **Golpes:** ele luta com os movimentos de quem joga (`W_AttackRightHeavy1Start`, `W_MagicFireRight`), que dependem da arma na mão. Cada golpe viaja com o número do
+  movimento, a arma de cada mão, o jeito de segurar e o feitiço. A inteligência dele aperta os mesmos botões que uma pessoa (`asks.rs`): na cópia, só defender e correr passam.
+- **Falta:** quem é chamado por um sinal branco (`20005701` e `20005720`) tem o mesmo problema: só aparece para quem o chamou.
+
 ## A defesa e a morte do amigo
 
 Visto no jogo em 29/12/2026, com o corpo de um amigo:

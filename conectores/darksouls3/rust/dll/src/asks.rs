@@ -81,6 +81,29 @@ impl Given {
     }
 }
 
+/// As cópias de inimigos que são pessoas: a inteligência daqui pede golpes como quem joga, e quem decide os golpes é o jogo do dono.
+static HUSHED: Mutex<Option<HashMap<u64, Instant>>> = Mutex::new(None);
+/// Vale por pouco tempo: se a sala para de guiá-lo, ele volta a lutar sozinho.
+const HUSH: Duration = Duration::from_millis(300);
+/// O que a cópia ainda decide: defender e correr.
+const OWN: u64 = 0x4 | 0x20;
+
+/// Por um instante, este corpo não golpeia, não rola nem usa nada por conta própria.
+pub fn hush(at: u64) {
+    start();
+    let mut all = HUSHED.lock().unwrap_or_else(PoisonError::into_inner);
+    let all = all.get_or_insert_default();
+    let now = Instant::now();
+    all.retain(|_, until| now < *until);
+    all.insert(at, now + HUSH);
+}
+
+fn is_hushed(at: u64) -> bool {
+    let all = HUSHED.lock().unwrap_or_else(PoisonError::into_inner);
+    let until = all.as_ref().and_then(|all| all.get(&at));
+    until.is_some_and(|until| Instant::now() < *until)
+}
+
 type Read = unsafe extern "system" fn(usize, usize) -> usize;
 
 static ORIGINAL: AtomicUsize = AtomicUsize::new(0);
@@ -104,6 +127,8 @@ unsafe extern "system" fn read(asks: usize, time: usize) -> usize {
         let bits = raw & SHARED;
         HELD.store(bits, Release);
         SINCE.fetch_or(bits, AcqRel);
+    } else if is_hushed(at) {
+        ProcessMemory.write(at + NOW, &(asked(at) & OWN).to_le_bytes());
     }
     // SAFETY: gravado antes de o gancho existir; os argumentos são os do jogo.
     unsafe { std::mem::transmute::<usize, Read>(ORIGINAL.load(Acquire))(asks, time) }
