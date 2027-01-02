@@ -11,6 +11,10 @@ pub const RUN: u16 = 0x2000;
 pub const ATTACK: u16 = 0x0200; // RB
 pub const BLOCK: u16 = 0x0100; // LB
 pub const USE: u16 = 0x4000; // X
+/// Passa ao próximo item rápido.
+pub const NEXT_ITEM: u16 = 0x0002;
+/// Passa ao próximo feitiço.
+pub const NEXT_SPELL: u16 = 0x0001;
 /// Troca a arma da mão esquerda e a da direita.
 pub const NEXT: [u16; 2] = [0x0004, 0x0008];
 

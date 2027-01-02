@@ -9,12 +9,14 @@ use std::time::Instant;
 
 use mb_loader::memory::{Memory, ProcessMemory, f32_at, module_base};
 use mb_vr::hands::HANDS;
+use mb_vr::head::SLOT;
 use mb_vr::math::{Pose, Quat, Vec3};
 use mb_vr_hands::bow::nocked;
 use mb_vr_hands::hand::Hand;
-use mb_vr_hands::limb::{Arm, Bone, Limb, hanging, model};
+use mb_vr_hands::limb::{Arm, Bone, Limb, hanging, model, put};
+use mb_vr_hands::mount::Bones;
 
-use crate::{awake, objects, swings, vr, world};
+use crate::{awake, carry, objects, screen, swings, vr, world};
 
 /// Gera a pose de um personagem, a cada quadro (recebe o `SprjChrBehaviorModule`).
 const ANIMATE: u64 = 0x9A_3960;
@@ -99,12 +101,16 @@ pub struct Skeleton {
     pub names: Vec<String>,
     pub parents: Vec<i16>,
     sides: [Side; 2],
+    /// O peito e o quadril, com o giro de repouso de cada um.
+    trunk: [(usize, Quat); 2],
 }
 
 struct Side {
     shoulder: usize,
     arm: Arm,
     hand: Hand,
+    /// O osso que leva a arma.
+    weapon: Option<usize>,
 }
 
 impl Skeleton {
@@ -158,14 +164,21 @@ impl Skeleton {
                 shoulder: find("Clavicle")?,
                 arm: [find("UpperArm")?, find("Forearm")?, wrist],
                 hand: Hand::find(&whole, &parents, wrist, &digits, right)?,
+                weapon: find("Weapon"),
             })
         };
         let sides = [side('L', false)?, side('R', true)?];
+        let named = |name: &str| names.iter().position(|n| n == name);
+        // O quadril é de onde a coluna sai.
+        let hip = usize::try_from(parents[named("Spine")?]).ok()?;
+        let still = |i: usize| Some((i, model(&rest, &parents, i)?.rotation));
+        let trunk = [still(named("Spine2")?)?, still(hip)?];
         Some(Self {
             at,
             names,
             parents,
             sides,
+            trunk,
         })
     }
 }
@@ -246,6 +259,7 @@ fn move_arms(m: &ProcessMemory, module: u64, me: u64, body: &world::Being) -> Op
     let passed = (state.last.replace(now)).map_or(1.0, |t| (now - t).as_secs_f32());
     let Some((input, eyes)) = input.zip(eyes) else {
         state.weight = [0.0; 2];
+        carry::rest();
         return None;
     };
     let pose = pose_of(m, module)?;
@@ -304,7 +318,63 @@ fn move_arms(m: &ProcessMemory, module: u64, me: u64, body: &world::Being) -> Op
             follow(&mut all, s, which, place, wrist, state.weight[which]);
         }
     }
+    let turn = vr::heading(body.yaw);
+    let trunk = s.trunk.map(|(i, rest)| {
+        let now = model(&all, &s.parents, i)?;
+        let turn = (now.rotation * rest.conjugate()).normalized();
+        Some(Pose::new(now.position, turn))
+    });
+    if let [Some(chest), Some(hip)] = trunk {
+        let grip = |i: usize| input.hands[i].grip.map(|g| eyes.place(g.pose, turn));
+        let now = carry::Now {
+            bones: Bones { chest, hip },
+            head: SLOT.read().map(|h| eyes.place(h, turn)),
+            hands: [0, 1].map(|i| Some((grip(i)?.position, input.hands[i].squeeze))),
+            acting: busy || screen::has_menu(),
+        };
+        for (side, at) in s.sides.iter().zip(carry::step(me, &now)) {
+            if let Some(at) = at {
+                stow(&mut all, &s.parents, side, at);
+            }
+        }
+        for (i, shield) in carry::shields().into_iter().enumerate() {
+            if let Some(at) = grip(i).filter(|_| shield && !busy) {
+                let side = at.rotation.rotate(Vec3::RIGHT);
+                upright(&mut all, &s.parents, &s.sides[i], side, state.weight[i]);
+            }
+        }
+    }
     write(m, pose, list, &before, &all, &s.parents)
+}
+
+/// Com zero, as contas de quem desenha poderiam dividir por ele.
+const UNSEEN: f32 = 0.001;
+
+/// O jogo prende o escudo com a ponta para o lado dos dedos: no corpo dele o braço fica caído. Quem joga ergue o braço, e ele ficaria de
+/// ponta-cabeça: aqui o topo vai para o lado do polegar. `side`: a direita da mão; `part`: quanto o braço já é o da pessoa.
+fn upright(all: &mut [Bone], parents: &[i16], held: &Side, side: Vec3, part: f32) -> Option<()> {
+    let weapon = held.weapon?;
+    let now = model(all, parents, weapon)?;
+    let turn = Quat::from_axis_angle(side, std::f32::consts::PI * part);
+    put(
+        all,
+        parents,
+        weapon,
+        Pose::new(now.position, turn * now.rotation),
+    )
+}
+
+/// A arma sai da mão e vai para `at`, como se uma mão a segurasse ali.
+fn stow(all: &mut [Bone], parents: &[i16], side: &Side, at: Pose) -> Option<()> {
+    let weapon = side.weapon?;
+    let [x, y, z, w] = all[weapon].rotation;
+    let held = Quat::new(x, y, z, w);
+    let wrist = side.hand.wrist(pointing(at.rotation));
+    put(all, parents, weapon, Pose::new(at.position, wrist * held))?;
+    if carry::is_hidden() {
+        all[weapon].scale = [UNSEEN; 4];
+    }
+    Some(())
 }
 
 /// Escreve os ossos que mudaram, e marca o que sai deles para o jogo refazer.

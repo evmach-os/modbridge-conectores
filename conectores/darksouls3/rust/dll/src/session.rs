@@ -254,6 +254,7 @@ fn publish(link: &Link, dir: &Path) {
         ears.see(&mut beings, began.elapsed().as_millis() as i64);
         friends.see(&beings);
         crate::prey::see(&mut aims, &beings);
+        crate::hud::see(&beings);
         crate::notice::tick(beings.first().map(|b| b.position));
         let now: Vec<_> = beings.iter().map(world::state).collect();
         let people: Vec<_> = beings.iter().map(friends::someone).collect();

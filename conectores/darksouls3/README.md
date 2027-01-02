@@ -20,7 +20,7 @@ Na pasta de dados: `saves\darksouls3` tem os saves, e `darksouls3` tem a configu
 ## VR (em desenvolvimento)
 
 A vista fica nos olhos do personagem (`vr.rs`), presa à junta da cabeça dele, que some do corpo só nessa hora (`head.rs`). O jogo desenha uma
-imagem, maior que o monitor (`video.rs`), e a do outro olho sai da profundidade dela. O HUD vai para um painel. Numa cena do jogo ou no
+imagem, maior que o monitor (`video.rs`), e a do outro olho sai da profundidade dela. Numa cena do jogo ou no
 carregamento, a imagem vai para uma tela parada.
 
 Quando um golpe começa, e quando a pessoa defende parada, o corpo vira para onde ela olha: o jogo o deixaria virado para onde andou por último.
@@ -41,13 +41,33 @@ forte; com a ponta na frente = estocada, que vale como tal se a arma tiver uma (
 jeito, lido da tabela do jogo. A besta é pelo gatilho. Os botões continuam valendo para tudo, menos para puxar o arco longe dele. O preparo do golpe passa depressa, porque
 a pessoa já o fez, e o corpo não avança sozinho. A escolha "Golpes em VR" desliga os gestos.
 
+As armas ficam no corpo (`carry.rs`, sobre o `belt` do Kit). Leve a mão ao lugar e aperte o lateral para pegar; leve de volta e aperte para guardar:
+
+| Lugar | O que fica ali |
+| --- | --- |
+| Costas, lado da mão da arma | arma enorme, lança, alabarda, cajado |
+| Costas, outro lado | escudo, arco, besta |
+| Quadril | espada, machado, martelo, katana; talismã, sino e chama |
+| Peito | adaga |
+| Cinto, na frente | Frasco de Estus: pegue e leve à boca para beber |
+
+Com "Segurar a arma" em "Enquanto aperto" (o padrão), abrir a mão a guarda, de qualquer lugar; o lateral deixa de ser golpe forte e habilidade, que
+ficam nos gestos. Em "Até eu guardar", ela fica na mão e o lateral volta a ser o botão do jogo.
+
+Guardar não mexe no equipamento nem no save: só o osso que leva a arma sai da mão. Por isso, das três armas de cada mão, só a empunhada aparece no
+corpo; as outras duas se pegam do mesmo jeito, sem se ver. Na mão, o escudo é virado para o topo ficar do lado do polegar (`arms.rs`).
+
+O HUD (`hud.rs`) é o do Kit com a cara do jogo. Vire a palma da mão esquerda para o rosto e olhe para ela: vida, foco, vigor, feitiço, item, armas e almas.
+Tocar num dos quatro lugares troca o que há nele. Embaixo da vista, vida e vigor aparecem quando mudam, e a vida do chefe fica durante a luta. O resto do HUD
+do jogo, com as mensagens e os menus, continua num painel à frente.
+
 Visto só com o headset simulado, com espada reta e escudo. Falta testar num de verdade, com as outras armas, e em chefes, escadas, cenas e co-op.
 Com o arco nas duas mãos, a mão direita fecha (gatilho = primeira flecha, lateral = segunda) perto do arco, puxa e solta; a flecha vai da mão da
 corda para a do arco. Com cajado, talismã, sino ou chama, a estocada lança o feitiço. Flecha, virote, feitiço e o que mais sair das mãos vai para onde
 elas apontam (`shots.rs`); com a mira travada, quem mira é o jogo. O que cai do céu ou brota do chão fica como no jogo.
 
 Depois de aparar, um golpe de perto é o contra-ataque do jogo. Com a arma nas duas mãos, a esquerda vai ao cabo quando a da pessoa chega perto dele.
-Falta fazer: empurrar com o escudo, o peso das armas enormes, e arco e feitiços com as mãos.
+Falta fazer: empurrar com o escudo, o peso das armas enormes, e mostrar no corpo as armas que não estão empunhadas.
 
 Compilar as duas:
 

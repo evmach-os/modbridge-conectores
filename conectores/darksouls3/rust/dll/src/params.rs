@@ -59,11 +59,29 @@ fn lines<M: Memory>(m: &M, params: u64, table: u64) -> Option<Vec<(u32, u64)>> {
 /// O tipo de movimento de uma arma (`wepmotionCategory`): é ele que começa o número das animações dela.
 const WEAPON_MOTION: u64 = 0xE3;
 
+#[cfg(debug_assertions)]
+pub fn all_weapons<M: Memory>(m: &M, params: u64) -> Option<Vec<(u32, u64)>> {
+    lines(m, params, WEAPONS)
+}
+
+/// A linha de uma arma, pelo código dela com ou sem reforço.
+pub fn weapon<M: Memory>(m: &M, params: u64, weapon: u32) -> Option<u64> {
+    line(m, params, WEAPONS, weapon / 10_000 * 10_000)
+}
+
 /// A família de uma arma, pelo código dela com ou sem reforço.
 pub fn family<M: Memory>(m: &M, params: u64, weapon: u32) -> Option<u8> {
-    let row = line(m, params, WEAPONS, weapon / 10_000 * 10_000)?;
+    let row = self::weapon(m, params, weapon)?;
     let [family] = m.array::<1>(row + WEAPON_MOTION)?;
     Some(family)
+}
+
+/// A variação de todos os cajados. Talismãs, sinos e chamas são da mesma família, com outras.
+const STAFFS: u32 = 0x1005;
+
+/// É um cajado?
+pub fn is_staff<M: Memory>(m: &M, params: u64, weapon: u32) -> bool {
+    self::weapon(m, params, weapon).and_then(|row| m.u32(row)) == Some(STAFFS)
 }
 
 /// Os códigos que uma tabela tem.

@@ -11,6 +11,7 @@ mod asks;
 mod awake;
 mod beaten;
 mod camera;
+mod carry;
 mod chests;
 #[cfg(debug_assertions)]
 mod console;
@@ -25,6 +26,7 @@ mod gifts;
 mod grab;
 mod hands;
 mod head;
+mod hud;
 mod kinds;
 mod levers;
 mod notice;
@@ -155,6 +157,8 @@ fn turn_on(exe: &Path, log: &FileLog) -> Result<(), String> {
         head: scene::HEAD_M,
     };
     let to_log = Log::new(move |text| vr_log.line(text));
+    hud::start(&to_log);
+    mb_d3d11::headset::on_wrist(hud::layout);
     let vr = vr::options(&dir, to_log.clone());
     match mb_d3d11::service::start_with_vr(&dir, options, vr, to_log) {
         // Fica até o jogo fechar: soltar desligaria.

@@ -34,6 +34,104 @@ struct Reel {
 
 static REEL: Mutex<Option<Reel>> = Mutex::new(None);
 
+/// O amigo de mentira: um corpo de verdade no mundo, sem sala nenhuma.
+static FRIEND: Mutex<Option<(crate::friends::Friends, u32)>> = Mutex::new(None);
+
+/// `amigo nasce X Y Z`, `amigo em X Y Z`, `amigo visto METROS`: ele nasce, muda de lugar, ou os inimigos em volta passam a vê-lo.
+fn friend(words: &[&str]) -> String {
+    use mb_darksouls3_coop::{Engine, Make};
+    let n: Vec<f32> = words[1..].iter().filter_map(|w| w.parse().ok()).collect();
+    let all = session::beings();
+    let mut slot = FRIEND.lock().unwrap_or_else(PoisonError::into_inner);
+    let (friends, id) = slot.get_or_insert_with(Default::default);
+    friends.see(&all);
+    match (words[0], n.as_slice()) {
+        ("nasce", &[x, y, z]) => {
+            let make = Make {
+                body: friends.body().unwrap_or_default(),
+                at: [x, y, z],
+                name: "Amigo".into(),
+                peer: 2,
+                record: String::new(),
+                look: String::new(),
+                yaw: 0.0,
+            };
+            if let Err(e) = friends.make(&make) {
+                return e;
+            }
+            for _ in 0..100 {
+                std::thread::sleep(Duration::from_millis(100));
+                if let Some(new) = friends.made() {
+                    *id = new;
+                    friends.befriend(new);
+                    return format!("{new:x}");
+                }
+            }
+            "não nasceu".into()
+        }
+        ("em", &[x, y, z]) => {
+            friends.place(*id, [x, y, z], 0.0);
+            "ok".into()
+        }
+        ("visto", &[far]) => {
+            let Some(at) = all.iter().find(|b| b.handle == *id).map(|b| b.position) else {
+                return "sem amigo".into();
+            };
+            let near = all.iter().filter(|b| b.hostile() && b.health[0] > 0);
+            let near = near.filter(|b| world::distance(b.position, at) <= far);
+            near.map(|b| {
+                friends.provoke(b.handle, *id);
+                format!("{:x} ", b.handle)
+            })
+            .collect()
+        }
+        _ => "amigo nasce|em|visto".into(),
+    }
+}
+
+/// O que cada inimigo a até 25 m do amigo (ou da pessoa) faz durante este tempo, e os projéteis que nascem.
+fn lookout(seconds: f32) -> String {
+    let began = std::time::Instant::now();
+    let mut last = std::collections::HashMap::new();
+    let mut text = String::new();
+    crate::shots::BORN
+        .lock()
+        .unwrap_or_else(PoisonError::into_inner)
+        .clear();
+    while began.elapsed().as_secs_f32() < seconds {
+        let all = session::beings();
+        let t = began.elapsed().as_secs_f32();
+        let me = all.first().map(|b| b.position);
+        let friend = all
+            .iter()
+            .find(|b| b.made && !b.hostile())
+            .map(|b| b.position);
+        let Some(center) = friend.or(me) else {
+            continue;
+        };
+        for b in all.iter().filter(|b| b.hostile() && b.health[0] > 0) {
+            let far = world::distance(b.position, center);
+            if far < 25.0 && last.insert(b.handle, (b.doing, b.alert)) != Some((b.doing, b.alert)) {
+                let _ = writeln!(
+                    text,
+                    "{t:.2} {:x} {}:{} faz {} ve {:?} a {far:.1}",
+                    b.handle, b.model, b.kind, b.doing, b.alert
+                );
+            }
+        }
+        let born = std::mem::take(
+            &mut *crate::shots::BORN
+                .lock()
+                .unwrap_or_else(PoisonError::into_inner),
+        );
+        for (owner, kind, point) in born {
+            let _ = writeln!(text, "{t:.2} {owner:x} PROJETIL {kind} ponto {point}");
+        }
+        std::thread::sleep(Duration::from_millis(30));
+    }
+    text
+}
+
 /// A próxima foto da gravação, se for a vez dela.
 fn next_of(reel: &mut Option<Reel>) -> Option<String> {
     let r = reel.as_mut().filter(|r| r.left > 0)?;
@@ -482,6 +580,24 @@ fn run(line: &str) -> String {
         }
         ["ouviu", chr] => crate::events::heard(hex(chr).unwrap_or(0)).join(" "),
         ["nomes", chr] => crate::events::names(hex(chr).unwrap_or(0)).join("\n"),
+        // Tudo o que cada tipo de criatura daqui sabe fazer, num arquivo por tipo. Devolve os que ainda não têm o deles.
+        ["listas", folder] => {
+            let mut lacking = Vec::new();
+            for b in session::beings() {
+                let model = world::state(&b).r#type;
+                let path = std::path::Path::new(folder).join(format!("{model}.txt"));
+                if b.player || b.made || path.exists() {
+                    continue;
+                }
+                let names = crate::events::names(b.chr);
+                if names.is_empty() {
+                    lacking.push(format!("{:x}/{model}", b.handle));
+                } else {
+                    let _ = std::fs::write(path, names.join("\n"));
+                }
+            }
+            lacking.join(" ")
+        }
         ["evento", chr, name] => {
             let (chr, name) = (hex(chr).unwrap_or(0), name.to_string());
             // SAFETY: um quadro do jogo; só nos testes, com o personagem achado por quem pede.
@@ -619,6 +735,106 @@ fn run(line: &str) -> String {
         }
         // Os golpes dados pelo movimento dos braços.
         ["golpes"] => crate::swings::told(),
+        #[cfg(debug_assertions)]
+        ["fora", far, around, tall] => {
+            let all = [far, around, tall].map(|n| n.parse().unwrap_or(0.0));
+            *crate::vr::OUTSIDE
+                .lock()
+                .unwrap_or_else(std::sync::PoisonError::into_inner) = all;
+            "feito".into()
+        }
+        // A ficha da pessoa, e a linha de cada arma que ela leva.
+        #[cfg(debug_assertions)]
+        ["ficha"] => {
+            let m = &ProcessMemory;
+            let me = objects::get(objects::WORLD).and_then(|w| m.ptr(w + world::WORLD_PLAYER));
+            let sheet = me.and_then(|me| m.ptr(me + 0x1FA0)).unwrap_or(0);
+            let all = me.and_then(|me| world::hands_of(m, me));
+            let table = objects::get(objects::PARAMS);
+            let row = |code: u32| table.and_then(|t| crate::params::weapon(m, t, code));
+            let rows = all.map(|(h, _)| h.all().map(|h| h.map(|c| (c, row(c)))));
+            format!("{sheet:x} {all:?} {rows:x?}")
+        }
+        // As armas de uma família: código, nome e o começo da linha de cada uma.
+        #[cfg(debug_assertions)]
+        ["familia", wanted] => {
+            let m = &ProcessMemory;
+            let wanted = wanted.parse().unwrap_or(0u8);
+            let (table, texts) = (objects::get(objects::PARAMS), objects::get(objects::TEXTS));
+            let Some((table, texts)) = table.zip(texts) else {
+                return "sem tabelas".into();
+            };
+            let all = crate::params::all_weapons(m, table).unwrap_or_default();
+            let told = |(code, row): (u32, u64)| {
+                let raw = m.block(row, 0x260)?;
+                (raw.get(0xE3) == Some(&wanted)).then_some(())?;
+                let name = crate::texts::find(m, texts, crate::texts::WEAPONS, code)?;
+                let n = |at: usize| u16::from_le_bytes([raw[at], raw[at + 1]]);
+                let all = [0, 0xE0, 0xE2, 0xE4, 0xE6, 0x100, 0x102, 0x104, 0x106].map(n);
+                (code % 10_000 == 0).then(|| format!("{code} {name} {all:x?}"))
+            };
+            all.into_iter()
+                .filter_map(told)
+                .collect::<Vec<_>>()
+                .join("\n")
+        }
+        #[cfg(debug_assertions)]
+        ["arma", code] => {
+            let table = objects::get(objects::PARAMS).unwrap_or(0);
+            let row = crate::params::weapon(&ProcessMemory, table, code.parse().unwrap_or(0));
+            format!("{:x}", row.unwrap_or(0))
+        }
+        #[cfg(debug_assertions)]
+        ["corpo"] => crate::carry::told(),
+        ["toques"] => format!("{:?}", mb_vr_d3d12::wrist::ITEMS.lock()),
+        ["palma"] => mb_vr_d3d12::wrist::WHY
+            .lock()
+            .map(|w| w.clone())
+            .unwrap_or_default(),
+        ["amigo", ref rest @ ..] if !rest.is_empty() => {
+            crate::shots::start();
+            friend(rest)
+        }
+        ["olheiro", seconds] => {
+            crate::shots::start();
+            lookout(seconds.parse().unwrap_or(5.0))
+        }
+        // Como a cópia de um inimigo repete um golpe: a animação pedida, sem inteligência nenhuma por trás.
+        ["golpeia", id, which] => {
+            let all = session::beings();
+            let who = all.iter().find(|b| Some(b.handle.into()) == hex(id));
+            let ask = who.and_then(|b| Some((b.clone(), which.parse::<i32>().ok()?)));
+            let Some((b, n)) = ask else {
+                return "sem ele".into();
+            };
+            match world::enemy_move(n) {
+                // SAFETY: um quadro do jogo; só nos testes, com o personagem achado agora.
+                Some(name) => {
+                    in_game(move || unsafe { crate::events::fire(b.chr, &name) }.to_string())
+                }
+                None => format!(
+                    "{:?}",
+                    world::animate(&b, n).map(|(at, b)| ProcessMemory.write(at, &b))
+                ),
+            }
+        }
+        ["endereco", id] => (session::beings().iter())
+            .find(|b| Some(b.handle.into()) == hex(id))
+            .map_or_else(String::new, |b| format!("{:x}", b.chr)),
+        ["times"] => session::beings()
+            .iter()
+            .map(|b| {
+                format!(
+                    "{} {} {} {:?} {:?}",
+                    b.model, b.name, b.team, b.alert, b.health
+                )
+            })
+            .collect::<Vec<_>>()
+            .join("\n"),
+        ["chefe", team] => {
+            crate::hud::TEAM.store(team.parse().unwrap_or(7), Relaxed);
+            "ok".into()
+        }
         // Os ossos do personagem neste instante.
         ["ossos"] => crate::objects::get(crate::objects::WORLD)
             .and_then(|w| ProcessMemory.ptr(w + crate::world::WORLD_PLAYER))
