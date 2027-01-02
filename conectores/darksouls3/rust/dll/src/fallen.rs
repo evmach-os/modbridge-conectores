@@ -163,6 +163,15 @@ fn reload(place: Option<u32>) -> usize {
     }
 }
 
+/// Para quem testa: vai para esta fogueira, como na volta de uma morte. Na linha de execução do jogo.
+#[cfg(debug_assertions)]
+pub fn travel(fire: u32) -> String {
+    if !ready() {
+        return "esta versão do jogo é outra".into();
+    }
+    format!("{}", reload(Some(fire + SEAT)))
+}
+
 unsafe extern "system" fn asked(_: usize) -> usize {
     let dead = dead();
     let then = lock(&WAIT).asked(dead);

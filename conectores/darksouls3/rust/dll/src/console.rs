@@ -582,6 +582,41 @@ fn run(line: &str) -> String {
             let lot = lot.parse().unwrap_or(0);
             in_game(move || format!("{:?}", crate::gifts::test_award(lot)))
         }
+        #[cfg(debug_assertions)]
+        ["viaja", fire] => {
+            let fire = fire.parse().unwrap_or(0);
+            in_game(move || crate::fallen::travel(fire))
+        }
+        #[cfg(debug_assertions)]
+        ["fogueiras"] => {
+            let all = objects::get(objects::PARAMS)
+                .and_then(|p| crate::params::bonfires(&ProcessMemory, p));
+            let all = all.unwrap_or_default();
+            let all = all.iter().map(|f| f.entity.to_string());
+            all.collect::<Vec<_>>().join(" ")
+        }
+        #[cfg(debug_assertions)]
+        ["escadas"] => {
+            crate::ambush::start();
+            let m = &ProcessMemory;
+            let maps = objects::get(objects::MAPS).unwrap_or(0);
+            let all = crate::beaten::ladders(m).into_iter();
+            let all = all.map(|e| format!("{e} {:.2?}", crate::doors::place_of(m, maps, e)));
+            all.collect::<Vec<_>>().join("\n")
+        }
+        #[cfg(debug_assertions)]
+        ["objetos", far] => {
+            let m = &ProcessMemory;
+            let me = objects::get(objects::WORLD).and_then(|w| m.ptr(w + world::WORLD_PLAYER));
+            let here = me.and_then(|me| world::where_is(m, me));
+            let Some((here, maps)) = here.zip(objects::get(objects::MAPS)) else {
+                return "sem partida".into();
+            };
+            let all = crate::doors::parts_near(m, maps, here, far.parse().unwrap_or(40.0));
+            let all = format!("aqui {here:.2?}\n{}", all.join("\n"));
+            tracing::info!("teste: objetos\n{all}");
+            all
+        }
         // Os golpes dados pelo movimento dos braços.
         ["golpes"] => crate::swings::told(),
         // Os ossos do personagem neste instante.
@@ -738,14 +773,15 @@ fn run(line: &str) -> String {
                 let s = world::state(b);
                 let at = b.position;
                 format!(
-                    "{:x} {} {:?} {at:.1?} {}/{} giro {:.0} faz {}",
+                    "{:x} {} {:?} {at:.1?} {}/{} giro {:.0} faz {} mostra {}",
                     b.handle,
                     s.r#type,
                     s.name,
                     s.health,
                     s.max_health,
                     b.yaw.to_degrees(),
-                    b.doing
+                    b.doing,
+                    b.shown
                 )
             })
             .collect::<Vec<_>>()

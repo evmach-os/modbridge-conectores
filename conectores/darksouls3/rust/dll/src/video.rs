@@ -87,7 +87,10 @@ pub fn prepare(saves: &Path, dir: &Path, folders: &[std::path::PathBuf], log: &F
         Ok(false) => {}
         Err(e) => log.line(format!("a suavização do jogo fica como está: {e}")),
     }
-    let mut size = for_eyes(&fs::read_to_string(dir.join("vr.toml")).unwrap_or_default());
+    let in_vr = service::expected_in_vr(dir, folders);
+    let text = fs::read_to_string(dir.join("vr.toml")).unwrap_or_default();
+    let mut size = for_eyes(&text, in_vr);
+    full::for_headset(eyes(&text));
     if size.is_some() {
         full::claim_larger();
         if let Err(e) = accept_any() {
@@ -122,12 +125,18 @@ fn accept_any() -> Result<(), String> {
     done.then_some(()).ok_or_else(|| "o Windows recusou".into())
 }
 
-/// O tamanho para o headset, se o jogo abre com o VR ligado.
-fn for_eyes(config: &str) -> Option<[u32; 2]> {
-    let (config, _) = VrConfig::parse(config).ok()?;
-    config
-        .enabled
-        .then(|| IN_VR[usize::from(!config.stereo.sharp)])
+/// O tamanho da imagem que vai ao headset.
+fn eyes(config: &str) -> [u32; 2] {
+    let sharp = VrConfig::parse(config).map_or(true, |(c, _)| c.stereo.sharp);
+    IN_VR[usize::from(!sharp)]
+}
+
+/// Em que tamanho o jogo desenha, se abre com o VR ligado: com o DLSS, menor, e ele amplia até o do headset.
+fn for_eyes(config: &str, mode: Option<mb_dlss::Mode>) -> Option<[u32; 2]> {
+    let (c, _) = VrConfig::parse(config).ok()?;
+    let size = eyes(config);
+    c.enabled
+        .then(|| full::image_for(size, mode, &SIZES).unwrap_or(size))
 }
 
 /// `size` = em janela, neste tamanho; `None` = como a pessoa tinha deixado.
@@ -216,8 +225,13 @@ mod tests {
 
     #[test]
     fn the_headset_asks_for_a_larger_image() {
-        assert_eq!(for_eyes(""), None);
-        assert_eq!(for_eyes("enabled = true\n"), Some([3840, 2160]));
+        let on = "enabled = true\n";
+        assert_eq!(for_eyes("", None), None);
+        assert_eq!(for_eyes(on, None), Some([3840, 2160]));
+        let with = |mode| for_eyes(on, Some(mode));
+        assert_eq!(with(mb_dlss::Mode::Dlaa), Some([3840, 2160]));
+        assert_eq!(with(mb_dlss::Mode::Quality), Some([2560, 1440]));
+        assert_eq!(with(mb_dlss::Mode::Performance), Some([1920, 1080]));
         assert!(IN_VR.iter().all(|s| SIZES.contains(s)));
     }
 
