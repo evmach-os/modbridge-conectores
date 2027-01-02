@@ -425,6 +425,57 @@ pub fn arm_me(worn: &[(usize, u32)], spell: Option<u32>) -> Option<bool> {
     Some(done)
 }
 
+/// O que alguém com corpo de pessoa tem nas mãos: como segura, qual das armas de cada uma (a esquerda e a direita) e qual feitiço.
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub struct Held {
+    pub grasp: u32,
+    pub hands: [u32; 2],
+    pub spell: u32,
+}
+
+fn held_by<M: Memory>(m: &M, sheet: u64) -> Option<Held> {
+    let [grasp, left, right] = numbers(&m.block(sheet + STANCE, 12)?);
+    let spell = m.u32(m.ptr(sheet + SPELLS)? + SPELL_NOW)?;
+    let fine = grasp < 4 && left < 3 && right < 3;
+    fine.then_some(Held {
+        grasp,
+        hands: [left, right],
+        // Sem feitiço nenhum, o primeiro lugar.
+        spell: if spell < SPELL_COUNT as u32 { spell } else { 0 },
+    })
+}
+
+pub fn held(who: u64) -> Option<Held> {
+    held_by(&ProcessMemory, ProcessMemory.ptr(who + SHEET)?)
+}
+
+/// Põe isto nas mãos dele, se for outra coisa. Falso = ficou como estava.
+///
+/// # Safety
+/// Num quadro do jogo, com o personagem achado agora.
+pub unsafe fn hold(who: u64, new: Held) -> bool {
+    let m = &ProcessMemory;
+    let Some(sheet) = m.ptr(who + SHEET).filter(|_| ready()) else {
+        return false;
+    };
+    let fine = new.grasp < 4 && new.hands.iter().all(|h| *h < 3) && new.spell < SPELL_COUNT as u32;
+    let Some(old) = held_by(m, sheet).filter(|old| fine && *old != new) else {
+        return false;
+    };
+    if old.spell != new.spell
+        && let Some(magic) = m.ptr(sheet + SPELLS)
+    {
+        m.write(magic + SPELL_NOW, &new.spell.to_le_bytes());
+    }
+    if (old.grasp, old.hands) != (new.grasp, new.hands) {
+        let all = [new.grasp, new.hands[0], new.hands[1]].map(u32::to_le_bytes);
+        m.write(sheet + STANCE, all.as_flattened());
+        // SAFETY: contrato de quem chama; `ready` conferiu as funções.
+        unsafe { show(who, sheet) };
+    }
+    true
+}
+
 /// Troca a roupa de um corpo que já existe. Dentro de um quadro do jogo.
 pub fn change(id: u32, p: &Person) -> bool {
     let m = &ProcessMemory;

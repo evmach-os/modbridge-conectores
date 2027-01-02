@@ -59,8 +59,9 @@ const LINE_ROW: u64 = 0x08;
 const ROW_SOULS: u64 = 0x28;
 const CHR_TEAM: u64 = 0x74;
 pub const CHR_MODULES: u64 = 0x1F90;
-/// Os times que lutam contra a pessoa: inimigos, chefes, personagens que se zangaram e invasores.
-const HOSTILE: [u32; 6] = [6, 7, 9, 16, 27, 29];
+/// Os times que lutam contra a pessoa: inimigos, chefes, personagens que se zangaram e invasores (16, e Hodrick de 30 a 32). Lidos nas tabelas do
+/// jogo: `dados/inimigos.csv`.
+const HOSTILE: [u32; 10] = [6, 7, 9, 16, 27, 29, 30, 31, 32, 33];
 const PLAYER_PROGRESS: u64 = 0x1FA0;
 /// O que o corpo está fazendo, e a animação que uma cena pediu. Antes do que ele faz agora há um rodízio com as dez últimas animações, que
 /// mistura as camadas do corpo: lido ali, um golpe some quando outra camada toca junto.
@@ -185,6 +186,8 @@ pub struct Being {
     pub deeds: String,
     pub chr: u64,
     event: Option<u64>,
+    /// Só de um inimigo que é uma pessoa: o golpe dele agora, pelo número do movimento, posto por quem os escuta (`events`).
+    pub act: Option<i32>,
     /// Onde o jogo guarda o que ele pede ao corpo.
     pub asks: Option<u64>,
     data: u64,
@@ -224,6 +227,25 @@ impl Being {
     pub fn hostile(&self) -> bool {
         (self.thinks || self.made) && HOSTILE.contains(&self.team)
     }
+
+    /// Um inimigo com o corpo de quem joga: um invasor, ou alguém da história que se zangou. Ele luta com os movimentos de uma pessoa.
+    pub fn is_human(&self) -> bool {
+        self.model == "c0000" && !self.player && !self.made && self.hostile()
+    }
+}
+
+/// Um roteiro o tirou do mundo?
+#[cfg(debug_assertions)]
+pub fn is_off<M: Memory>(m: &M, chr: u64) -> Option<bool> {
+    let [off] = m.array::<1>(m.ptr(chr + CHR_SEAT)? + SEAT_OFF)?;
+    Some(off & 1 != 0)
+}
+
+/// Tira um personagem do mapa do mundo, como um roteiro: a marca é a que [`present`] olha.
+pub fn switch_off(m: &mb_loader::memory::ProcessMemory, chr: u64) -> bool {
+    let seat = m.ptr(chr + CHR_SEAT).map(|seat| seat + SEAT_OFF);
+    let now = seat.and_then(|at| Some((at, m.array::<1>(at)?)));
+    now.is_some_and(|(at, [off])| m.write(at, &[off | 1]))
 }
 
 pub fn being<M: Memory>(m: &M, chr: u64) -> Option<Being> {
@@ -279,6 +301,7 @@ pub fn being<M: Memory>(m: &M, chr: u64) -> Option<Being> {
         deeds: String::new(),
         chr,
         event: m.ptr(modules + MODULE_EVENT),
+        act: None,
         asks: m.ptr(modules + MODULE_ASKS),
         data,
         body,
@@ -794,6 +817,11 @@ pub fn mortal<M: Memory>(m: &M, b: &Being) -> Option<Write> {
 /// A pessoa está golpeando? Dois algarismos de cima são a arma; o resto, o golpe.
 pub fn is_strike(doing: i32) -> bool {
     doing >= 20_000_000 && (30_000..40_000).contains(&(doing % 1_000_000))
+}
+
+/// Um corpo de pessoa fazendo algo que não é ficar parado nem andar.
+pub fn is_act(doing: i32) -> bool {
+    plain(doing) >= 22_000
 }
 
 pub fn last_fire<M: Memory>(m: &M, game: u64) -> Option<u32> {

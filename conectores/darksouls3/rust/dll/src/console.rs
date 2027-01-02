@@ -85,7 +85,45 @@ fn friend(words: &[&str]) -> String {
             })
             .collect()
         }
-        _ => "amigo nasce|em|visto".into(),
+        // O corpo dele passa a ter o que a pessoa tem agora, como quando um amigo troca de arma.
+        ("veste", &[]) => {
+            let body = friends.body().unwrap_or_default();
+            format!("{}", friends.dress(*id, &body))
+        }
+        // Um pedido, em hexadecimal, por um tempo; tudo o que o corpo dele fez desde então; e, com um arquivo no fim, a foto no meio do golpe.
+        ("pede", &[_, ms]) => {
+            let who = |all: &[world::Being]| {
+                let b = all.iter().find(|b| b.handle == *id)?;
+                Some((b.chr, b.doing, b.shown))
+            };
+            let Some((chr, ..)) = who(&all) else {
+                return "sem amigo".into();
+            };
+            friends.ask(*id, words[1]);
+            let (began, mut told, mut last) = (std::time::Instant::now(), String::new(), None);
+            let mut asks = true;
+            let mut photo = words.get(3);
+            while began.elapsed() < Duration::from_millis(1_800) {
+                let t = began.elapsed().as_millis();
+                if asks && t as f32 > ms {
+                    friends.ask(*id, "");
+                    asks = false;
+                }
+                if t > 450
+                    && let Some(path) = photo.take()
+                {
+                    *SHOT.lock().unwrap_or_else(PoisonError::into_inner) = Some((*path).into());
+                }
+                let now = who(&session::beings());
+                if last != now {
+                    last = now;
+                    let _ = write!(told, "{t}:{now:?} ");
+                }
+                std::thread::sleep(Duration::from_millis(20));
+            }
+            format!("{told}{:?}", crate::person::held(chr))
+        }
+        _ => "amigo nasce|em|visto|veste|pede".into(),
     }
 }
 
@@ -481,6 +519,107 @@ fn run(line: &str) -> String {
             let time = Duration::from_millis(ms.parse().unwrap_or(100));
             pad::press(hex(buttons).unwrap_or(0) as u16, Some(sticks), time);
             "apertado".into()
+        }
+        // Um invasor: vem (1) ou vai embora (0), como no jogo de um amigo; sem nada, como está cada um por perto.
+        ["invasor", entity, on] => {
+            let done = crate::friends::bring(entity.parse().unwrap_or(0), on == "1");
+            format!("{done:?}")
+        }
+        ["invasores"] => {
+            let m = &ProcessMemory;
+            let all = session::beings();
+            let people = all.iter().filter(|b| b.model == "c0000" && !b.player);
+            let told = people.map(|b| {
+                let (who, off) = (crate::invaders::entity_of(m, b.chr), world::is_off(m, b.chr));
+                let (at, t) = (b.position, b.thinks);
+                format!(
+                    "{:x} {who:?} tipo {} time {} desligado {off:?} pensa {t} ve {:?} vida {:?} em {at:.1?} faz {} mãos {:?}",
+                    b.handle, b.kind, b.team, b.alert, b.health, b.doing, crate::person::held(b.chr)
+                )
+            });
+            told.collect::<Vec<_>>().join("\n")
+        }
+        // Assiste à luta de um invasor e guarda os golpes dele, com a hora de cada um.
+        ["luta", id, seconds] => {
+            let began = std::time::Instant::now();
+            let most = seconds.parse().unwrap_or(10.0);
+            let (mut told, mut last) = (String::new(), None);
+            let mut ears = crate::events::Ears::default();
+            while began.elapsed().as_secs_f32() < most {
+                let mut all = session::beings();
+                // Só os ouve com um amigo no mundo.
+                ears.see(&mut all, 0);
+                if let Some(b) = all.iter().find(|b| Some(b.handle.into()) == hex(id)) {
+                    let now = (b.act, b.doing);
+                    if last.replace(now) != Some(now) {
+                        let name = b
+                            .act
+                            .and_then(|a| crate::events::name_of(b.chr, a & 0x1FFF));
+                        let t = began.elapsed().as_millis();
+                        let _ = writeln!(told, "{t} {:?} {} {name:?}", b.act, b.doing);
+                    }
+                }
+                std::thread::sleep(Duration::from_millis(30));
+            }
+            told
+        }
+        // A cópia dele, com a inteligência contida, faz estes golpes: `HORA:NÚMERO,HORA:NÚMERO`.
+        ["ensaia", id, list] => {
+            let Some(table) = objects::mover() else {
+                return "sem quem move".into();
+            };
+            let _ = crate::walk::start(table);
+            let mut todo: Vec<(u64, i32)> = (list.split(',').rev())
+                .filter_map(|one| one.split_once(':'))
+                .filter_map(|(t, n)| Some((t.parse().ok()?, n.parse().ok()?)))
+                .collect();
+            let most = todo.first().map_or(0, |l| l.0) + 2_000;
+            let (began, mut told, mut last) = (std::time::Instant::now(), String::new(), 0);
+            while began.elapsed() < Duration::from_millis(most) {
+                let all = session::beings();
+                let Some(b) = all.iter().find(|b| Some(b.handle.into()) == hex(id)) else {
+                    return told + "sumiu";
+                };
+                if let Some(mover) = b.mover {
+                    let ahead = [0.0; 2];
+                    let course = crate::walk::Course {
+                        ahead,
+                        yaw: b.yaw,
+                        calm: true,
+                    };
+                    crate::walk::steer(mover, course);
+                }
+                if let Some(at) = b.asks {
+                    crate::asks::hush(at);
+                }
+                let now = began.elapsed().as_millis() as u64;
+                if let Some((_, n)) = todo.pop_if(|(t, _)| *t <= now) {
+                    let (chr, handle) = (b.chr, b.handle);
+                    // SAFETY: um quadro do jogo, com o personagem lido agora.
+                    let done = crate::friends::in_frame(move || unsafe {
+                        crate::acts::repeat(chr, handle, n)
+                    });
+                    let _ = writeln!(told, "{now} pede {n} {done:?}");
+                }
+                if last != b.doing {
+                    last = b.doing;
+                    let _ = writeln!(told, "{now} faz {last}");
+                }
+                std::thread::sleep(Duration::from_millis(20));
+            }
+            told
+        }
+        // Repete num invasor um golpe, pelo número do movimento.
+        ["imita", id, which] => {
+            let all = session::beings();
+            let Some(b) = all.iter().find(|b| Some(b.handle.into()) == hex(id)) else {
+                return "não está aqui".into();
+            };
+            let (chr, handle, act) = (b.chr, b.handle, which.parse().unwrap_or(-1));
+            // SAFETY: um quadro do jogo, com o personagem lido agora.
+            let done =
+                crate::friends::in_frame(move || unsafe { crate::acts::repeat(chr, handle, act) });
+            format!("{done:?}")
         }
         // Uma marca de evento: lê, liga ou desliga.
         ["marca", id, ref on @ ..] => {
