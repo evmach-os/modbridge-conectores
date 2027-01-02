@@ -17,6 +17,7 @@ mod chests;
 #[cfg(debug_assertions)]
 mod console;
 mod doors;
+mod draws;
 mod events;
 mod fallen;
 mod flags;
@@ -38,6 +39,7 @@ mod open;
 mod orders;
 mod pad;
 mod params;
+mod parts;
 mod person;
 mod prey;
 mod saves;

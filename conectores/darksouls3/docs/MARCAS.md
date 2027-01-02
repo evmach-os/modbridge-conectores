@@ -662,3 +662,31 @@ Nossos avisos e a vida dos amigos saem da frente nessas horas (`screen.rs`); os 
 Famílias: 20 adaga, 23 espada reta, 25 espada grande, 26 espada enorme, 27 rapieira, 28 curva, 29 katana, 30 machado, 32 machado grande, 33 martelo,
 35 martelo grande, 36 lança, 38 alabarda e foice, 41 cajado, talismã e sino, 42 punho e garra, 43 chicote, 44 arco, 45 arco grande, 46 besta,
 47 escudo grande, 48 escudo, 49 tocha. Lidas da tabela do jogo e cruzadas com os nomes das 296 armas.
+
+## As partes do corpo dos chefes (`parts.rs`)
+
+O roteiro dá vida própria a uma parte do corpo com `2004[22]` (personagem, número, parte, vida), a refaz com `2004[23]` e espera que ela acabe com `4[6]`. Essa
+vida fica fora da do chefe; antes, cada pessoa quebrava tudo no jogo dela. Lido no executável 1.15.2 e nos roteiros.
+
+| Onde | O quê |
+| --- | --- |
+| `[[0x4752F80] + 0x20]` | `SprjEventPartsDamageCtrl` (tabela `0x278E168`): 40 partes a partir de `+0x08` |
+| parte `+0x00`, `+0x04`, `+0x08`, `+0x0C`, `+0x10` | A vida dada pelo roteiro, a cheia, a de agora, o número e o personagem |
+| `0x4682A0` (parte, dano, proteção) | O golpe: desconta de `+0x08` |
+
+| Chefe | O que quebra |
+| --- | --- |
+| Grande Madeira Apodrecida (3100800) | 8 partes com ovos, 150 a 780 |
+| Alto Lorde Wolnir (3800800) | Pulseiras, 211 a 634 |
+| Yhorm (3900800) | 2, de 400 |
+| Dançarina (3000899), Antigo Rei Demônio (3800830), Oceiros (3000830) | 1, de 400, 282 e 193 |
+| Rei Sem Nome (3200850), Midir (5100850) | 1, de 350 e 1024 |
+
+Vidas de 9999 para cima só mudam o dano: a parte não quebra. Há outras em inimigos comuns (3010830, 3010831, 3700240 a 3700242), que seguem a mesma regra.
+A sala conta cada décimo perdido. Quem entra ou volta no meio da luta só recebe o que for tirado dali em diante.
+
+## Os sorteios dos chefes (`draws.rs`)
+
+`2003[17]` chama `0x4759A0` (marcas, primeira, última, lado), que liga uma marca ao acaso. Nos 25 chefes, dois usam: os Diáconos (`13504810` a `13504842`, quem fica
+com a alma) e o Sábio de Cristal (`13304870` a `13304884`, onde reaparece). Com a sala aberta, o próximo sai do anterior, e a ordem muda com o dia. Quem entra
+no meio da luta pode ficar com uma ordem diferente até ela recomeçar.

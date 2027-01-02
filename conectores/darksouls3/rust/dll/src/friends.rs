@@ -19,8 +19,8 @@ use crate::terms::{self, Balance};
 use crate::walk::{self, Course};
 use crate::world::{self, Being};
 use crate::{
-    beaten, events, fallen, frame, gentle, grab, invaders, levers, objects, open, souls, tale,
-    texts, wake,
+    beaten, draws, events, fallen, frame, gentle, grab, invaders, levers, objects, open, parts,
+    souls, tale, texts, wake,
 };
 
 // Quem cria personagens a pedido: o endereço dele no mundo, o passo em que está e o pedido.
@@ -460,6 +460,8 @@ impl Friends {
         self.note_unknown();
         if beings.is_empty() {
             beaten::forget();
+            parts::forget();
+            draws::forget();
         }
         if self.born.is_some_and(|at| at.elapsed() > SETTLED) {
             self.born = None;
@@ -906,7 +908,15 @@ impl Engine for Friends {
     fn switches(&mut self) -> Vec<(u32, bool)> {
         let flags = objects::get(objects::FLAGS).zip(objects::get(objects::FIELD));
         let flags = flags.and_then(|(man, field)| Flags::open(&ProcessMemory, man, field));
-        flags.map_or(vec![], |flags| levers::sides(|id| flags.get(id)))
+        let Some(flags) = flags else {
+            return vec![];
+        };
+        if parts::due() {
+            _ = in_frame(parts::settle);
+        }
+        let mut all = levers::sides(|id| flags.get(id));
+        all.extend(parts::now());
+        all
     }
 
     fn comers(&mut self) -> Vec<(u32, bool)> {
@@ -918,6 +928,10 @@ impl Engine for Friends {
     fn switch(&mut self, id: u32, on: bool) -> Result<bool, String> {
         if invaders::is_one(id) {
             return bring(id, on).map(|()| true);
+        }
+        if parts::is_one(id) {
+            parts::told(id, on);
+            return in_frame(parts::settle).map(|()| true);
         }
         if !levers::is_switch(id) {
             return Ok(false);
