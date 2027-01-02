@@ -34,6 +34,7 @@ mod roles;
 mod scenes;
 mod seats;
 mod senses;
+pub mod shells;
 pub mod stand;
 mod starts;
 mod story;
@@ -48,7 +49,7 @@ use std::time::Instant;
 
 use mb_coop::{
     Act, Ally, AllyOrder, AllyState, Engine, Gaze, Grab, Ground, Hold, Led, Line, Make, Mark, Nest,
-    Pose, Rules, Someone, Summoned, Tempo, View, Write, offered,
+    Pose, Rules, Someone, Summoned, Tempo, Throw, View, Write, offered,
 };
 use mb_loader::filelog::FileLog;
 use mb_loader::laps;
@@ -232,6 +233,8 @@ pub struct Tools {
     pull: Result<pull::Calls, String>,
     /// Sem isto, cada um tem o seu barco no lago.
     boats: Result<boats::Calls, String>,
+    /// Sem isto, a granada do amigo e o que os inimigos jogam nele não aparecem.
+    shells: Result<shells::Calls, String>,
 }
 
 impl Tools {
@@ -316,6 +319,9 @@ impl Tools {
         }
         if let Err(why) = &self.boats {
             tell(&format!("cada um tem o seu barco: {why}"));
+        }
+        if let Err(why) = &self.shells {
+            tell(&format!("o que se arremessa não aparece: {why}"));
         }
         for why in self.boats.iter().flat_map(boats::Calls::lacks) {
             tell(&why);
@@ -438,6 +444,7 @@ impl Club {
                 starts: starts::Starts::find(types),
                 pull: pull::Calls::find(types),
                 boats: boats::Calls::find(types),
+                shells: shells::Calls::find(types),
             },
             friends: Friends::default(),
             mine: moves::teller(),
@@ -942,6 +949,10 @@ impl Friends {
             _ = tools.body.put_who(c, b.who, pose);
         });
         laps::lap("inimigos");
+        if let Ok(shells) = &tools.shells {
+            shells.step(c, &all, |id| self.foes.follows(id));
+        }
+        laps::lap("arremessos");
         let opened: Vec<_> = (self.all.values().filter(|b| !b.is_down()))
             .flat_map(|b| b.doors.iter().copied())
             .collect();
@@ -1351,6 +1362,7 @@ impl Friends {
     fn end(&mut self, game: &Remake, tools: &Tools) {
         let all = game.everyone();
         self.veils.end();
+        shells::end();
         self.met.clear();
         roles::friends(&[]);
         finds::together(false);
@@ -1555,6 +1567,16 @@ impl Engine for Hands<'_> {
             self.friends.senses.shot(id, f.pose.at);
             self.friends.struck.insert(id);
             f.shoot();
+        }
+    }
+
+    fn throws(&mut self) -> Vec<Throw> {
+        shells::throws()
+    }
+
+    fn toss(&mut self, by: u32, throw: &Throw) {
+        if let Ok(shells) = &self.tools.shells {
+            shells.toss(by, throw);
         }
     }
 
