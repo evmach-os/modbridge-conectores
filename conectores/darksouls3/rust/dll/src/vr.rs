@@ -405,6 +405,7 @@ pub fn options(dir: &Path, log: Log) -> Options {
     o.in_world = Arc::new(in_world);
     o.on_stereo = Arc::new(move |mode| stereo(mode, &to));
     o.default_stereo = StereoMode::Depth;
+    o.full_mode = false;
     o.mods = |known| mb_menu::settings::of_manifest(crate::MANIFEST, known);
     o.room = true;
     // Neste jogo o botão de cima já segura a arma com as duas mãos.
