@@ -15,7 +15,7 @@ use mb_coop::{
 use mb_loader::memory::{Memory, ProcessMemory};
 use mb_re_types::db::Db;
 use mb_re_types::engine::Object;
-use mb_re_types::object::{Slot, function, some};
+use mb_re_types::object::{Slot, function, some, text};
 use mb_re_types::virtuals;
 use mb_re_types::words::Words;
 
@@ -34,6 +34,7 @@ const ONCE: i32 = 2;
 type Begin = extern "system-unwind" fn(Object, Object) -> bool;
 type Update = extern "system-unwind" fn(Object, Object);
 type End = extern "system-unwind" fn(Object, Object, Object);
+type GetName = extern "system-unwind" fn(Object, Object) -> Object;
 type GetStatic = extern "system-unwind" fn(Object) -> Object;
 type IsEvent = extern "system-unwind" fn(Object, Object, i32) -> bool;
 type Cancel = extern "system-unwind" fn(Object, Object, u32);
@@ -67,6 +68,9 @@ fn state() -> Guarded {
 /// O que as nossas funções, chamadas pelo jogo, precisam.
 struct Game {
     option: Slot,
+    /// Quem do cenário a pediu, e o nome.
+    source: Slot,
+    name: GetName,
     post: Slot,
     play_id: Slot,
     /// De cada tipo: o pedido, e nele o número da cena.
@@ -99,6 +103,13 @@ const OURS: [[fn() -> usize; 3]; KINDS.len()] = [
 ];
 
 impl Game {
+    /// O nome da peça do cenário que a pediu, para o registro.
+    fn source(&self, c: Object, work: Object) -> String {
+        let of = self.option.get(work).and_then(|o| self.source.get(o));
+        let name = of.and_then(|of| text((self.name)(c, of)));
+        name.unwrap_or_else(|| "sem dono".into())
+    }
+
     fn number(slot: &Slot, of: Object) -> Option<i32> {
         ProcessMemory.u32(slot.at(of)?).map(u32::cast_signed)
     }
@@ -131,7 +142,11 @@ extern "system-unwind" fn begin<const KIND: usize>(c: Object, work: Object) -> b
             state().note(which);
             "começa"
         };
-        tell(&format!("cena {}: {how}", key(which)));
+        tell(&format!(
+            "cena {}: {how} ({})",
+            key(which),
+            game.source(c, work)
+        ));
         if waits {
             (game.occupy)(c, work, std::ptr::null_mut());
             return true;
@@ -245,6 +260,8 @@ impl Calls {
         let game = unsafe {
             Game {
                 option: Slot::of(types, &work, "Option")?,
+                source: Slot::of(types, &part("Option"), "_DataOwner")?,
+                name: function(types, "via.GameObject", "get_Name", &[])?,
                 post: Slot::of(types, &part("Option"), "Post")?,
                 play_id: Slot::of(types, &work, "<PlayID>k__BackingField")?,
                 asks: [ask(KINDS[0])?, ask(KINDS[1])?],
@@ -366,7 +383,12 @@ impl Scenes {
     pub fn joins(&self, me: [f32; 3], calls: &[(Which, [f32; 3])]) -> Option<[f32; 3]> {
         let mut state = state();
         state.stands(me);
-        state.joins(me, calls)
+        state.joins(me, calls, Instant::now())
+    }
+
+    /// Uma vez por quadro, depois de [`Self::joins`]. A cena que o jogo daqui deve acionar agora.
+    pub fn fires(&self, calls: &[(Which, [f32; 3])]) -> Option<Which> {
+        state().fires(calls, Instant::now())
     }
 
     /// A cena que espera aqui, para os amigos.

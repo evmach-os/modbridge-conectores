@@ -86,12 +86,13 @@ impl Calls {
         })
     }
 
-    /// Uma vez por quadro: os que seguram um amigo.
-    pub fn set(&self, heads: &[Object]) {
+    /// Uma vez por quadro: os que seguram um amigo. Devolve os que o soltam se outra pessoa os acertar.
+    pub fn set(&self, heads: &[Object]) -> HashSet<usize> {
         let fit = heads.iter().filter(|head| self.prepare(**head));
-        let fit = fit.map(|head| head.addr()).collect();
+        let fit: HashSet<_> = fit.map(|head| head.addr()).collect();
         let mut all = HOLDING.lock().unwrap_or_else(PoisonError::into_inner);
-        *all = Some(fit);
+        *all = Some(fit.clone());
+        fit
     }
 
     /// Põe as nossas funções na classe deste. Falso = ele não é dos que soltam quem seguram.
