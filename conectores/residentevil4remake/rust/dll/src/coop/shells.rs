@@ -39,11 +39,12 @@ const THROWN: [&str; 3] = [
 ];
 /// O que nasce de uma casca que acaba, a explosão e o fogo: deles só se decide quem ferem.
 const BLASTS: [&str; 2] = ["chainsaw.BombShell", MOLOTOV_FIRE];
+const DYNAMITE: &str = "chainsaw.EmShellCh1c0z0ThrowingDynamite";
 const MOLOTOV: &str = "chainsaw.EmShellCh1c0z0ThrowingMolotovCocktail";
 const MOLOTOV_FIRE: &str = "chainsaw.EmShellCh1c0z0ThrowingMolotovCocktailEmber";
 /// A dinamite só explode acesa; apagada, ela acaba sem barulho.
 const LIT: [(&str, &str); 2] = [
-    ("chainsaw.EmShellCh1c0z0ThrowingDynamite", "_Ignition"),
+    (DYNAMITE, "_Ignition"),
     ("chainsaw.EmShellCh1c8z0ThrowingDynamite", "Ignition"),
 ];
 /// O gerador de granadas sem o que a mão de quem joga aqui muda nele: as funções dele servem aos [`MAKERS`] da pessoa.
@@ -113,6 +114,17 @@ enum Hurts {
 struct Own {
     shell: usize,
     number: u32,
+    /// O tiro foi de um amigo, e o jogo dele já contou o dano.
+    hurts: Option<Hurts>,
+}
+
+/// A casca de um inimigo que outro jogo move, nascida aqui: a que a sala anunciar com o mesmo dono e o mesmo tipo é esta.
+struct Twin {
+    foe: u32,
+    kind: u32,
+    until: Instant,
+    /// Estourou na mão dele, por um tiro daqui.
+    burst: bool,
 }
 
 /// Uma cópia que ainda não nasceu.
@@ -153,8 +165,12 @@ struct State {
     blasts: Vec<(usize, Hurts)>,
     /// Geradores a devolver a quem os tinha.
     back: Vec<Asked>,
-    /// As dos inimigos que outro jogo move, nascidas aqui: de quem, o tipo e quando.
-    twins: Vec<(u32, u32, Instant)>,
+    twins: Vec<Twin>,
+    /// As que já passaram por [`settle`] e ainda não acabaram.
+    begun: Vec<usize>,
+    /// Inimigos daqui em que um amigo acertou a arma: por fazer, e já estourando até esta hora.
+    asked: Vec<u32>,
+    soft: Vec<(u32, Instant)>,
     /// Quem está no mundo: o `HeadUpdater`, o número, e se é este jogo que o move. Zero = quem joga aqui.
     people: Vec<(usize, u32, bool)>,
     count: u32,
@@ -171,6 +187,9 @@ static STATE: Mutex<State> = Mutex::new(State {
     blasts: Vec::new(),
     back: Vec::new(),
     twins: Vec::new(),
+    begun: Vec::new(),
+    asked: Vec::new(),
+    soft: Vec::new(),
     people: Vec::new(),
     count: 0,
     #[cfg(debug_assertions)]
@@ -223,6 +242,14 @@ struct Bottle {
     fire: Slot,
 }
 
+/// Uma casca que estourou na mão de quem a tinha.
+struct Burst {
+    family: Family,
+    flag: Slot,
+    /// O gerador já a manda acabar ao montá-la: ela nunca passa por `onShellStart`.
+    at_once: bool,
+}
+
 /// Um gerador que se sabe usar.
 struct Maker {
     record: u64,
@@ -238,6 +265,7 @@ struct Game {
     parts: Vec<Parts>,
     bomb: Bomb,
     bottle: Bottle,
+    bursts: Vec<Burst>,
     makers: Vec<Maker>,
     plain: u64,
     /// Os números de `start` e de `requestGenerate`.
@@ -303,6 +331,19 @@ impl Game {
         ]
     }
 
+    /// Estourou na mão, por um tiro ou por um golpe? Dito pelo próprio jogo.
+    fn burst(&self, shell: Object) -> Option<&Burst> {
+        let burst = self.bursts.iter().find(|b| b.family.has(shell))?;
+        let on = ProcessMemory.u8(burst.flag.at(shell)?) == Some(1);
+        on.then_some(burst)
+    }
+
+    /// Já explodiu, e agora só vai sumir?
+    fn over(&self, shell: Object) -> bool {
+        let on = |slot: &Slot| slot.at(shell).and_then(|at| ProcessMemory.u8(at)) == Some(1);
+        on(&self.bomb.finished) || on(&self.bomb.ends)
+    }
+
     /// A garrafa já se quebrou? `None` = não é uma garrafa.
     fn broken(&self, shell: Object) -> Option<bool> {
         if !self.bottle.family.has(shell) {
@@ -346,6 +387,19 @@ extern "system-unwind" fn activated(c: Object, shell: Object) {
 extern "system-unwind" fn finished(c: Object, shell: Object) {
     let at = GAME.get().and_then(|g| g.pose(c, shell));
     let broken = GAME.get().and_then(|g| g.broken(shell));
+    let addr = address(shell);
+    let known = {
+        let mut state = state();
+        let begun = state.begun.iter().position(|s| *s == addr);
+        begun.map(|n| state.begun.swap_remove(n)).is_some()
+            || state.copies.iter().any(|s| s.shell == addr)
+    };
+    let at_once = |g: &Game| g.burst(shell).is_some_and(|b| b.at_once) && !g.over(shell);
+    if !known && GAME.get().is_some_and(at_once) {
+        let copy = claim(shell);
+        settle(c, shell, copy);
+        state().begun.retain(|s| *s != addr);
+    }
     go_on(c, shell, END);
     let Some(game) = GAME.get() else { return };
     // A granada passa por aqui duas vezes: ao explodir, com isto ligado, e ao sumir. Vale a primeira. O que não é granada não explode.
@@ -353,7 +407,6 @@ extern "system-unwind" fn finished(c: Object, shell: Object) {
         game.bomb.family.has(shell)
             && (game.bomb.finished.at(shell)).and_then(|at| ProcessMemory.u8(at)) == Some(1)
     });
-    let addr = address(shell);
     let mut told = None;
     {
         let mut state = state();
@@ -383,7 +436,9 @@ extern "system-unwind" fn hits(c: Object, shell: Object, damage: Object) -> bool
         let state = state();
         let addr = address(shell);
         let copy = state.copies.iter().find(|s| s.shell == addr);
-        copy.map(|s| s.hurts).or_else(|| {
+        let own = state.own.iter().find(|s| s.shell == addr);
+        let own = own.and_then(|s| s.hurts);
+        copy.map(|s| s.hurts).or(own).or_else(|| {
             let maker = address(GAME.get()?.makes.get(shell)?);
             let blast = state.blasts.iter().find(|(b, _)| *b == maker);
             blast.map(|(_, hurts)| *hurts)
@@ -504,7 +559,14 @@ fn settle(c: Object, shell: Object, copy: bool) {
         }
         return;
     }
-    state().mute(game.blasts_of(shell), None);
+    {
+        let mut state = state();
+        state.mute(game.blasts_of(shell), None);
+        if state.begun.len() >= MOST {
+            state.begun.remove(0);
+        }
+        state.begun.push(addr);
+    }
     if !ON.load(Acquire) {
         return;
     }
@@ -527,7 +589,10 @@ fn settle(c: Object, shell: Object, copy: bool) {
         }
         return;
     };
-    let kind = game.type_of(maker, &game.makers[which]).unwrap_or(0) % EACH;
+    let kind = game.type_of(maker, &game.makers[which]);
+    let Some(kind) = kind.filter(|kind| *kind < EACH) else {
+        return;
+    };
     let kind = which as u32 * EACH + kind;
     let speed = parts.speed.at(shell).and_then(|at| {
         let read = |i: u64| ProcessMemory.u32(at + 4 * i).map(f32::from_bits);
@@ -536,18 +601,61 @@ fn settle(c: Object, shell: Object, copy: bool) {
     let Some((speed, (at, turn))) = speed.zip(game.pose(c, shell)) else {
         return;
     };
+    let burst = game.burst(shell).is_some();
+    // A que estoura na mão não voou: a velocidade é a de outra vez.
+    let speed = if burst { [0.0; 3] } else { speed };
     let mut state = state();
     let now = Instant::now();
     if !leads {
-        state.twins.retain(|(.., since)| now - *since < TWIN);
-        state.twins.push((id, kind, now));
+        state.twins.retain(|t| now < t.until);
+        state.twins.push(Twin {
+            foe: id,
+            kind,
+            until: now + if burst { LATE } else { TWIN },
+            burst,
+        });
         // A cópia chegou antes da daqui: some sem explodir.
-        let same = |s: &&mut Copied| s.toss.foe == Some(id) && s.toss.kind == kind;
+        let mut came = false;
+        let same = |toss: &Toss, since: Instant| {
+            toss.foe == Some(id) && toss.kind == kind && now - since < TWIN
+        };
+        state.pending.retain_mut(|p| {
+            let twin = same(&p.toss, p.since);
+            came |= twin;
+            if twin {
+                p.end = Some((p.toss.at, false));
+            }
+            !twin || p.asked.is_some()
+        });
         let mut all = state.copies.iter_mut();
-        if let Some(twin) = all.find(|s| same(s) && now - s.since < TWIN) {
+        if let Some(twin) = all.find(|s| same(&s.toss, s.since)) {
             twin.end = Some((twin.toss.at, false));
+            came = true;
+        }
+        // Os dois atiraram quase juntos: lá ela já estourou.
+        if burst && !came {
+            state.count += 1;
+            let number = state.count;
+            state.tell(Throw::Burst {
+                number,
+                kind,
+                foe: id,
+            });
+        }
+        drop(state);
+        if burst {
+            tell(&format!(
+                "arremesso: a arma de {id:#x} estourou na mão com um tiro daqui, em {at:.1?}; avisado: {}",
+                !came
+            ));
         }
         return;
+    }
+    let soft = state.soft.iter().position(|(foe, _)| burst && *foe == id);
+    let soft = soft.map(|n| state.soft.swap_remove(n).1);
+    let hurts = soft.filter(|until| now < *until).map(|_| Hurts::Me);
+    if hurts.is_some() {
+        state.mute(game.blasts_of(shell), hurts);
     }
     state.own.retain(|s| s.shell != addr);
     if state.own.len() >= MOST {
@@ -558,6 +666,7 @@ fn settle(c: Object, shell: Object, copy: bool) {
     state.own.push(Own {
         shell: addr,
         number,
+        hurts,
     });
     state.tell(Throw::Out(Toss {
         number,
@@ -569,7 +678,12 @@ fn settle(c: Object, shell: Object, copy: bool) {
     }));
     drop(state);
     tell(&format!(
-        "arremesso: casca {number} de {id:#x}, tipo {kind}, saiu de {at:.1?} a {speed:.1?}"
+        "arremesso: casca {number} de {id:#x}, tipo {kind}, saiu de {at:.1?} a {speed:.1?}{}",
+        match (burst, hurts) {
+            (true, Some(_)) => "; estourou na mão, pelo tiro do amigo",
+            (true, None) => "; estourou na mão",
+            _ => "",
+        }
     ));
 }
 
@@ -584,6 +698,8 @@ struct Class {
 pub struct Calls {
     classes: Mutex<Vec<Class>>,
     words: Words,
+    /// O que ficou de fora sem impedir o resto.
+    pub lacks: Vec<String>,
     /// Os tipos de casca pelo nome, para as provas.
     #[cfg(debug_assertions)]
     kinds: Vec<(String, i64)>,
@@ -638,6 +754,27 @@ impl Calls {
         let makers = MAKERS
             .iter()
             .map(|(class, info)| Maker::find(types, class, *info));
+        let burst = |class: &str, flag: &str, at_once: bool| {
+            Ok(Burst {
+                family: Family::of(types, class)?,
+                flag: Slot::of(types, class, flag)?,
+                at_once,
+            })
+        };
+        // Sem isto só falta o tiro na arma: o arremesso continua.
+        let (mut lacks, mut bursts) = (Vec::new(), Vec::new());
+        for found in [
+            burst(DYNAMITE, "_ImmediateExplosion", true),
+            burst(MOLOTOV, "_ImmediateBreak", false),
+        ] {
+            match found {
+                Ok(burst) => bursts.push(burst),
+                Err(why) => {
+                    let why: String = why;
+                    lacks.push(format!("o que estoura na mão não vai: {why}"));
+                }
+            }
+        }
         // SAFETY: as assinaturas são as que o banco diz, no formato do motor.
         let game = unsafe {
             Game {
@@ -659,6 +796,7 @@ impl Calls {
                     breaks: Slot::of(types, MOLOTOV, "_ImmediateBreak")?,
                     fire: Slot::of(types, MOLOTOV, "EmberShellGenerator")?,
                 },
+                bursts,
                 makers: makers.collect::<Result<_, String>>()?,
                 plain: (types.find(PLAIN).map(|t| types.record(t)))
                     .ok_or_else(|| format!("não achei {PLAIN}"))?,
@@ -687,14 +825,19 @@ impl Calls {
             }
         };
         let classes = Self::classes(types)?;
-        let kinds = types.constants("chainsaw.ShellDefine.Type");
-        if kinds.is_empty() || kinds.iter().any(|(_, n)| !(0..EACH.into()).contains(n)) {
-            return Err("os tipos de casca são outros".into());
+        let mut kinds = types.constants("chainsaw.ShellDefine.Type");
+        // "Invalid" vale -1: não é tipo de casca nenhuma.
+        kinds.retain(|(name, _)| name != "Invalid");
+        let wide = kinds.iter().filter(|(_, n)| !(0..EACH.into()).contains(n));
+        let wide: Vec<_> = wide.map(|(name, n)| format!("{name} = {n}")).collect();
+        if kinds.is_empty() || !wide.is_empty() {
+            lacks.push(format!("estes tipos de casca não vão: {wide:?}"));
         }
         _ = GAME.set(game);
         Ok(Self {
             classes: Mutex::new(classes),
             words: Words::find(types)?,
+            lacks,
             #[cfg(debug_assertions)]
             kinds,
         })
@@ -954,9 +1097,8 @@ impl Calls {
         match *throw {
             Throw::Out(toss) => {
                 let now = Instant::now();
-                let same = |(id, kind, since): &(u32, u32, Instant)| {
-                    toss.foe == Some(*id) && toss.kind == *kind && now - *since < TWIN
-                };
+                let same =
+                    |t: &Twin| toss.foe == Some(t.foe) && toss.kind == t.kind && now < t.until;
                 if state.twins.iter().any(same) {
                     drop(state);
                     return tell(&format!(
@@ -972,6 +1114,11 @@ impl Calls {
                         asked: None,
                         end: None,
                     });
+                }
+            }
+            Throw::Burst { foe, .. } => {
+                if state.asked.len() < MOST {
+                    state.asked.push(foe);
                 }
             }
             Throw::End { number, at, bang } => {
@@ -1001,8 +1148,9 @@ impl Calls {
         let friend = all.iter().find(|b| b.is == Is::Person).unwrap_or(me).code;
         let echo = std::mem::take(&mut state().echo);
         for mut throw in echo {
-            let (Throw::Out(Toss { at, .. }) | Throw::End { at, .. }) = &mut throw;
-            at[0] += 1.5;
+            if let Throw::Out(Toss { at, .. }) | Throw::End { at, .. } = &mut throw {
+                at[0] += 1.5;
+            }
             self.toss(friend, &throw);
         }
         static LAST: Mutex<(String, Option<Instant>)> = Mutex::new((String::new(), None));
@@ -1147,6 +1295,38 @@ fn end_copies(c: Object, game: &Game) {
     }
 }
 
+/// Os inimigos daqui em que um amigo acertou a arma que estoura, desde a última pergunta.
+pub fn bursts_asked() -> Vec<u32> {
+    std::mem::take(&mut state().asked)
+}
+
+#[cfg(debug_assertions)]
+pub fn ask_burst(foe: u32) {
+    state().asked.push(foe);
+}
+
+/// A próxima que estourar na mão deste inimigo só fere quem joga aqui.
+pub fn soften(foe: u32) {
+    let mut state = state();
+    let now = Instant::now();
+    state.soft.retain(|(id, until)| *id != foe && now < *until);
+    state.soft.push((foe, now + LATE));
+}
+
+/// Um tiro daqui acabou de estourar a arma dele, e o jogo que o move talvez ainda não saiba?
+pub fn burst_here(foe: u32) -> bool {
+    let (state, now) = (state(), Instant::now());
+    let mut twins = state.twins.iter();
+    twins.any(|t| t.burst && t.foe == foe && now < t.until)
+}
+
+/// Uma cópia do que ele jogou ainda vai ser pedida, talvez ao gerador que está na arma dele?
+pub fn awaits(foe: u32) -> bool {
+    let state = state();
+    let mut all = state.pending.iter();
+    all.any(|p| p.asked.is_none() && p.toss.foe == Some(foe))
+}
+
 /// O que foi arremessado neste jogo desde a última pergunta.
 pub fn throws() -> Vec<Throw> {
     std::mem::take(&mut state().news)
@@ -1160,6 +1340,8 @@ pub fn end() {
     state.news.clear();
     state.own.clear();
     state.twins.clear();
+    state.asked.clear();
+    state.soft.clear();
     let back = std::mem::take(&mut state.back);
     drop(state);
     if let Some(game) = GAME.get() {

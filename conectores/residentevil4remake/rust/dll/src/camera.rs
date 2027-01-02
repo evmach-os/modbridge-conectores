@@ -1415,39 +1415,43 @@ mod tests {
         assert!(found.morphs.is_some(), "as cópias dos rostos");
         let base = file.0.base;
         let types = Db::load(&file, base + found.types, base + found.code).unwrap();
-        let all = [
-            Players::find(&types).map(drop),
-            coop::stand::Calls::find(&types).map(drop),
-            coop::shells::Calls::find(&types).map(drop),
-            coop::lairs::Calls::find(&types).map(drop),
-            coop::nests::Nests::find(&types).map(drop),
-            Effects::find(&types).map(drop),
-            Dummies::find(&types).map(drop),
-            #[cfg(debug_assertions)]
-            crate::near::Near::find(&types).map(drop),
-            Menus::find(&types).map(drop),
-            Bars::find(&types).map(drop),
-            Gaze::find(&types).map(drop),
-            Hands::find(&types).map(drop),
-            crate::bag::Bag::find(&types).map(drop),
-            crate::carry::Carry::find(&types).map(drop),
-            crate::magazine::Magazine::find(&types).map(drop),
-            crate::scope::Scoped::find(&types).map(drop),
-            crate::laser::Laser::find(&types).map(drop),
-            #[cfg(debug_assertions)]
-            crate::shot::find(&types),
-            crate::offers::Offers::find(&types).map(drop),
-            crate::blade::check(&types),
-            Signs::find(&types).map(drop),
-            Hurry::find(&types).map(drop),
-            mb_re_types::rate::Rate::find(&types).map(drop),
-            Hud::find(&types).map(drop),
-            coop::Club::find(&types).map(drop),
-            crate::coop::ally::Calls::find(&types).map(drop),
-            crate::coop::foes::Clock::find(&types).map(drop),
-            crate::coop::veil::Calls::find(&types).map(drop),
-            crate::coop::nests::Nests::find(&types).map(drop),
-        ];
+        let whole = |lacks: Vec<String>| lacks.into_iter().next().map_or(Ok(()), Err);
+        let all = |types: &Db| {
+            [
+                Players::find(types).map(drop),
+                coop::stand::Calls::find(types).map(drop),
+                coop::shells::Calls::find(types).and_then(|s| whole(s.lacks)),
+                coop::arms::Calls::find(types).and_then(|a| whole(a.lacks())),
+                coop::lairs::Calls::find(types).map(drop),
+                coop::nests::Nests::find(types).map(drop),
+                Effects::find(types).map(drop),
+                Dummies::find(types).map(drop),
+                #[cfg(debug_assertions)]
+                crate::near::Near::find(types).map(drop),
+                Menus::find(types).map(drop),
+                Bars::find(types).map(drop),
+                Gaze::find(types).map(drop),
+                Hands::find(types).map(drop),
+                crate::bag::Bag::find(types).map(drop),
+                crate::carry::Carry::find(types).map(drop),
+                crate::magazine::Magazine::find(types).map(drop),
+                crate::scope::Scoped::find(types).map(drop),
+                crate::laser::Laser::find(types).map(drop),
+                #[cfg(debug_assertions)]
+                crate::shot::find(types),
+                crate::offers::Offers::find(types).map(drop),
+                crate::blade::check(types),
+                Signs::find(types).map(drop),
+                Hurry::find(types).map(drop),
+                mb_re_types::rate::Rate::find(types).map(drop),
+                Hud::find(types).map(drop),
+                coop::Club::find(types).map(drop),
+                crate::coop::ally::Calls::find(types).map(drop),
+                crate::coop::foes::Clock::find(types).map(drop),
+                crate::coop::veil::Calls::find(types).map(drop),
+                crate::coop::nests::Nests::find(types).map(drop),
+            ]
+        };
         // A primeira sem endereço esconderia as outras: estas, uma a uma, com quantos parâmetros têm.
         const PARTNER: &str = "chainsaw.PartnerBaseContext";
         const LAYER: &str = "via.motion.TreeLayer";
@@ -1480,10 +1484,21 @@ mod tests {
         let late = |e: &String| e.ends_with("sem código");
         let lacking = Hands::find(&types).map_or(Vec::new(), |h| h.lacking);
         let boats = coop::boats::check(&types);
-        let wrong: Vec<_> = (all.into_iter().chain(boats).filter_map(Result::err))
+        let wrong: Vec<_> = (all(&types).into_iter().chain(boats).filter_map(Result::err))
             .chain(lacking)
             .filter(|e| !late(e))
             .collect();
         assert!(wrong.is_empty(), "{wrong:?}");
+        // Cada um para no primeiro erro, e uma função do motor sem endereço esconderia todos os seguintes. Com um endereço de mentira, eles vão
+        // até o fim, e qualquer erro é de verdade.
+        let types = types.assuming_code();
+        let boats = coop::boats::check(&types);
+        let lacking = Hands::find(&types).map_or(Vec::new(), |h| h.lacking);
+        let wrong = all(&types).into_iter().chain(boats).filter_map(Result::err);
+        // Estas duas leem a memória do jogo aberto, e não só o banco.
+        let live = ["não sei onde começa", "não é código executável"];
+        let from_file = |e: &String| !live.iter().any(|end| e.ends_with(end));
+        let wrong: Vec<_> = wrong.chain(lacking).filter(from_file).collect();
+        assert!(wrong.is_empty(), "sem esconder nada: {wrong:?}");
     }
 }

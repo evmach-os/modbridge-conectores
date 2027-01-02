@@ -4,6 +4,7 @@
 
 pub mod ally;
 pub mod area;
+pub mod arms;
 pub mod boats;
 mod body;
 #[cfg(debug_assertions)]
@@ -48,8 +49,8 @@ use std::sync::OnceLock;
 use std::time::Instant;
 
 use mb_coop::{
-    Act, Ally, AllyOrder, AllyState, Engine, Gaze, Grab, Ground, Hold, Led, Line, Make, Mark, Nest,
-    Pose, Rules, Someone, Summoned, Tempo, Throw, View, Write, offered,
+    Act, Ally, AllyOrder, AllyState, Engine, Gaze, Grab, Ground, Held, Hold, Led, Line, Make, Mark,
+    Nest, Pose, Rules, Someone, Summoned, Tempo, Throw, View, Write, offered,
 };
 use mb_loader::filelog::FileLog;
 use mb_loader::laps;
@@ -235,6 +236,8 @@ pub struct Tools {
     boats: Result<boats::Calls, String>,
     /// Sem isto, a granada do amigo e o que os inimigos jogam nele não aparecem.
     shells: Result<shells::Calls, String>,
+    /// Sem isto, a dinamite acesa na mão de um inimigo só se vê no jogo que o move.
+    arms: Result<arms::Calls, String>,
 }
 
 impl Tools {
@@ -323,6 +326,15 @@ impl Tools {
         if let Err(why) = &self.shells {
             tell(&format!("o que se arremessa não aparece: {why}"));
         }
+        for why in self.shells.iter().flat_map(|s| &s.lacks) {
+            tell(why);
+        }
+        match &self.arms {
+            Ok(arms) => arms.lacks().iter().for_each(|why| tell(why)),
+            Err(why) => tell(&format!(
+                "as mãos dos inimigos ficam as de cada jogo: {why}"
+            )),
+        }
         for why in self.boats.iter().flat_map(boats::Calls::lacks) {
             tell(&why);
         }
@@ -336,6 +348,7 @@ struct Friends {
     /// Pedido ao jogo, ainda sem corpo.
     making: Option<(u32, [f32; 3], f32, Instant)>,
     foes: foes::Foes,
+    arms: arms::Arms,
     /// Que inimigo daqui persegue que amigo.
     prey: HashMap<u32, u32>,
     things: things::Things,
@@ -445,6 +458,7 @@ impl Club {
                 pull: pull::Calls::find(types),
                 boats: boats::Calls::find(types),
                 shells: shells::Calls::find(types),
+                arms: arms::Calls::find(types),
             },
             friends: Friends::default(),
             mine: moves::teller(),
@@ -952,6 +966,10 @@ impl Friends {
         if let Ok(shells) = &tools.shells {
             shells.step(c, &all, |id| self.foes.follows(id));
         }
+        // Depois dos arremessos: a cópia é pedida antes de a arma sair da mão.
+        if let Ok(arms) = &tools.arms {
+            (self.arms).step(game, arms, &all, |id| self.foes.follows(id));
+        }
         laps::lap("arremessos");
         let opened: Vec<_> = (self.all.values().filter(|b| !b.is_down()))
             .flat_map(|b| b.doors.iter().copied())
@@ -1363,6 +1381,7 @@ impl Friends {
         let all = game.everyone();
         self.veils.end();
         shells::end();
+        self.arms.end();
         self.met.clear();
         roles::friends(&[]);
         finds::together(false);
@@ -1578,6 +1597,20 @@ impl Engine for Hands<'_> {
         if let Ok(shells) = &self.tools.shells {
             shells.toss(by, throw);
         }
+    }
+
+    fn held(&mut self) -> Vec<Held> {
+        // Um convidado só conta os que lhe foram emprestados: dos outros, quem sabe é quem hospeda.
+        let (foes, hosts) = (&self.friends.foes, self.game.hosts);
+        let leads = |id| match hosts {
+            true => !foes.follows(id),
+            false => foes.leads(id),
+        };
+        self.friends.arms.held(leads)
+    }
+
+    fn arm(&mut self, held: &Held) {
+        self.friends.arms.told(held);
     }
 
     fn blow(&mut self, id: u32, which: &str) {
