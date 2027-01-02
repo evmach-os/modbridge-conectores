@@ -25,6 +25,7 @@ pub mod mirror;
 mod moves;
 pub mod nests;
 mod pieces;
+mod press;
 mod quests;
 mod rescue;
 mod roles;
@@ -32,6 +33,7 @@ mod scenes;
 mod seats;
 mod senses;
 pub mod stand;
+mod starts;
 mod story;
 pub mod terms;
 mod things;
@@ -205,6 +207,7 @@ pub struct Tools {
     hurt: hurt::Calls,
     grips: Result<grips::Calls, String>,
     /// Sem isto, quem segura um amigo só o solta com tiros e facadas.
+    press: Result<press::Calls, String>,
     rescue: Result<rescue::Calls, String>,
     /// Sem isto, o fracasso da missão é só de quem o causou.
     failed: Result<failed::Calls, String>,
@@ -221,6 +224,7 @@ pub struct Tools {
     terms: Result<terms::Calls, String>,
     /// Sem isto, cada um vê as cenas da história na hora em que chega a elas.
     scenes: Result<scenes::Calls, String>,
+    starts: Result<starts::Starts, String>,
     /// Sem isto, cada um tem o seu barco no lago.
     boats: Result<boats::Calls, String>,
 }
@@ -252,8 +256,18 @@ impl Tools {
         if let Err(why) = &self.grips {
             tell(&format!("o amigo agarrado não aparece preso: {why}"));
         }
+        if let Err(why) = &self.press {
+            tell(&format!(
+                "quem segura um amigo não deixa chegar perto: {why}"
+            ));
+        }
         if let Err(why) = &self.rescue {
             tell(&format!("sem o chute em quem segura um amigo: {why}"));
+        }
+        if let Err(why) = &self.starts {
+            tell(&format!(
+                "a cena do amigo ainda precisa ser acionada à mão: {why}"
+            ));
         }
         if let Err(why) = &self.failed {
             tell(&format!(
@@ -316,6 +330,8 @@ struct Friends {
     terms: terms::Terms,
     veils: veil::Veils,
     scenes: scenes::Scenes,
+    /// Os que seguram um amigo, e por isso deixam chegar perto.
+    eased: press::Eased,
     /// A pessoa leu que uma cena espera os amigos.
     told_to_wait: bool,
     boats: boats::Boats,
@@ -394,6 +410,7 @@ impl Club {
                 fallen: fallen::Calls::find(types)?,
                 hurt: hurt::Calls::find(types)?,
                 grips: grips::Calls::find(types),
+                press: press::Calls::find(types),
                 rescue: rescue::Calls::find(types),
                 failed: failed::Calls::find(types),
                 roles: roles::hook(types),
@@ -405,6 +422,7 @@ impl Club {
                 lamp: lamp::Calls::find(types),
                 terms: terms::Calls::find(types),
                 scenes: scenes::Calls::find(types),
+                starts: starts::Starts::find(types),
                 boats: boats::Calls::find(types),
             },
             friends: Friends::default(),
@@ -762,7 +780,7 @@ impl Friends {
         *known
     }
 
-    /// A poucos passos da cena que um amigo acionou, a pessoa daqui já chegou: o jogo dela a aciona no lugar certo.
+    /// A poucos passos da cena que um amigo acionou, a pessoa daqui já chegou: ela vai ao lugar certo, e a cena é acionada por ela.
     fn gather(&mut self, game: &Remake, tools: &Tools, all: &[Being], me: &Being, here: [f32; 3]) {
         let busy = game.in_scene() || self.boats.is_aboard() || !held(game, all, tools).is_empty();
         let up = self.all.values().filter(|b| !b.is_down() && !busy);
@@ -770,6 +788,11 @@ impl Friends {
         if let Some(to) = self.scenes.joins(here, &calls) {
             game.warp(me, to, None);
             tell("junto da cena que um amigo acionou: levado ao lugar exato dela");
+        }
+        if let Some(which) = self.scenes.fires(&calls)
+            && let Ok(starts) = &tools.starts
+        {
+            starts.fire(game.context(), me.who, which);
         }
     }
 
@@ -994,7 +1017,7 @@ impl Friends {
     fn hold(&mut self, game: &Remake, all: &[Being], tools: &Tools) {
         let Ok(grips) = &tools.grips else { return };
         let (c, now) = (game.context(), self.now());
-        let mut holding = Vec::new();
+        let (mut holding, mut firm) = (Vec::new(), HashSet::new());
         for (code, body) in &mut self.all {
             let Some(b) = all.iter().find(|b| b.code == *code) else {
                 continue;
@@ -1043,7 +1066,10 @@ impl Friends {
                     if let Some(foe) = with {
                         self.foes.taken(game, foe, &tools.foes());
                         body.taken(c, tools, b.who);
-                        holding.extend(grips.head(c, foe.who).filter(|_| together));
+                        if let Some(head) = grips.head(c, foe.who).filter(|_| together) {
+                            holding.push(head);
+                            firm.insert((foe.code, head.addr()));
+                        }
                     }
                 }
                 Hold::LetGo(_) => {
@@ -1056,7 +1082,14 @@ impl Friends {
             }
         }
         if let Ok(rescue) = &tools.rescue {
-            rescue.set(&holding);
+            // Um gigante não solta ninguém com um chute, e continua sem deixar chegar perto.
+            let loose = rescue.set(&holding);
+            firm.retain(|(_, head)| loose.contains(head));
+            let firm = firm.iter().map(|(code, _)| *code).collect();
+            if let Ok(press) = &tools.press {
+                let all = all.iter().map(|b| (b.code, b.who));
+                self.eased.step(c, press, &firm, all);
+            }
         }
     }
 
@@ -1261,6 +1294,10 @@ impl Friends {
         self.met.clear();
         roles::friends(&[]);
         rescue::end();
+        if let Ok(press) = &tools.press {
+            let all = all.iter().map(|b| (b.code, b.who));
+            (self.eased).step(game.context(), press, &HashSet::new(), all);
+        }
         self.ends = mb_coop::ends::Ends::default();
         self.aims = mb_coop::Aims::default();
         self.senses = senses::Senses::default();
