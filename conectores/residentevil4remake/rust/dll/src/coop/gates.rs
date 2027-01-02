@@ -1,5 +1,5 @@
 //! O portão grande (`GmBigDoor`). Aberto por alguém, ele conta os quadros desde que uma pessoa deste jogo esteve perto, e no zero se fecha;
-//! no passo `ForceOpened`, sem a condição `_ForceOpen`, ele fica aberto. Na sala, aberto por um, fica aberto para todos ([`mb_coop::doors::Stays`]).
+//! na sala a contagem é renovada, e ele não chega lá. Na sala, aberto por um, fica aberto para todos ([`mb_coop::doors::Stays`]).
 
 use mb_loader::memory::{Memory, ProcessMemory};
 use mb_re_types::db::Db;
@@ -15,7 +15,7 @@ pub const NAME: &str = "chainsaw.GmBigDoor";
 /// Os passos dele (`RoutineType`).
 const CLOSED: i32 = 0;
 const CLOSE: i32 = 1;
-const FORCE_OPENED: i32 = 4;
+const OPEN: i32 = 2;
 /// Quantos quadros ele espera sem ninguém perto. Renovado a cada olhada: sobra mesmo a 240 quadros por segundo.
 const WAIT: i32 = 120;
 
@@ -24,6 +24,8 @@ pub struct Calls {
     set_step: SetNumber,
     locked: Is,
     left: Slot,
+    front: Slot,
+    opened: Slot,
 }
 
 /// Fechando-se já conta como fechado: é assim que o jogo de quem o abriu avisa os outros.
@@ -40,6 +42,8 @@ impl Calls {
                 set_step: function(types, NAME, "set_Routine", &[])?,
                 locked: function(types, NAME, "get_IsLocked", &[])?,
                 left: Slot::of(types, NAME, "IsAnyOneCloseToDoor")?,
+                front: Slot::of(types, NAME, "Front")?,
+                opened: Slot::of(types, NAME, "IsOpen")?,
             })
         }
     }
@@ -53,10 +57,22 @@ impl Calls {
         f32::from(u8::from(is_open((self.step)(c, gate))) * 100)
     }
 
-    /// O passo em que o jogo o põe quando ele já devia estar aberto. No meio de um movimento, não se mexe nele.
-    pub fn open(&self, c: Object, gate: Object) {
+    /// Para que lado ele se abre, como número.
+    pub fn side(&self, gate: Object) -> i32 {
+        let Some(at) = self.front.at(gate) else {
+            return 0;
+        };
+        let mut front = [0u8];
+        i32::from(ProcessMemory.read(at, &mut front) && front[0] != 0)
+    }
+
+    /// Com o movimento inteiro, para o lado do amigo: o que `openByEmNpc` escreve quando um companheiro o abre. No passo `ForceOpened` ele
+    /// pulava aberto enquanto o amigo ainda o empurrava (relato de 02/01/2027). No meio de um movimento, não se mexe nele.
+    pub fn open(&self, c: Object, gate: Object, side: i32) {
         if !is_open((self.step)(c, gate)) {
-            (self.set_step)(c, gate, FORCE_OPENED);
+            self.mark(&self.front, gate, side != 0);
+            self.mark(&self.opened, gate, true);
+            (self.set_step)(c, gate, OPEN);
         }
         self.wait(gate, WAIT);
     }
@@ -65,12 +81,19 @@ impl Calls {
         self.wait(gate, WAIT);
     }
 
-    /// Com o movimento do próprio jogo: a contagem sozinha não fecha o que está em `ForceOpened`.
+    /// Com o movimento do próprio jogo: a contagem sozinha não fecha o que a história abriu (`ForceOpened`).
     pub fn close(&self, c: Object, gate: Object) {
         self.wait(gate, 0);
         if is_open((self.step)(c, gate)) {
+            self.mark(&self.opened, gate, false);
             (self.set_step)(c, gate, CLOSE);
         }
+    }
+
+    fn mark(&self, field: &Slot, gate: Object, on: bool) {
+        let Some(at) = field.at(gate) else { return };
+        // SAFETY: um sim ou não de um objeto vivo do jogo, na etapa em que ele deixa mexer no cenário.
+        unsafe { std::ptr::with_exposed_provenance_mut::<u8>(at as usize).write(on.into()) };
     }
 
     fn wait(&self, gate: Object, frames: i32) {

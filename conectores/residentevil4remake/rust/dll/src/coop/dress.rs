@@ -100,6 +100,15 @@ const AGAIN: Duration = Duration::from_secs(1);
 /// A roupa com que a história começa. O Leon e os policiais têm uma com este número.
 const FIRST: u32 = 160_198_385;
 
+/// Os números a pedir, do melhor para o pior. O dele mesmo anda com a história, e nos policiais esse número é o queimado ou o infectado:
+/// vestido de outro, vale sempre a roupa do começo (relato de 02/01/2027).
+fn numbers(own: Costume, kind: i32) -> [u32; 2] {
+    match kind == own.kind {
+        true => [own.number, FIRST],
+        false => [FIRST, own.number],
+    }
+}
+
 /// Em que corpo a roupa foi posta: noutro corpo, ou com outro número, o jogo já o vestiu de novo.
 type On = (usize, usize, u32);
 
@@ -161,7 +170,7 @@ impl Wardrobe {
         if !self.lacks(on, own.kind, kind, Instant::now()) {
             return;
         }
-        let worn = [own.number, FIRST].into_iter().find(|number| {
+        let worn = numbers(own, kind).into_iter().find(|number| {
             calls.wear(
                 c,
                 who,
@@ -183,6 +192,16 @@ impl Wardrobe {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn who_wears_another_never_follows_the_story() {
+        let own = Costume {
+            kind: 100_000,
+            number: 7,
+        };
+        assert_eq!(numbers(own, 200_036)[0], FIRST);
+        assert_eq!(numbers(own, 100_000)[0], 7, "a dele mesmo volta como está");
+    }
 
     #[test]
     fn a_new_body_is_dressed_again_and_the_old_clothes_come_back() {

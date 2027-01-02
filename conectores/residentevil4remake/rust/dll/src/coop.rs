@@ -11,6 +11,7 @@ mod catalog;
 mod dress;
 mod failed;
 mod fallen;
+mod finds;
 pub mod foes;
 mod gates;
 mod grips;
@@ -213,6 +214,8 @@ pub struct Tools {
     failed: Result<failed::Calls, String>,
     /// Sem isto, o inimigo que espera com um papel só age para quem hospeda.
     roles: Result<(), String>,
+    /// Sem isto, o item novo para a pessoa na tela dele.
+    finds: Result<(), String>,
     pieces: Result<pieces::Calls, String>,
     /// Sem isto, cada amigo aparece com o corpo que o jogo lhe deu.
     dress: Result<dress::Calls, String>,
@@ -283,6 +286,9 @@ impl Tools {
             tell(&format!(
                 "quem espera num lugar só age para quem hospeda: {why}"
             ));
+        }
+        if let Err(why) = &self.finds {
+            tell(&format!("o item novo ainda para o jogo: {why}"));
         }
         if let Err(why) = &self.dress {
             tell(&format!("cada um fica com a aparência que tem: {why}"));
@@ -414,6 +420,7 @@ impl Club {
                 rescue: rescue::Calls::find(types),
                 failed: failed::Calls::find(types),
                 roles: roles::hook(types),
+                finds: finds::hook(types),
                 pieces: pieces::Calls::find(types),
                 dress: dress::Calls::find(types),
                 rays: ground::Rays::find(types)?,
@@ -907,6 +914,7 @@ impl Friends {
             .map(|(id, b)| room.whereabouts(*id).unwrap_or(b.pose.at))
             .collect();
         roles::friends(&truly);
+        finds::together(!self.all.is_empty());
         if let Some(here) = here {
             self.gather(game, tools, &all, me, here);
         }
@@ -1293,6 +1301,7 @@ impl Friends {
         self.veils.end();
         self.met.clear();
         roles::friends(&[]);
+        finds::together(false);
         rescue::end();
         if let Ok(press) = &tools.press {
             let all = all.iter().map(|b| (b.code, b.who));
