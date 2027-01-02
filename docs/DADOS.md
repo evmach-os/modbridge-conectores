@@ -19,6 +19,7 @@ CSV em UTF-8, com vírgula e cabeçalho, uma linha por coisa. Só números, cód
 | `principais`, `aliados`, `inimigos`, `chefes`, `neutros` | Personagens, pelo lado em que começam. `muda_de_lado`: `sim`, `não` ou vazio, que é "não sei" |
 | `itens`, `itens-chave`, `armas` | Tipo, e se o item sai uma vez só |
 | `mapas`, `capitulos`, `portas`, `pecas` | Os lugares e o que há neles |
+| `portas-no-mapa`, `pecas-no-mapa`, `itens-no-mapa`, `personagens-no-mapa` | Cada um que está posto no mapa: a marca com que o jogo o salva (`numero`), o mapa e o lugar (`x`, `y`, `z`). A extração refaz estas inteiras: não escreva nelas à mão |
 | `acoes`, `animacoes` | De que personagem é cada uma |
 | `enderecos-<versão>` | Funções e estruturas. Um arquivo por versão do jogo: uma atualização muda os endereços, e quase nunca os números dos itens |
 
@@ -28,6 +29,14 @@ CSV em UTF-8, com vírgula e cabeçalho, uma linha por coisa. Só números, cód
 
 ## Extrair
 
-O `extrair.py` da pasta `dados/` diz o que é daquele jogo e grava com `listas.juntar`: o valor novo vale, o que só a lista sabia continua, e ele escreve o que mudou.
-O que lê os dados de um **motor** mora no Kit, para servir ao próximo jogo do mesmo motor. Hoje há o da RE Engine (`mb-re-types`, exemplo `banco`), e o
-[DESCOBRIR-O-JOGO](https://github.com/evmach-os/modbridge/blob/main/docs/DESCOBRIR-O-JOGO.md) ensina o caminho nos outros. Exemplo inteiro: `conectores/residentevil4remake/dados`.
+O `extrair.py` da pasta `dados/` diz o que é daquele jogo e grava com `listas.juntar`: o valor novo vale, o que só a lista sabia continua, e ele escreve o que mudou. Um nome `visto` no jogo ganha do nome lido no arquivo.
+O que lê os dados de um **motor** mora no ModBridge, para servir ao próximo jogo do mesmo motor:
+
+| Motor | Leitor |
+| --- | --- |
+| RE Engine | `tools/leitores/re_engine.py` (pacotes, textos, dados e cenas) e `mb-re-types`, exemplo `banco` (tipos e funções) |
+| FromSoftware (Dark Souls III) | `tools/leitores/from_software.py` (pacotes, tabelas, textos e mapas) |
+| Creation Engine (Skyrim) | `tools/leitores/bethesda.py` (registros, textos e pacotes) |
+
+Motor novo: o [DESCOBRIR-O-JOGO](https://github.com/evmach-os/modbridge/blob/main/docs/DESCOBRIR-O-JOGO.md) ensina o caminho. **Confira sempre** o que saiu do arquivo com alguns casos já vistos
+no jogo. Exemplos inteiros: a pasta `dados` de `residentevil4remake`, `darksouls3` e `theelderscrolls5skyrimspecialedition`.

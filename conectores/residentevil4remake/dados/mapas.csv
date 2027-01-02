@@ -53,11 +53,11 @@ numero,codigo,nome,como,nota
 40103,st40_103,,lido,
 40104,st40_104,,lido,
 40110,st40_110,,lido,
-40200,st40_200,,lido,tem cena no jogo
-40201,st40_201,,lido,tem cena no jogo
+40200,st40_200,Praça do Vilarejo,lido,tem cena no jogo
+40201,st40_201,Fazenda,lido,tem cena no jogo
 40210,st40_210,,lido,tem cena no jogo
 40211,st40_211,,lido,tem cena no jogo
-40212,st40_212,,lido,tem cena no jogo
+40212,st40_212,Prefeitura,lido,tem cena no jogo
 40213,st40_213,,lido,tem cena no jogo
 40220,st40_220,,lido,tem cena no jogo
 40280,st40_280,,lido,tem cena no jogo
@@ -67,7 +67,7 @@ numero,codigo,nome,como,nota
 40503,st40_503,,lido,tem cena no jogo
 40504,st40_504,,lido,tem cena no jogo
 40505,st40_505,,lido,tem cena no jogo
-40510,st40_510,,lido,tem cena no jogo
+40510,st40_510,Chalé do Caçador,lido,tem cena no jogo
 40530,st40_530,,lido,tem cena no jogo
 40840,st40_840,,lido,
 40850,st40_850,,lido,
@@ -372,14 +372,14 @@ numero,codigo,nome,como,nota
 43300,st43_300,,lido,tem cena no jogo
 43301,st43_301,,lido,tem cena no jogo
 43302,st43_302,,lido,tem cena no jogo
-43303,st43_303,,lido,tem cena no jogo
+43303,st43_303,Assentamento da Região do Lago,lido,tem cena no jogo
 43310,st43_310,,lido,tem cena no jogo
-43311,st43_311,,lido,tem cena no jogo
-43400,st43_400,,lido,tem cena no jogo
+43311,st43_311,Vivenda,lido,tem cena no jogo
+43400,st43_400,Lago,lido,tem cena no jogo
 43410,st43_410,,lido,tem cena no jogo
 43411,st43_411,,lido,tem cena no jogo
-43500,st43_500,,lido,tem cena no jogo
-43850,st43_850,,lido,
+43500,st43_500,Altar da Floresta,lido,tem cena no jogo
+43850,st43_850,Penhasco,lido,
 43890,st43_890,,lido,
 43900,st43_900,,lido,tem cena no jogo
 43901,st43_901,,lido,tem cena no jogo
@@ -390,25 +390,25 @@ numero,codigo,nome,como,nota
 44100,st44_100,,lido,tem cena no jogo
 44101,st44_101,,lido,tem cena no jogo
 44102,st44_102,,lido,tem cena no jogo
-44110,st44_110,,lido,tem cena no jogo
+44110,st44_110,Mansão do Chefe do Vilarejo,lido,tem cena no jogo
 44200,st44_200,,lido,tem cena no jogo
 44201,st44_201,,lido,tem cena no jogo
-44210,st44_210,,lido,tem cena no jogo
+44210,st44_210,Fábrica Abandonada,lido,tem cena no jogo
 44300,st44_300,,lido,tem cena no jogo
-44400,st44_400,,lido,tem cena no jogo
+44400,st44_400,Vale,lido,tem cena no jogo
 44410,st44_410,,lido,tem cena no jogo
 44850,st44_850,,lido,
 44900,st44_900,,lido,tem cena no jogo
 45000,st45_000,,lido,tem cena no jogo
 45001,st45_001,,lido,tem cena no jogo
 45100,st45_100,,lido,tem cena no jogo
-45200,st45_200,,lido,tem cena no jogo
+45200,st45_200,Igreja,lido,tem cena no jogo
 45210,st45_210,,lido,tem cena no jogo
 45300,st45_300,,lido,tem cena no jogo
-45301,st45_301,,lido,tem cena no jogo
+45301,st45_301,Pedreira / Galeria de Tiro,lido,tem cena no jogo
 45302,st45_302,,lido,tem cena no jogo
 45303,st45_303,,lido,tem cena no jogo
-45400,st45_400,,lido,tem cena no jogo
+45400,st45_400,Viveiro de Peixes,lido,tem cena no jogo
 45401,st45_401,,lido,tem cena no jogo
 45410,st45_410,,lido,tem cena no jogo
 45500,st45_500,,lido,tem cena no jogo
@@ -416,18 +416,18 @@ numero,codigo,nome,como,nota
 45850,st45_850,,lido,
 45900,st45_900,,lido,tem cena no jogo
 46100,st46_100,,lido,tem cena no jogo
-46110,st46_110,,lido,tem cena no jogo
-46111,st46_111,,lido,tem cena no jogo
+46110,st46_110,Pequeno Santuário da Caverna,lido,tem cena no jogo
+46111,st46_111,Casa de Barcos / Caverna do Mural,lido,tem cena no jogo
 46200,st46_200,,lido,tem cena no jogo
 46201,st46_201,,lido,tem cena no jogo
 46202,st46_202,,lido,tem cena no jogo
 46203,st46_203,,lido,tem cena no jogo
 46210,st46_210,,lido,tem cena no jogo
-46900,st46_900,,lido,tem cena no jogo
+46900,st46_900,Grande Santuário da Caverna,lido,tem cena no jogo
 47100,st47_100,,lido,tem cena no jogo
 47101,st47_101,,lido,tem cena no jogo
 47102,st47_102,,lido,tem cena no jogo
-47200,st47_200,,lido,tem cena no jogo
+47200,st47_200,Ponto de Controle,lido,tem cena no jogo
 47201,st47_201,,lido,tem cena no jogo
 47210,st47_210,,lido,tem cena no jogo
 47211,st47_211,,lido,tem cena no jogo
@@ -435,7 +435,7 @@ numero,codigo,nome,como,nota
 47301,st47_301,,lido,tem cena no jogo
 47400,st47_400,,lido,tem cena no jogo
 47401,st47_401,,lido,tem cena no jogo
-47410,st47_410,,lido,tem cena no jogo
+47410,st47_410,Matadouro,lido,tem cena no jogo
 47890,st47_890,,lido,
 47900,st47_900,,lido,tem cena no jogo
 47901,st47_901,,lido,tem cena no jogo
@@ -452,21 +452,21 @@ numero,codigo,nome,como,nota
 50001,st50_001,,lido,tem cena no jogo
 50100,st50_100,,lido,tem cena no jogo
 50200,st50_200,,lido,tem cena no jogo
-50201,st50_201,,lido,tem cena no jogo
+50201,st50_201,Capela,lido,tem cena no jogo
 50202,st50_202,,lido,tem cena no jogo
-50300,st50_300,,lido,tem cena no jogo
+50300,st50_300,Portão do Castelo,lido,tem cena no jogo
 50301,st50_301,,lido,tem cena no jogo
 50302,st50_302,,lido,tem cena no jogo
 50400,st50_400,,lido,tem cena no jogo
-50401,st50_401,,lido,tem cena no jogo
+50401,st50_401,Salão de Audiências,lido,tem cena no jogo
 50500,st50_500,,lido,tem cena no jogo
-50501,st50_501,,lido,tem cena no jogo
+50501,st50_501,Masmorras,lido,tem cena no jogo
 50502,st50_502,,lido,tem cena no jogo
 50503,st50_503,,lido,tem cena no jogo
-50504,st50_504,,lido,tem cena no jogo
+50504,st50_504,Tesouraria,lido,tem cena no jogo
 50505,st50_505,,lido,tem cena no jogo
 50600,st50_600,,lido,tem cena no jogo
-50601,st50_601,,lido,tem cena no jogo
+50601,st50_601,Salão das Águas,lido,tem cena no jogo
 50700,st50_700,,lido,tem cena no jogo
 50840,st50_840,,lido,
 50850,st50_850,,lido,
@@ -475,7 +475,7 @@ numero,codigo,nome,como,nota
 50980,st50_980,,lido,tem cena no jogo
 51100,st51_100,,lido,tem cena no jogo
 51101,st51_101,,lido,tem cena no jogo
-51200,st51_200,,lido,tem cena no jogo
+51200,st51_200,Pátio,lido,tem cena no jogo
 51201,st51_201,,lido,tem cena no jogo
 51202,st51_202,,lido,tem cena no jogo
 51300,st51_300,,lido,tem cena no jogo
@@ -484,13 +484,13 @@ numero,codigo,nome,como,nota
 51401,st51_401,,lido,tem cena no jogo
 51402,st51_402,,lido,tem cena no jogo
 51403,st51_403,,lido,tem cena no jogo
-51404,st51_404,,lido,tem cena no jogo
+51404,st51_404,Adega,lido,tem cena no jogo
 51500,st51_500,,lido,tem cena no jogo
 51501,st51_501,,lido,tem cena no jogo
-51502,st51_502,,lido,tem cena no jogo
+51502,st51_502,Oficina de Encadernação,lido,tem cena no jogo
 51503,st51_503,,lido,tem cena no jogo
 51504,st51_504,,lido,tem cena no jogo
-51600,st51_600,,lido,tem cena no jogo
+51600,st51_600,Muralha do Castelo,lido,tem cena no jogo
 51610,st51_610,,lido,tem cena no jogo
 51611,st51_611,,lido,tem cena no jogo
 51612,st51_612,,lido,tem cena no jogo
@@ -500,29 +500,29 @@ numero,codigo,nome,como,nota
 51852,st51_852,,lido,
 51853,st51_853,,lido,
 51854,st51_854,,lido,
-51855,st51_855,,lido,
+51855,st51_855,Salão das Tribulações,lido,
 51856,st51_856,,lido,
-51857,st51_857,,lido,
-51858,st51_858,,lido,
+51857,st51_857,Sala do Tesouro,lido,
+51858,st51_858,Torre Fortificada,lido,
 51859,st51_859,,lido,
 51860,st51_860,,lido,
-51870,st51_870,,lido,
+51870,st51_870,Sala da Coleção,lido,
 51880,st51_880,,lido,
 51900,st51_900,,lido,tem cena no jogo
 52100,st52_100,,lido,tem cena no jogo
-52101,st52_101,,lido,tem cena no jogo
+52101,st52_101,Salão Nobre,lido,tem cena no jogo
 52200,st52_200,,lido,tem cena no jogo
 52201,st52_201,,lido,tem cena no jogo
-52202,st52_202,,lido,tem cena no jogo
+52202,st52_202,Arsenal,lido,tem cena no jogo
 52203,st52_203,,lido,tem cena no jogo
 52204,st52_204,,lido,tem cena no jogo
-52300,st52_300,,lido,tem cena no jogo
+52300,st52_300,Galeria de Tiro,lido,tem cena no jogo
 52301,st52_301,,lido,tem cena no jogo
 52302,st52_302,,lido,tem cena no jogo
-52303,st52_303,,lido,tem cena no jogo
+52303,st52_303,Galeria,lido,tem cena no jogo
 52304,st52_304,,lido,tem cena no jogo
 52400,st52_400,,lido,tem cena no jogo
-52401,st52_401,,lido,tem cena no jogo
+52401,st52_401,Salão de Jantar,lido,tem cena no jogo
 52500,st52_500,,lido,tem cena no jogo
 52850,st52_850,,lido,
 52900,st52_900,,lido,tem cena no jogo
@@ -540,43 +540,43 @@ numero,codigo,nome,como,nota
 53100,st53_100,,lido,tem cena no jogo
 53101,st53_101,,lido,tem cena no jogo
 53102,st53_102,,lido,tem cena no jogo
-53200,st53_200,,lido,tem cena no jogo
+53200,st53_200,Biblioteca,lido,tem cena no jogo
 53201,st53_201,,lido,tem cena no jogo
 53202,st53_202,,lido,tem cena no jogo
 53300,st53_300,,lido,tem cena no jogo
 53301,st53_301,,lido,tem cena no jogo
-53302,st53_302,,lido,tem cena no jogo
+53302,st53_302,Mausoléu,lido,tem cena no jogo
 53303,st53_303,,lido,tem cena no jogo
 53304,st53_304,,lido,tem cena no jogo
 53900,st53_900,,lido,tem cena no jogo
 54100,st54_100,,lido,tem cena no jogo
 54101,st54_101,,lido,tem cena no jogo
 54102,st54_102,,lido,tem cena no jogo
-54200,st54_200,,lido,tem cena no jogo
+54200,st54_200,Salão de Baile,lido,tem cena no jogo
 54201,st54_201,,lido,tem cena no jogo
 54202,st54_202,,lido,tem cena no jogo
 54203,st54_203,,lido,tem cena no jogo
 54204,st54_204,,lido,tem cena no jogo
-54300,st54_300,,lido,tem cena no jogo
-54301,st54_301,,lido,tem cena no jogo
-54400,st54_400,,lido,tem cena no jogo
+54300,st54_300,Antecâmara,lido,tem cena no jogo
+54301,st54_301,Sala do Trono,lido,tem cena no jogo
+54400,st54_400,Profundezas,lido,tem cena no jogo
 54401,st54_401,,lido,tem cena no jogo
 54402,st54_402,,lido,tem cena no jogo
 54403,st54_403,,lido,tem cena no jogo
 54404,st54_404,,lido,tem cena no jogo
-54405,st54_405,,lido,tem cena no jogo
+54405,st54_405,Laboratório Subterrâneo,lido,tem cena no jogo
 54406,st54_406,,lido,tem cena no jogo
 54407,st54_407,,lido,tem cena no jogo
 54850,st54_850,,lido,
 54900,st54_900,,lido,tem cena no jogo
-55100,st55_100,,lido,tem cena no jogo
+55100,st55_100,Galeria de Tiro,lido,tem cena no jogo
 55101,st55_101,,lido,tem cena no jogo
 55102,st55_102,,lido,tem cena no jogo
-55103,st55_103,,lido,tem cena no jogo
-55200,st55_200,,lido,tem cena no jogo
+55103,st55_103,Minas,lido,tem cena no jogo
+55200,st55_200,Alto-forno,lido,tem cena no jogo
 55201,st55_201,,lido,tem cena no jogo
-55202,st55_202,,lido,tem cena no jogo
-55300,st55_300,,lido,tem cena no jogo
+55202,st55_202,Parada,lido,tem cena no jogo
+55300,st55_300,Ninho,lido,tem cena no jogo
 55301,st55_301,,lido,tem cena no jogo
 55302,st55_302,,lido,tem cena no jogo
 55400,st55_400,,lido,tem cena no jogo
@@ -617,25 +617,25 @@ numero,codigo,nome,como,nota
 55435,st55_435,,lido,tem cena no jogo
 55436,st55_436,,lido,tem cena no jogo
 55850,st55_850,,lido,
-55851,st55_851,,lido,
+55851,st55_851,Hidrovia de Gregorio,lido,
 55852,st55_852,,lido,
 55853,st55_853,,lido,
 55854,st55_854,,lido,
 55855,st55_855,,lido,
-55860,st55_860,,lido,
+55860,st55_860,Caverna Grande,lido,
 55900,st55_900,,lido,tem cena no jogo
 56000,st56_000,,lido,tem cena no jogo
 56100,st56_100,,lido,tem cena no jogo
-56101,st56_101,,lido,tem cena no jogo
-56102,st56_102,,lido,tem cena no jogo
+56101,st56_101,Torre do Relógio,lido,tem cena no jogo
+56102,st56_102,Torre do Relógio,lido,tem cena no jogo
 56103,st56_103,,lido,tem cena no jogo
 56104,st56_104,,lido,tem cena no jogo
-56200,st56_200,,lido,tem cena no jogo
-56201,st56_201,,lido,tem cena no jogo
-56300,st56_300,,lido,tem cena no jogo
+56200,st56_200,Capela Ancestral,lido,tem cena no jogo
+56201,st56_201,Capela Ancestral,lido,tem cena no jogo
+56300,st56_300,Doca,lido,tem cena no jogo
 56301,st56_301,,lido,tem cena no jogo
-56302,st56_302,,lido,tem cena no jogo
-56850,st56_850,,lido,
+56302,st56_302,Doca,lido,tem cena no jogo
+56850,st56_850,Caminho da Penitência,lido,
 56851,st56_851,,lido,
 56900,st56_900,,lido,tem cena no jogo
 57101,st57_101,,lido,tem cena no jogo
@@ -654,7 +654,7 @@ numero,codigo,nome,como,nota
 58008,st58_008,,lido,tem cena no jogo
 59000,st59_000,,lido,tem cena no jogo
 59100,st59_100,,lido,tem cena no jogo
-59101,st59_101,,lido,tem cena no jogo
+59101,st59_101,Passagem Subterrânea,lido,tem cena no jogo
 59102,st59_102,,lido,tem cena no jogo
 59103,st59_103,,lido,tem cena no jogo
 59200,st59_200,,lido,tem cena no jogo
@@ -685,7 +685,7 @@ numero,codigo,nome,como,nota
 59850,st59_850,,lido,
 59900,st59_900,,lido,tem cena no jogo
 60000,st60_000,,lido,tem cena no jogo
-60100,st60_100,,lido,tem cena no jogo
+60100,st60_100,Cais,lido,tem cena no jogo
 60101,st60_101,,lido,tem cena no jogo
 60102,st60_102,,lido,tem cena no jogo
 60103,st60_103,,lido,tem cena no jogo
@@ -694,42 +694,42 @@ numero,codigo,nome,como,nota
 60110,st60_110,,lido,tem cena no jogo
 60200,st60_200,,lido,tem cena no jogo
 60201,st60_201,,lido,tem cena no jogo
-60850,st60_850,,lido,
+60850,st60_850,Elevador de Carga,lido,
 60851,st60_851,,lido,
 60852,st60_852,,lido,
-60860,st60_860,,lido,
+60860,st60_860,Linha Defensiva,lido,
 60861,st60_861,,lido,
 60862,st60_862,,lido,
 60863,st60_863,,lido,
 60864,st60_864,,lido,
 60865,st60_865,,lido,
 60866,st60_866,,lido,
-60870,st60_870,,lido,
+60870,st60_870,Despensa do Laboratório,lido,
 60871,st60_871,,lido,
-60872,st60_872,,lido,
-60873,st60_873,,lido,
+60872,st60_872,Laboratório do Âmbar,lido,
+60873,st60_873,Sala de Controle de Comunicações,lido,
 60874,st60_874,,lido,
-60875,st60_875,,lido,
+60875,st60_875,Sala de Monitoramento,lido,
 60880,st60_880,,lido,
-60881,st60_881,,lido,
+60881,st60_881,Testagem Comportamental,lido,
 60900,st60_900,,lido,tem cena no jogo
 60980,st60_980,,lido,tem cena no jogo
 61000,st61_000,,lido,tem cena no jogo
-61100,st61_100,,lido,tem cena no jogo
-61101,st61_101,,lido,tem cena no jogo
+61100,st61_100,Vigilância,lido,tem cena no jogo
+61101,st61_101,Depósito da Instalação 1 / Cela de Detenção,lido,tem cena no jogo
 61102,st61_102,,lido,tem cena no jogo
 61103,st61_103,,lido,tem cena no jogo
 61104,st61_104,,lido,tem cena no jogo
 61105,st61_105,,lido,tem cena no jogo
-61106,st61_106,,lido,tem cena no jogo
+61106,st61_106,Galeria de Tiro,lido,tem cena no jogo
 61107,st61_107,,lido,tem cena no jogo
 61200,st61_200,,lido,tem cena no jogo
 61201,st61_201,,lido,tem cena no jogo
 61202,st61_202,,lido,tem cena no jogo
 61203,st61_203,,lido,tem cena no jogo
-61204,st61_204,,lido,tem cena no jogo
-61300,st61_300,,lido,tem cena no jogo
-61301,st61_301,,lido,tem cena no jogo
+61204,st61_204,Laboratório de Incubação,lido,tem cena no jogo
+61300,st61_300,Sistemas,lido,tem cena no jogo
+61301,st61_301,Freezer / Dissecação,lido,tem cena no jogo
 61302,st61_302,,lido,tem cena no jogo
 61303,st61_303,,lido,tem cena no jogo
 61304,st61_304,,lido,tem cena no jogo
@@ -741,20 +741,20 @@ numero,codigo,nome,como,nota
 61501,st61_501,,lido,tem cena no jogo
 61502,st61_502,,lido,tem cena no jogo
 61503,st61_503,,lido,tem cena no jogo
-61504,st61_504,,lido,tem cena no jogo
+61504,st61_504,Utilidades,lido,tem cena no jogo
 61505,st61_505,,lido,tem cena no jogo
-61850,st61_850,,lido,
+61850,st61_850,Sótão da Instalação 1,lido,
 61851,st61_851,,lido,
 61852,st61_852,,lido,
 61853,st61_853,,lido,
 61900,st61_900,,lido,tem cena no jogo
 62000,st62_000,,lido,tem cena no jogo
-62100,st62_100,,lido,tem cena no jogo
+62100,st62_100,Depósito de Carga,lido,tem cena no jogo
 62200,st62_200,,lido,tem cena no jogo
 62201,st62_201,,lido,tem cena no jogo
 62850,st62_850,,lido,
 62900,st62_900,,lido,tem cena no jogo
-63100,st63_100,,lido,tem cena no jogo
+63100,st63_100,Instalação 2,lido,tem cena no jogo
 63101,st63_101,,lido,tem cena no jogo
 63102,st63_102,,lido,tem cena no jogo
 63103,st63_103,,lido,tem cena no jogo
@@ -762,36 +762,36 @@ numero,codigo,nome,como,nota
 63105,st63_105,,lido,tem cena no jogo
 63106,st63_106,,lido,tem cena no jogo
 63107,st63_107,,lido,tem cena no jogo
-63108,st63_108,,lido,tem cena no jogo
+63108,st63_108,Descarte de Resíduos,lido,tem cena no jogo
 63109,st63_109,,lido,tem cena no jogo
 63900,st63_900,,lido,tem cena no jogo
 64000,st64_000,,lido,tem cena no jogo
 64100,st64_100,,lido,tem cena no jogo
-64101,st64_101,,lido,tem cena no jogo
-64102,st64_102,,lido,tem cena no jogo
+64101,st64_101,Depósito de Âmbar,lido,tem cena no jogo
+64102,st64_102,Acampamento,lido,tem cena no jogo
 64103,st64_103,,lido,tem cena no jogo
 64104,st64_104,,lido,tem cena no jogo
 64200,st64_200,,lido,tem cena no jogo
 64900,st64_900,,lido,tem cena no jogo
 65000,st65_000,,lido,tem cena no jogo
-65100,st65_100,,lido,tem cena no jogo
+65100,st65_100,Ruínas,lido,tem cena no jogo
 65200,st65_200,,lido,tem cena no jogo
 65900,st65_900,,lido,tem cena no jogo
 66000,st66_000,,lido,tem cena no jogo
 66100,st66_100,,lido,tem cena no jogo
-66101,st66_101,,lido,tem cena no jogo
+66101,st66_101,Fortaleza,lido,tem cena no jogo
 66102,st66_102,,lido,tem cena no jogo
-66103,st66_103,,lido,tem cena no jogo
-66104,st66_104,,lido,tem cena no jogo
+66103,st66_103,Portão de Defesa,lido,tem cena no jogo
+66104,st66_104,Ruínas do Penhasco,lido,tem cena no jogo
 66105,st66_105,,lido,tem cena no jogo
 66200,st66_200,,lido,tem cena no jogo
 66900,st66_900,,lido,tem cena no jogo
 67000,st67_000,,lido,tem cena no jogo
-67100,st67_100,,lido,tem cena no jogo
+67100,st67_100,Depósito de Amostras,lido,tem cena no jogo
 67101,st67_101,,lido,tem cena no jogo
 67102,st67_102,,lido,tem cena no jogo
 67103,st67_103,,lido,tem cena no jogo
-67104,st67_104,,lido,tem cena no jogo
+67104,st67_104,Acesso ao Santuário,lido,tem cena no jogo
 67200,st67_200,,lido,tem cena no jogo
 67201,st67_201,,lido,tem cena no jogo
 67300,st67_300,,lido,tem cena no jogo
@@ -801,23 +801,23 @@ numero,codigo,nome,como,nota
 67501,st67_501,,lido,tem cena no jogo
 67900,st67_900,,lido,tem cena no jogo
 68000,st68_000,,lido,tem cena no jogo
-68100,st68_100,,lido,tem cena no jogo
-68101,st68_101,,lido,tem cena no jogo
+68100,st68_100,Santuário,lido,tem cena no jogo
+68101,st68_101,Santuário,lido,tem cena no jogo
 68102,st68_102,,lido,tem cena no jogo
 68103,st68_103,,lido,tem cena no jogo
 68104,st68_104,,lido,tem cena no jogo
-68105,st68_105,,lido,tem cena no jogo
+68105,st68_105,Laboratório do Luis,lido,tem cena no jogo
 68200,st68_200,,lido,tem cena no jogo
 68201,st68_201,,lido,tem cena no jogo
 68202,st68_202,,lido,tem cena no jogo
-68203,st68_203,,lido,tem cena no jogo
+68203,st68_203,Doca de Carga,lido,tem cena no jogo
 68204,st68_204,,lido,tem cena no jogo
 68205,st68_205,,lido,tem cena no jogo
 68206,st68_206,,lido,tem cena no jogo
 68300,st68_300,,lido,tem cena no jogo
 68900,st68_900,,lido,tem cena no jogo
 69100,st69_100,,lido,tem cena no jogo
-69850,st69_850,,lido,
+69850,st69_850,Torre de Guarda,lido,
 69851,st69_851,,lido,
 69900,st69_900,,lido,tem cena no jogo
 71900,st71_900,,lido,

@@ -1,0 +1,893 @@
+numero,codigo,nome,time,muda_de_lado,como,nota
+0,c9509,,6,,lido,
+10000,c0100,,30,,lido,
+10010,c0100,,29,,lido,
+10020,,,13,,lido,não está posto em nenhum mapa lido
+10030,c1000,,30,,lido,
+10031,,,6,,lido,não está posto em nenhum mapa lido
+10032,,,29,,lido,não está posto em nenhum mapa lido
+10033,,,6,,lido,não está posto em nenhum mapa lido
+10035,,,6,,lido,não está posto em nenhum mapa lido
+10040,c1000,,6,,lido,
+10050,c1000,,6,,lido,
+10080,,,30,,lido,não está posto em nenhum mapa lido
+10100,,,6,,lido,não está posto em nenhum mapa lido
+10102,,,26,,lido,não está posto em nenhum mapa lido
+10200,,,6,,lido,não está posto em nenhum mapa lido
+10290,,,6,,lido,não está posto em nenhum mapa lido
+10298,,,6,,lido,não está posto em nenhum mapa lido
+20000,,,6,,lido,não está posto em nenhum mapa lido
+20010,,,29,,lido,não está posto em nenhum mapa lido
+20011,,,29,,lido,não está posto em nenhum mapa lido
+20012,,,29,,lido,não está posto em nenhum mapa lido
+21001,,"Gael, o Cavaleiro Escravo",30,sim,lido,não está posto em nenhum mapa lido
+21006,,"Gael, o Cavaleiro Escravo",30,sim,lido,não está posto em nenhum mapa lido
+21140,,Sir Vilhelm,33,sim,lido,não está posto em nenhum mapa lido
+21200,,"Dunnel, o Piromante Lívido",32,,lido,não está posto em nenhum mapa lido
+21300,,,6,,lido,não está posto em nenhum mapa lido
+21440,,"Lapp, o Amnésico",16,sim,lido,não está posto em nenhum mapa lido
+21540,,"Shira, a Cavaleira de Filianore",6,sim,lido,não está posto em nenhum mapa lido
+21640,,,16,,lido,não está posto em nenhum mapa lido
+21700,,,6,,lido,não está posto em nenhum mapa lido
+21710,,,6,,lido,não está posto em nenhum mapa lido
+21940,,"Zoey, a Piromante do Deserto",6,,lido,não está posto em nenhum mapa lido
+22140,,"Ledo, o Cavaleiro de Prata",16,,lido,não está posto em nenhum mapa lido
+22240,,Protetora dos Desprezados,16,,lido,não está posto em nenhum mapa lido
+22340,,Cavaleiro Lamentador,16,,lido,não está posto em nenhum mapa lido
+24700,c0000,,6,,lido,
+25203,c0000,Sirris dos Reinos do Sol Ausente,6,sim,lido,
+25204,c0000,Sirris dos Reinos do Sol Ausente,27,sim,lido,
+25802,c0000,Eygon de Carim,6,sim,lido,
+26005,c0000,Anri de Astora,6,sim,lido,
+26009,c0000,Anri de Astora,6,sim,lido,
+26302,c0000,"Horace, o Silenciado",6,sim,lido,
+27300,c0000,,6,,lido,
+27440,c0000,"Heysel, o Dedo Amarelo",16,sim,lido,
+27441,c0000,"Heysel, o Dedo Amarelo",16,sim,lido,
+27500,c0000,,6,,lido,
+27701,c0000,"Hodrick, o Cavaleiro Sagrado",32,sim,lido,
+27720,c0000,"Hodrick, o Cavaleiro Sagrado",31,sim,lido,
+27721,c0000,"Hodrick, o Cavaleiro Sagrado",30,sim,lido,
+27740,c0000,"Hodrick, o Cavaleiro Sagrado",32,sim,lido,
+27890,c0000,Sombra Pálida de Londor,16,sim,lido,
+27891,c0000,Sombra Pálida de Londor,16,sim,lido,
+27900,c0000,,6,,lido,
+28000,c0000,,6,,lido,
+28040,c0000,Filha do Cristal Kriemhild,16,,lido,
+28100,c0000,,6,,lido,
+28200,c0000,,6,,lido,
+28300,c0000,,6,,lido,
+28400,c0000,,6,,lido,
+28600,c0000,,6,,lido,
+28700,c1000,,6,,lido,
+28800,c1000,,6,,lido,
+28900,c1000,,6,,lido,
+29000,c0000,,6,,lido,
+29100,c0000,,6,,lido,
+29200,c0000,"Tsorig, o Matador de Cavaleiros",6,sim,lido,
+29240,c0000,"Tsorig, o Matador de Cavaleiros",16,sim,lido,
+29241,,"Tsorig, o Matador de Cavaleiros",16,sim,lido,não está posto em nenhum mapa lido
+29340,c0000,"Creighton, o Andarilho",16,,lido,
+29341,c0000,"Creighton, o Andarilho",16,,lido,
+29440,c0000,"Alva, buscador de rejeitados",16,,lido,
+29540,c0000,"Kirk, o Dedo Médio",16,,lido,
+29900,c1000,Altar da Luz Solar,30,,lido,
+29910,c1000,Altar Sacrificial,30,,lido,
+29920,c1000,Velho Lobo de Farron,30,,lido,
+29930,c1000,Arquidiácono MacDonnel,30,,lido,
+29940,c1000,"Velka, a Deusa do Pecado",30,,lido,
+29950,,Monumento da Lança Divina,30,,lido,não está posto em nenhum mapa lido
+29960,,Monumento da Purificação,30,,lido,não está posto em nenhum mapa lido
+107000,,,6,,lido,não está posto em nenhum mapa lido
+107001,c1070,,6,,lido,
+107002,c1070,,6,,lido,
+107003,c1070,,6,,lido,
+107006,,,6,,lido,não está posto em nenhum mapa lido
+107007,c1070,,6,,lido,
+107008,c1070,,6,,lido,
+107009,,,6,,lido,não está posto em nenhum mapa lido
+107010,c1070,,6,,lido,
+107011,c1070,,6,,lido,
+107012,c1070,,6,,lido,
+107013,c1070,,6,,lido,
+107014,c1070,,6,,lido,
+107015,c1070,,6,,lido,
+107016,,,6,,lido,não está posto em nenhum mapa lido
+107017,c1070,,6,,lido,
+107020,c1070,,6,,lido,
+107100,c1070,,6,,lido,
+107101,,,6,,lido,não está posto em nenhum mapa lido
+107102,c1070,,6,,lido,
+107110,,,6,,lido,não está posto em nenhum mapa lido
+107111,c1070,,6,,lido,
+107112,c1070,,6,,lido,
+107201,c1070,,6,,lido,
+107202,,,6,,lido,não está posto em nenhum mapa lido
+107203,,,6,,lido,não está posto em nenhum mapa lido
+107206,,,6,,lido,não está posto em nenhum mapa lido
+107207,,,6,,lido,não está posto em nenhum mapa lido
+107208,,,6,,lido,não está posto em nenhum mapa lido
+107209,,,6,,lido,não está posto em nenhum mapa lido
+107213,,,6,,lido,não está posto em nenhum mapa lido
+107214,,,6,,lido,não está posto em nenhum mapa lido
+107215,,,6,,lido,não está posto em nenhum mapa lido
+107216,,,6,,lido,não está posto em nenhum mapa lido
+107301,,,6,,lido,não está posto em nenhum mapa lido
+107302,,,6,,lido,não está posto em nenhum mapa lido
+107313,,,6,,lido,não está posto em nenhum mapa lido
+107314,,,6,,lido,não está posto em nenhum mapa lido
+109000,c1090,,7,,lido,
+109001,c1090,,7,,lido,
+109100,c1090,,7,,lido,
+109110,c1090,,7,,lido,
+109200,c1090,,7,,lido,
+109300,,,7,,lido,não está posto em nenhum mapa lido
+110000,c1100,,6,,lido,
+110001,c1100,,6,,lido,
+110010,c1100,,6,,lido,
+110011,c1100,,6,,lido,
+110012,c1100,,6,,lido,
+110013,c1100,,6,,lido,
+110020,c1100,,6,,lido,
+110021,c1100,,6,,lido,
+110030,c1100,,6,,lido,
+110040,c1200,,6,,lido,
+110050,c1200,,6,,lido,
+110070,c1100,,6,,lido,
+110080,c1100,,6,,lido,
+110090,c1100,,15,,lido,
+110099,c1100,,15,,lido,
+110100,c1101,,6,,lido,
+110110,c1100,,6,,lido,
+110111,c1100,,6,,lido,
+110112,c1100,,6,,lido,
+110113,c1100,,6,,lido,
+110120,c1101,,6,,lido,
+110130,c1100,,6,,lido,
+110140,c1101,,6,,lido,
+110150,c1101,,6,,lido,
+110170,,,6,,lido,não está posto em nenhum mapa lido
+110180,c1101,,6,,lido,
+110200,c1102,,6,,lido,
+110210,,,6,,lido,não está posto em nenhum mapa lido
+110211,,,6,,lido,não está posto em nenhum mapa lido
+110212,,,6,,lido,não está posto em nenhum mapa lido
+110213,,,6,,lido,não está posto em nenhum mapa lido
+110220,c1102,,6,,lido,
+110230,,,6,,lido,não está posto em nenhum mapa lido
+110240,c1102,,6,,lido,
+110250,c1102,,6,,lido,
+110270,,,6,,lido,não está posto em nenhum mapa lido
+110280,,,6,,lido,não está posto em nenhum mapa lido
+110300,,,6,,lido,não está posto em nenhum mapa lido
+110301,,,6,,lido,não está posto em nenhum mapa lido
+110400,c1100,,6,,lido,
+110410,,,6,,lido,não está posto em nenhum mapa lido
+110420,,,6,,lido,não está posto em nenhum mapa lido
+110430,c1100,,6,,lido,
+110440,c1100,,6,,lido,
+110450,c1100,,6,,lido,
+110470,,,6,,lido,não está posto em nenhum mapa lido
+110480,c1100,,6,,lido,
+110500,c1105,,6,,lido,
+110510,c1105,,6,,lido,
+110600,c1106,,6,,lido,
+110610,c1106,,6,,lido,
+110700,,,6,,lido,não está posto em nenhum mapa lido
+110710,,,6,,lido,não está posto em nenhum mapa lido
+113000,c1130,,6,,lido,
+113050,c1130,,6,,lido,
+113060,,,6,,lido,não está posto em nenhum mapa lido
+117000,c1170,,6,,lido,
+117001,,,6,,lido,não está posto em nenhum mapa lido
+117010,c1170,,6,,lido,
+117011,c1170,,6,,lido,
+117012,c1170,,6,,lido,
+117013,c1170,,6,,lido,
+117014,,,6,,lido,não está posto em nenhum mapa lido
+117015,c1170,,6,,lido,
+117020,c1170,,6,,lido,
+117021,,,6,,lido,não está posto em nenhum mapa lido
+117100,,,6,,lido,não está posto em nenhum mapa lido
+117101,,,6,,lido,não está posto em nenhum mapa lido
+117110,,,6,,lido,não está posto em nenhum mapa lido
+117111,,,6,,lido,não está posto em nenhum mapa lido
+117112,,,6,,lido,não está posto em nenhum mapa lido
+117113,,,6,,lido,não está posto em nenhum mapa lido
+117114,,,6,,lido,não está posto em nenhum mapa lido
+117120,,,6,,lido,não está posto em nenhum mapa lido
+117121,,,6,,lido,não está posto em nenhum mapa lido
+117122,,,6,,lido,não está posto em nenhum mapa lido
+118000,c1180,,6,,lido,
+118001,c1180,,6,,lido,
+118010,c1180,,6,,lido,
+118011,,,6,,lido,não está posto em nenhum mapa lido
+118012,c1180,,6,,lido,
+118100,c1180,,6,,lido,
+118101,,,6,,lido,não está posto em nenhum mapa lido
+118110,c1180,,6,,lido,
+118111,,,6,,lido,não está posto em nenhum mapa lido
+118112,,,6,,lido,não está posto em nenhum mapa lido
+119000,c1190,,6,,lido,
+119010,c1190,,6,,lido,
+119020,c1190,,6,,lido,
+119100,c1190,,6,,lido,
+119110,c1190,,6,,lido,
+119111,c1190,,6,,lido,
+120000,c1200,,6,,lido,
+120010,c1200,,6,,lido,
+120020,c1200,,6,,lido,
+120100,c1200,,6,,lido,
+120110,c1200,,6,,lido,
+120120,c1200,,6,,lido,
+120200,c1200,,6,,lido,
+120210,c1200,,6,,lido,
+120220,c1200,,6,,lido,
+120300,c1200,,6,,lido,
+120310,c1200,,6,,lido,
+120500,,,6,,lido,não está posto em nenhum mapa lido
+120501,,,6,,lido,não está posto em nenhum mapa lido
+120510,,,6,,lido,não está posto em nenhum mapa lido
+120511,,,6,,lido,não está posto em nenhum mapa lido
+120520,,,6,,lido,não está posto em nenhum mapa lido
+120521,,,6,,lido,não está posto em nenhum mapa lido
+120522,,,6,,lido,não está posto em nenhum mapa lido
+121000,c1210,,6,,lido,
+121001,c1210,,6,,lido,
+121009,c1210,,6,,lido,
+121010,c1210,,6,,lido,
+121011,,,6,,lido,não está posto em nenhum mapa lido
+121019,c1210,,6,,lido,
+121020,c1210,,6,,lido,
+121021,,,6,,lido,não está posto em nenhum mapa lido
+121029,c1210,,6,,lido,
+121030,c1210,,6,,lido,
+121040,c1210,,6,,lido,
+121100,c1211,,6,,lido,
+121110,c1211,,6,,lido,
+121120,c1211,,6,,lido,
+121130,c1211,,6,,lido,
+121140,c1211,,6,,lido,
+122000,c1220,,6,,lido,
+122010,c1220,,6,,lido,
+122100,c1220,,6,,lido,
+122110,,,6,,lido,não está posto em nenhum mapa lido
+123000,c1230,,6,,lido,
+123010,,,6,,lido,não está posto em nenhum mapa lido
+123090,c1230,,29,,lido,
+123100,c1230,,6,,lido,
+123200,c1230,,6,,lido,
+123300,c1230,,6,,lido,
+124000,c1240,,6,,lido,
+124009,c1240,,6,,lido,
+124010,c1240,,6,,lido,
+124011,c1240,,6,,lido,
+124018,,,6,,lido,não está posto em nenhum mapa lido
+124019,c1240,,6,,lido,
+124020,c1240,,6,,lido,
+124029,c1240,,6,,lido,
+124030,c1240,,6,,lido,
+124039,c1240,,6,,lido,
+124040,c1240,,6,,lido,
+124049,c1240,,6,,lido,
+124100,c1241,,6,,lido,
+124110,c1241,,6,,lido,
+124111,,,6,,lido,não está posto em nenhum mapa lido
+124120,c1241,,6,,lido,
+124130,c1241,,6,,lido,
+124140,,,6,,lido,não está posto em nenhum mapa lido
+124150,c1241,,6,,lido,
+125000,c1250,,33,,lido,
+125100,c1250,,33,,lido,
+126000,c1260,,6,,lido,
+126001,c1260,,6,,lido,
+126010,c1260,,6,,lido,
+126101,c1260,,6,,lido,
+128000,c1280,,6,,lido,
+128003,,,6,,lido,não está posto em nenhum mapa lido
+128004,c1282,,6,,lido,
+128010,c1280,,6,,lido,
+128013,,,6,,lido,não está posto em nenhum mapa lido
+128100,c1281,,6,,lido,
+128101,c1281,,6,,lido,
+128110,c1281,,6,,lido,
+128111,c1281,,6,,lido,
+128120,c1281,,6,,lido,
+128121,c1281,,6,,lido,
+128201,c1281,,6,,lido,
+128203,c1282,,6,,lido,
+128211,c1281,,6,,lido,
+128213,c1282,,6,,lido,
+128221,c1281,,6,,lido,
+128223,c1282,,6,,lido,
+128300,,,6,,lido,não está posto em nenhum mapa lido
+128310,,,6,,lido,não está posto em nenhum mapa lido
+128311,,,6,,lido,não está posto em nenhum mapa lido
+128312,,,6,,lido,não está posto em nenhum mapa lido
+128321,,,6,,lido,não está posto em nenhum mapa lido
+129000,c1290,,6,,lido,
+129100,c1290,,6,,lido,
+129110,c1290,,6,,lido,
+129400,,,6,,lido,não está posto em nenhum mapa lido
+129410,,,6,,lido,não está posto em nenhum mapa lido
+129500,c1290,,6,,lido,
+129510,c1290,,6,,lido,
+130010,c1300,,6,,lido,
+130020,c1300,,6,,lido,
+130110,c1300,,29,,lido,
+130120,c1300,,29,,lido,
+130610,c1300,,6,,lido,
+130620,,,6,,lido,não está posto em nenhum mapa lido
+130710,,,6,,lido,não está posto em nenhum mapa lido
+130711,,,6,,lido,não está posto em nenhum mapa lido
+130720,,,6,,lido,não está posto em nenhum mapa lido
+130721,,,6,,lido,não está posto em nenhum mapa lido
+131000,c1310,,6,,lido,
+131001,,,6,,lido,não está posto em nenhum mapa lido
+131100,c1310,,6,,lido,
+131200,c1310,,6,,lido,
+132100,c1321,,6,,lido,
+134000,c1340,,6,,lido,
+134010,c1340,,6,,lido,
+135000,c1350,,6,,lido,
+135001,c1350,,6,,lido,
+135002,c1350,,6,,lido,
+135005,c1350,,6,,lido,
+135006,c1350,,6,,lido,
+135007,c1350,,6,,lido,
+135010,c1350,,6,,lido,
+135011,,,6,,lido,não está posto em nenhum mapa lido
+135012,,,6,,lido,não está posto em nenhum mapa lido
+135020,c1350,,6,,lido,
+135021,,,6,,lido,não está posto em nenhum mapa lido
+135022,,,6,,lido,não está posto em nenhum mapa lido
+135030,c1350,,6,,lido,
+135031,c1350,,6,,lido,
+135032,c1350,,6,,lido,
+135035,c1350,,6,,lido,
+136000,c1360,,6,,lido,
+136001,c1360,,6,,lido,
+136002,c1360,,6,,lido,
+136100,c1360,,24,,lido,
+137000,c1370,,6,,lido,
+137001,c1370,,6,,lido,
+137002,,,6,,lido,não está posto em nenhum mapa lido
+137003,c1370,,6,,lido,
+137004,c1370,,6,,lido,
+138000,c1380,,6,,lido,
+139000,c1390,,6,,lido,
+139010,c1390,,6,,lido,
+139020,c1390,,6,,lido,
+139030,c1390,,6,,lido,
+139050,c1390,,6,,lido,
+139100,c1391,,6,,lido,
+139110,c1391,,6,,lido,
+141000,c1410,,6,,lido,
+141001,c1410,,6,,lido,
+141010,c1410,,6,,lido,
+141011,,,6,,lido,não está posto em nenhum mapa lido
+141020,c1410,,6,,lido,
+141021,,,6,,lido,não está posto em nenhum mapa lido
+141030,c1410,,6,,lido,
+141031,,,6,,lido,não está posto em nenhum mapa lido
+141100,c1410,,6,,lido,
+141101,c1410,,6,,lido,
+141120,c1410,,6,,lido,
+143000,c1430,,6,,lido,
+143010,,,6,,lido,não está posto em nenhum mapa lido
+143020,c1430,,6,,lido,
+143030,c1430,,6,,lido,
+143040,c1430,,6,,lido,
+143050,,,6,,lido,não está posto em nenhum mapa lido
+143060,,,6,,lido,não está posto em nenhum mapa lido
+143100,c1430,,6,,lido,
+143110,,,6,,lido,não está posto em nenhum mapa lido
+143120,c1430,,6,,lido,
+143130,c1430,,6,,lido,
+143140,,,6,,lido,não está posto em nenhum mapa lido
+143150,,,6,,lido,não está posto em nenhum mapa lido
+143160,c1430,,6,,lido,
+143170,,,6,,lido,não está posto em nenhum mapa lido
+144000,c1440,,6,,lido,
+144001,c1440,,6,,lido,
+144002,,,6,,lido,não está posto em nenhum mapa lido
+144010,c1440,,6,,lido,
+144011,,,6,,lido,não está posto em nenhum mapa lido
+144012,,,6,,lido,não está posto em nenhum mapa lido
+144020,c1440,,6,,lido,
+144021,c1440,,6,,lido,
+144022,,,6,,lido,não está posto em nenhum mapa lido
+144030,,,6,,lido,não está posto em nenhum mapa lido
+144031,,,6,,lido,não está posto em nenhum mapa lido
+144032,,,6,,lido,não está posto em nenhum mapa lido
+144040,c1440,,6,,lido,
+144041,c1440,,6,,lido,
+144042,,,6,,lido,não está posto em nenhum mapa lido
+144050,,,6,,lido,não está posto em nenhum mapa lido
+144051,,,6,,lido,não está posto em nenhum mapa lido
+144052,,,6,,lido,não está posto em nenhum mapa lido
+144060,c1440,,6,,lido,
+144061,,,6,,lido,não está posto em nenhum mapa lido
+144062,,,6,,lido,não está posto em nenhum mapa lido
+144070,c1440,,6,,lido,
+144071,c1440,,6,,lido,
+144072,c1440,,6,,lido,
+144100,,,6,,lido,não está posto em nenhum mapa lido
+144101,,,6,,lido,não está posto em nenhum mapa lido
+144102,c1441,,6,,lido,
+144110,,,6,,lido,não está posto em nenhum mapa lido
+144111,,,6,,lido,não está posto em nenhum mapa lido
+144112,c1441,,6,,lido,
+144120,,,6,,lido,não está posto em nenhum mapa lido
+144121,,,6,,lido,não está posto em nenhum mapa lido
+144122,c1441,,6,,lido,
+144130,,,6,,lido,não está posto em nenhum mapa lido
+144131,,,6,,lido,não está posto em nenhum mapa lido
+144132,,,6,,lido,não está posto em nenhum mapa lido
+144140,,,6,,lido,não está posto em nenhum mapa lido
+144141,,,6,,lido,não está posto em nenhum mapa lido
+144142,,,6,,lido,não está posto em nenhum mapa lido
+144150,,,6,,lido,não está posto em nenhum mapa lido
+144151,,,6,,lido,não está posto em nenhum mapa lido
+144152,c1441,,6,,lido,
+144160,,,6,,lido,não está posto em nenhum mapa lido
+144161,,,6,,lido,não está posto em nenhum mapa lido
+144162,,,6,,lido,não está posto em nenhum mapa lido
+144200,c1442,,6,,lido,
+144201,,,6,,lido,não está posto em nenhum mapa lido
+144202,,,6,,lido,não está posto em nenhum mapa lido
+144203,,,6,,lido,não está posto em nenhum mapa lido
+144300,c1442,,6,,lido,
+144301,,,6,,lido,não está posto em nenhum mapa lido
+144302,,,6,,lido,não está posto em nenhum mapa lido
+144303,,,6,,lido,não está posto em nenhum mapa lido
+144500,c1445,,6,,lido,
+144510,c1445,,6,,lido,
+144600,,,6,,lido,não está posto em nenhum mapa lido
+144610,c1446,,6,,lido,
+144620,c1446,,6,,lido,
+147000,c1470,,6,,lido,
+147001,c1470,,6,,lido,
+147100,c1470,,6,,lido,
+148000,c1480,,30,,lido,
+149000,c1490,,30,,lido,
+202000,c2020,,6,,lido,
+202001,c2020,,6,,lido,
+202002,,,6,,lido,não está posto em nenhum mapa lido
+202010,c2020,,6,,lido,
+202020,c2020,,6,,lido,
+202021,,,6,,lido,não está posto em nenhum mapa lido
+202022,,,6,,lido,não está posto em nenhum mapa lido
+202030,,,6,,lido,não está posto em nenhum mapa lido
+202031,c2020,,6,,lido,
+202032,c2020,,6,,lido,
+202040,c2021,,6,,lido,
+202100,c2021,,6,,lido,
+202110,c2021,,6,,lido,
+202120,,,6,,lido,não está posto em nenhum mapa lido
+202210,,,6,,lido,não está posto em nenhum mapa lido
+202300,c2021,,6,,lido,
+202400,,,6,,lido,não está posto em nenhum mapa lido
+203000,c2030,,6,,lido,
+203001,c2030,,6,,lido,
+203010,c2030,,6,,lido,
+204000,c2040,,33,,lido,
+204001,c2040,,33,,lido,
+206000,c2060,,6,,lido,
+206100,c2060,,6,,lido,
+207000,c2070,,6,,lido,
+207001,,,6,,lido,não está posto em nenhum mapa lido
+207010,c2070,,6,,lido,
+207011,,,6,,lido,não está posto em nenhum mapa lido
+207020,c2070,,6,,lido,
+207021,,,6,,lido,não está posto em nenhum mapa lido
+208000,c2080,,6,,lido,
+208100,,,6,,lido,não está posto em nenhum mapa lido
+210000,c2100,,6,,lido,
+210100,c2100,,6,,lido,
+210200,,,6,,lido,não está posto em nenhum mapa lido
+211000,c2110,,6,,lido,
+211100,c2110,,6,,lido,
+211200,,,6,,lido,não está posto em nenhum mapa lido
+211300,c2110,,6,,lido,
+212000,c2120,,6,,lido,
+212100,c2120,,6,,lido,
+212110,c2120,,6,,lido,
+212200,c2120,,6,,lido,
+212300,c2120,,6,,lido,
+212301,c2120,,6,,lido,
+212302,c2120,,6,,lido,
+212303,c2120,,6,,lido,
+212304,c2120,,6,,lido,
+212305,c2120,,6,,lido,
+212310,c2120,,6,,lido,
+212400,c2120,,6,,lido,
+212410,,,6,,lido,não está posto em nenhum mapa lido
+212500,c2120,,6,,lido,
+212600,,,6,,lido,não está posto em nenhum mapa lido
+213000,c2130,,6,,lido,
+213099,,,6,,lido,não está posto em nenhum mapa lido
+213100,c2131,,6,,lido,
+213110,c2131,,6,,lido,
+213200,c2132,,6,,lido,
+214000,c2140,,6,,lido,
+214100,c2140,,6,,lido,
+214200,c2140,,6,,lido,
+215000,c2150,,6,,lido,
+215010,,,6,,lido,não está posto em nenhum mapa lido
+215100,c2150,,6,,lido,
+215200,c2150,,6,,lido,
+215300,c2150,,6,,lido,
+215400,c2150,,6,,lido,
+215500,c2150,,6,,lido,
+215600,c2150,,6,,lido,
+215700,c2150,,6,,lido,
+215701,c2150,,6,,lido,
+215750,c2150,,6,,lido,
+215800,c2150,,6,,lido,
+215900,c2150,,6,,lido,
+215920,c2150,,6,,lido,
+215950,c2150,,6,,lido,
+215960,,,6,,lido,não está posto em nenhum mapa lido
+215970,,,6,,lido,não está posto em nenhum mapa lido
+215980,,,6,,lido,não está posto em nenhum mapa lido
+218000,c2180,,6,,lido,
+218001,c2180,,6,,lido,
+218010,c2180,,6,,lido,
+218011,c2180,,6,,lido,
+218100,,,6,,lido,não está posto em nenhum mapa lido
+218110,c2180,,6,,lido,
+219000,c2190,,6,,lido,
+219010,c2190,,6,,lido,
+219100,c2191,,6,,lido,
+219110,c2191,,6,,lido,
+219111,c2191,,6,,lido,
+221000,c2210,,6,,lido,
+221001,,,6,,lido,não está posto em nenhum mapa lido
+221010,,,6,,lido,não está posto em nenhum mapa lido
+221011,,,6,,lido,não está posto em nenhum mapa lido
+221020,c2210,,6,,lido,
+221100,c2210,,6,,lido,
+221101,,,6,,lido,não está posto em nenhum mapa lido
+221110,c2210,,6,,lido,
+221111,,,6,,lido,não está posto em nenhum mapa lido
+221120,c2210,,6,,lido,
+221200,c2210,,6,,lido,
+221201,,,6,,lido,não está posto em nenhum mapa lido
+221210,c2210,,6,,lido,
+221211,,,6,,lido,não está posto em nenhum mapa lido
+221215,c2210,,6,,lido,
+221220,c2210,,6,,lido,
+221221,,,6,,lido,não está posto em nenhum mapa lido
+221300,,,6,,lido,não está posto em nenhum mapa lido
+221301,,,6,,lido,não está posto em nenhum mapa lido
+221310,c2210,,6,,lido,
+221311,,,6,,lido,não está posto em nenhum mapa lido
+221320,c2210,,6,,lido,
+221400,c2210,,6,,lido,
+221500,,,6,,lido,não está posto em nenhum mapa lido
+221501,,,26,,lido,não está posto em nenhum mapa lido
+223000,c2230,,6,,lido,
+223001,,,6,,lido,não está posto em nenhum mapa lido
+223010,c2230,,6,,lido,
+223011,,,6,,lido,não está posto em nenhum mapa lido
+225000,c2250,,6,,lido,
+225010,c2250,,6,,lido,
+226000,c2260,,14,,lido,
+227000,c2270,,33,,lido,
+227001,c2270,,33,,lido,
+227010,,,33,,lido,não está posto em nenhum mapa lido
+227011,c2270,,33,,lido,
+227020,c2270,,33,,lido,
+227100,c2271,,6,,lido,
+227120,c2271,,6,,lido,
+228000,c2280,,6,,lido,
+228100,c2280,,6,,lido,
+228200,c2280,,6,,lido,
+229000,c2290,,6,,lido,
+229001,c2290,,6,,lido,
+229100,,,6,,lido,não está posto em nenhum mapa lido
+229101,,,6,,lido,não está posto em nenhum mapa lido
+302000,c3020,,33,,lido,
+302010,,,33,,lido,não está posto em nenhum mapa lido
+302020,c3020,,7,,lido,
+302100,c3021,,7,,lido,
+302101,c3021,,7,,lido,
+302198,c3021,,7,,lido,
+304010,,,6,,lido,não está posto em nenhum mapa lido
+307000,c3070,,6,,lido,
+307100,c3071,,6,,lido,
+307101,c3071,,6,,lido,
+308000,c3080,,6,,lido,
+309000,c3090,,6,,lido,
+309010,c3090,,26,,lido,
+309100,c3090,,6,,lido,
+310000,c3100,,7,,lido,
+310200,c3100,,7,,lido,
+310320,,,7,,lido,não está posto em nenhum mapa lido
+310400,c3100,,7,,lido,
+310500,c3100,,7,,lido,
+310600,c3100,,33,,lido,
+310610,c3100,,33,,lido,
+311000,c3110,,7,,lido,
+311100,c3110,,7,,lido,
+311200,,,7,,lido,não está posto em nenhum mapa lido
+312000,c3120,,6,,lido,
+312001,c3120,,6,,lido,
+312002,c3120,,6,,lido,
+316010,,,6,,lido,não está posto em nenhum mapa lido
+317000,c3170,,6,,lido,
+317100,,,6,,lido,não está posto em nenhum mapa lido
+317101,c3170,,24,,lido,
+317102,c3170,,24,,lido,
+321000,c3210,,6,,lido,
+321100,,,6,,lido,não está posto em nenhum mapa lido
+322000,c3220,,6,,lido,
+323000,c3230,,6,,lido,
+502000,,,6,,lido,não está posto em nenhum mapa lido
+502001,,,6,,lido,não está posto em nenhum mapa lido
+502002,,,6,,lido,não está posto em nenhum mapa lido
+502090,,,6,,lido,não está posto em nenhum mapa lido
+502091,,,6,,lido,não está posto em nenhum mapa lido
+502100,,,6,,lido,não está posto em nenhum mapa lido
+502200,,,6,,lido,não está posto em nenhum mapa lido
+502201,,,6,,lido,não está posto em nenhum mapa lido
+502202,,,6,,lido,não está posto em nenhum mapa lido
+502203,,,6,,lido,não está posto em nenhum mapa lido
+520000,c5200,,7,,lido,
+520001,c5200,,0,,lido,
+600000,,,6,,lido,não está posto em nenhum mapa lido
+600001,,,6,,lido,não está posto em nenhum mapa lido
+600002,,,6,,lido,não está posto em nenhum mapa lido
+600003,,,6,,lido,não está posto em nenhum mapa lido
+600005,,,6,,lido,não está posto em nenhum mapa lido
+600010,,,6,,lido,não está posto em nenhum mapa lido
+600011,,,6,,lido,não está posto em nenhum mapa lido
+600015,,,6,,lido,não está posto em nenhum mapa lido
+600020,,,6,,lido,não está posto em nenhum mapa lido
+600021,,,6,,lido,não está posto em nenhum mapa lido
+600025,,,6,,lido,não está posto em nenhum mapa lido
+600030,,,6,,lido,não está posto em nenhum mapa lido
+600031,,,6,,lido,não está posto em nenhum mapa lido
+600035,,,6,,lido,não está posto em nenhum mapa lido
+601000,,,26,,lido,não está posto em nenhum mapa lido
+601001,,,6,,lido,não está posto em nenhum mapa lido
+602000,,,6,,lido,não está posto em nenhum mapa lido
+602001,,,6,,lido,não está posto em nenhum mapa lido
+602002,,,26,,lido,não está posto em nenhum mapa lido
+603000,,,6,,lido,não está posto em nenhum mapa lido
+603001,,,6,,lido,não está posto em nenhum mapa lido
+604000,,,6,,lido,não está posto em nenhum mapa lido
+604001,,,6,,lido,não está posto em nenhum mapa lido
+604002,,,6,,lido,não está posto em nenhum mapa lido
+604003,,,6,,lido,não está posto em nenhum mapa lido
+604010,,,6,,lido,não está posto em nenhum mapa lido
+604011,,,6,,lido,não está posto em nenhum mapa lido
+604012,,,6,,lido,não está posto em nenhum mapa lido
+604020,,,6,,lido,não está posto em nenhum mapa lido
+604021,,,6,,lido,não está posto em nenhum mapa lido
+604022,,,6,,lido,não está posto em nenhum mapa lido
+604040,,,6,,lido,não está posto em nenhum mapa lido
+604050,,,6,,lido,não está posto em nenhum mapa lido
+604051,,,6,,lido,não está posto em nenhum mapa lido
+604052,,,6,,lido,não está posto em nenhum mapa lido
+604060,,,6,,lido,não está posto em nenhum mapa lido
+604061,,,6,,lido,não está posto em nenhum mapa lido
+604062,,,6,,lido,não está posto em nenhum mapa lido
+604070,,,6,,lido,não está posto em nenhum mapa lido
+604071,,,6,,lido,não está posto em nenhum mapa lido
+604072,,,6,,lido,não está posto em nenhum mapa lido
+605000,,,6,,lido,não está posto em nenhum mapa lido
+605001,,,6,,lido,não está posto em nenhum mapa lido
+605002,,,6,,lido,não está posto em nenhum mapa lido
+605003,,,6,,lido,não está posto em nenhum mapa lido
+605010,,,6,,lido,não está posto em nenhum mapa lido
+605011,,,6,,lido,não está posto em nenhum mapa lido
+605012,,,6,,lido,não está posto em nenhum mapa lido
+605020,,,6,,lido,não está posto em nenhum mapa lido
+605021,,,6,,lido,não está posto em nenhum mapa lido
+605022,,,6,,lido,não está posto em nenhum mapa lido
+605030,,,6,,lido,não está posto em nenhum mapa lido
+605040,,,6,,lido,não está posto em nenhum mapa lido
+605050,,,6,,lido,não está posto em nenhum mapa lido
+605051,,,6,,lido,não está posto em nenhum mapa lido
+605052,,,6,,lido,não está posto em nenhum mapa lido
+605060,,,6,,lido,não está posto em nenhum mapa lido
+605061,,,6,,lido,não está posto em nenhum mapa lido
+605062,,,6,,lido,não está posto em nenhum mapa lido
+605070,,,6,,lido,não está posto em nenhum mapa lido
+605071,,,6,,lido,não está posto em nenhum mapa lido
+605072,,,6,,lido,não está posto em nenhum mapa lido
+606000,,,6,,lido,não está posto em nenhum mapa lido
+606001,,,6,,lido,não está posto em nenhum mapa lido
+606002,,,6,,lido,não está posto em nenhum mapa lido
+606005,,,6,,lido,não está posto em nenhum mapa lido
+606006,,,6,,lido,não está posto em nenhum mapa lido
+606007,,,6,,lido,não está posto em nenhum mapa lido
+606010,,,26,,lido,não está posto em nenhum mapa lido
+607000,,,33,,lido,não está posto em nenhum mapa lido
+607001,,,33,,lido,não está posto em nenhum mapa lido
+607010,,,33,,lido,não está posto em nenhum mapa lido
+608000,,,6,,lido,não está posto em nenhum mapa lido
+608001,,,6,,lido,não está posto em nenhum mapa lido
+608005,,,6,,lido,não está posto em nenhum mapa lido
+608006,,,6,,lido,não está posto em nenhum mapa lido
+608008,,,6,,lido,não está posto em nenhum mapa lido
+608009,,,6,,lido,não está posto em nenhum mapa lido
+608010,,,6,,lido,não está posto em nenhum mapa lido
+608011,,,6,,lido,não está posto em nenhum mapa lido
+608020,,,26,,lido,não está posto em nenhum mapa lido
+608030,,,6,,lido,não está posto em nenhum mapa lido
+608100,,,6,,lido,não está posto em nenhum mapa lido
+608101,,,6,,lido,não está posto em nenhum mapa lido
+608105,,,6,,lido,não está posto em nenhum mapa lido
+608110,,,6,,lido,não está posto em nenhum mapa lido
+608111,,,6,,lido,não está posto em nenhum mapa lido
+609000,,,6,,lido,não está posto em nenhum mapa lido
+609001,,,6,,lido,não está posto em nenhum mapa lido
+609002,,,6,,lido,não está posto em nenhum mapa lido
+610000,,,6,,lido,não está posto em nenhum mapa lido
+610010,,,6,,lido,não está posto em nenhum mapa lido
+610015,,,6,,lido,não está posto em nenhum mapa lido
+610020,,,6,,lido,não está posto em nenhum mapa lido
+610025,,,6,,lido,não está posto em nenhum mapa lido
+610030,,,6,,lido,não está posto em nenhum mapa lido
+610031,,,6,,lido,não está posto em nenhum mapa lido
+610032,,,6,,lido,não está posto em nenhum mapa lido
+610034,,,6,,lido,não está posto em nenhum mapa lido
+610035,,,6,,lido,não está posto em nenhum mapa lido
+610036,,,6,,lido,não está posto em nenhum mapa lido
+610040,,,6,,lido,não está posto em nenhum mapa lido
+610041,,,6,,lido,não está posto em nenhum mapa lido
+610042,,,6,,lido,não está posto em nenhum mapa lido
+610043,,,6,,lido,não está posto em nenhum mapa lido
+610044,,,6,,lido,não está posto em nenhum mapa lido
+610045,,,6,,lido,não está posto em nenhum mapa lido
+610046,,,6,,lido,não está posto em nenhum mapa lido
+612000,,,26,,lido,não está posto em nenhum mapa lido
+612100,,,26,,lido,não está posto em nenhum mapa lido
+613000,,,33,,lido,não está posto em nenhum mapa lido
+620000,,,7,,lido,não está posto em nenhum mapa lido
+620001,,,7,,lido,não está posto em nenhum mapa lido
+620100,,,7,,lido,não está posto em nenhum mapa lido
+621000,,,7,,lido,não está posto em nenhum mapa lido
+621100,,,7,,lido,não está posto em nenhum mapa lido
+623000,,,6,,lido,não está posto em nenhum mapa lido
+623001,,,6,,lido,não está posto em nenhum mapa lido
+623002,,,6,,lido,não está posto em nenhum mapa lido
+623003,,,6,,lido,não está posto em nenhum mapa lido
+623004,,,6,,lido,não está posto em nenhum mapa lido
+623005,,,6,,lido,não está posto em nenhum mapa lido
+623006,,,6,,lido,não está posto em nenhum mapa lido
+623007,,,6,,lido,não está posto em nenhum mapa lido
+623008,,,6,,lido,não está posto em nenhum mapa lido
+623009,,,6,,lido,não está posto em nenhum mapa lido
+623010,,,6,,lido,não está posto em nenhum mapa lido
+623011,,,6,,lido,não está posto em nenhum mapa lido
+623012,,,6,,lido,não está posto em nenhum mapa lido
+623013,,,6,,lido,não está posto em nenhum mapa lido
+623014,,,6,,lido,não está posto em nenhum mapa lido
+623020,,,6,,lido,não está posto em nenhum mapa lido
+623025,,,6,,lido,não está posto em nenhum mapa lido
+623032,,,6,,lido,não está posto em nenhum mapa lido
+623034,,,6,,lido,não está posto em nenhum mapa lido
+623100,,,6,,lido,não está posto em nenhum mapa lido
+623101,,,6,,lido,não está posto em nenhum mapa lido
+623102,,,6,,lido,não está posto em nenhum mapa lido
+623103,,,6,,lido,não está posto em nenhum mapa lido
+623104,,,6,,lido,não está posto em nenhum mapa lido
+623105,,,6,,lido,não está posto em nenhum mapa lido
+623120,,,6,,lido,não está posto em nenhum mapa lido
+623122,,,6,,lido,não está posto em nenhum mapa lido
+623123,,,6,,lido,não está posto em nenhum mapa lido
+623125,,,6,,lido,não está posto em nenhum mapa lido
+623200,,,6,,lido,não está posto em nenhum mapa lido
+623201,,,6,,lido,não está posto em nenhum mapa lido
+624000,,,33,,lido,não está posto em nenhum mapa lido
+624001,,,33,,lido,não está posto em nenhum mapa lido
+624002,,,33,,lido,não está posto em nenhum mapa lido
+625000,,,33,,lido,não está posto em nenhum mapa lido
+625001,,,33,,lido,não está posto em nenhum mapa lido
+625002,,,33,,lido,não está posto em nenhum mapa lido
+625003,,,33,,lido,não está posto em nenhum mapa lido
+626000,,,6,,lido,não está posto em nenhum mapa lido
+626005,,,6,,lido,não está posto em nenhum mapa lido
+626010,,,6,,lido,não está posto em nenhum mapa lido
+626011,,,6,,lido,não está posto em nenhum mapa lido
+626015,,,6,,lido,não está posto em nenhum mapa lido
+626020,,,6,,lido,não está posto em nenhum mapa lido
+626021,,,6,,lido,não está posto em nenhum mapa lido
+626120,,,6,,lido,não está posto em nenhum mapa lido
+627000,,,6,,lido,não está posto em nenhum mapa lido
+627001,,,6,,lido,não está posto em nenhum mapa lido
+627002,,,6,,lido,não está posto em nenhum mapa lido
+627003,,,6,,lido,não está posto em nenhum mapa lido
+627010,,,6,,lido,não está posto em nenhum mapa lido
+627020,,,6,,lido,não está posto em nenhum mapa lido
+627021,,,6,,lido,não está posto em nenhum mapa lido
+627030,,,6,,lido,não está posto em nenhum mapa lido
+627040,,,6,,lido,não está posto em nenhum mapa lido
+627041,,,6,,lido,não está posto em nenhum mapa lido
+627042,,,6,,lido,não está posto em nenhum mapa lido
+627043,,,6,,lido,não está posto em nenhum mapa lido
+627050,,,6,,lido,não está posto em nenhum mapa lido
+627052,,,6,,lido,não está posto em nenhum mapa lido
+627090,,,26,,lido,não está posto em nenhum mapa lido
+628000,,,6,,lido,não está posto em nenhum mapa lido
+628010,,,6,,lido,não está posto em nenhum mapa lido
+628020,,,6,,lido,não está posto em nenhum mapa lido
+628090,,,30,,lido,não está posto em nenhum mapa lido
+628100,,,6,,lido,não está posto em nenhum mapa lido
+628101,,,6,,lido,não está posto em nenhum mapa lido
+629000,,,6,,lido,não está posto em nenhum mapa lido
+629001,,,6,,lido,não está posto em nenhum mapa lido
+629010,,,6,,lido,não está posto em nenhum mapa lido
+630000,,,26,,lido,não está posto em nenhum mapa lido
+630001,,,26,,lido,não está posto em nenhum mapa lido
+630090,,,26,,lido,não está posto em nenhum mapa lido
+630091,,,26,,lido,não está posto em nenhum mapa lido
+630092,,,26,,lido,não está posto em nenhum mapa lido
+631000,,,26,,lido,não está posto em nenhum mapa lido
+631001,,,26,,lido,não está posto em nenhum mapa lido
+631090,,,26,,lido,não está posto em nenhum mapa lido
+631091,,,26,,lido,não está posto em nenhum mapa lido
+632000,,,33,,lido,não está posto em nenhum mapa lido
+632001,,,33,,lido,não está posto em nenhum mapa lido
+633000,,,6,,lido,não está posto em nenhum mapa lido
+633001,,,6,,lido,não está posto em nenhum mapa lido
+633090,,,26,,lido,não está posto em nenhum mapa lido
+633100,,,6,,lido,não está posto em nenhum mapa lido
+633101,,,6,,lido,não está posto em nenhum mapa lido
+633102,,,6,,lido,não está posto em nenhum mapa lido
+633105,,,6,,lido,não está posto em nenhum mapa lido
+633106,,,6,,lido,não está posto em nenhum mapa lido
+633107,,,6,,lido,não está posto em nenhum mapa lido
+633110,,,6,,lido,não está posto em nenhum mapa lido
+633111,,,6,,lido,não está posto em nenhum mapa lido
+633112,,,6,,lido,não está posto em nenhum mapa lido
+800000,,,6,,lido,não está posto em nenhum mapa lido
+890000,,,6,,lido,não está posto em nenhum mapa lido
+890001,,,6,,lido,não está posto em nenhum mapa lido
+890100,,,6,,lido,não está posto em nenhum mapa lido
+890200,,,6,,lido,não está posto em nenhum mapa lido
+890210,,,6,,lido,não está posto em nenhum mapa lido
+890220,,,6,,lido,não está posto em nenhum mapa lido
+890230,,,6,,lido,não está posto em nenhum mapa lido
+890240,,,6,,lido,não está posto em nenhum mapa lido
+890245,,,6,,lido,não está posto em nenhum mapa lido
+890260,,,6,,lido,não está posto em nenhum mapa lido
+890280,,,6,,lido,não está posto em nenhum mapa lido
+890290,,,6,,lido,não está posto em nenhum mapa lido
+890291,,,6,,lido,não está posto em nenhum mapa lido
+890292,,,6,,lido,não está posto em nenhum mapa lido
+890295,,,6,,lido,não está posto em nenhum mapa lido
+890330,,,6,,lido,não está posto em nenhum mapa lido
+890332,,,6,,lido,não está posto em nenhum mapa lido
+890335,,,6,,lido,não está posto em nenhum mapa lido
+890336,,,6,,lido,não está posto em nenhum mapa lido
+890340,,,6,,lido,não está posto em nenhum mapa lido
+890500,,,6,,lido,não está posto em nenhum mapa lido
+890501,,,6,,lido,não está posto em nenhum mapa lido
+890502,,,6,,lido,não está posto em nenhum mapa lido
+890503,,,6,,lido,não está posto em nenhum mapa lido
+890504,,,6,,lido,não está posto em nenhum mapa lido
+890510,,,6,,lido,não está posto em nenhum mapa lido
+890511,,,6,,lido,não está posto em nenhum mapa lido
+890512,,,6,,lido,não está posto em nenhum mapa lido
+890513,,,6,,lido,não está posto em nenhum mapa lido
+890900,,,6,,lido,não está posto em nenhum mapa lido
+890910,,,6,,lido,não está posto em nenhum mapa lido
+891000,,,6,,lido,não está posto em nenhum mapa lido
+892000,,,6,,lido,não está posto em nenhum mapa lido
+892010,,,6,,lido,não está posto em nenhum mapa lido
+892020,,,6,,lido,não está posto em nenhum mapa lido
+892030,,,6,,lido,não está posto em nenhum mapa lido
+892040,,,6,,lido,não está posto em nenhum mapa lido
+892050,,,6,,lido,não está posto em nenhum mapa lido
+892060,,,6,,lido,não está posto em nenhum mapa lido
+892070,,,6,,lido,não está posto em nenhum mapa lido
+900001,,,13,,lido,não está posto em nenhum mapa lido
+950100,,,7,,lido,não está posto em nenhum mapa lido
+960099,,,6,,lido,não está posto em nenhum mapa lido
+970003,,,6,,lido,não está posto em nenhum mapa lido
+999001,,,6,,lido,não está posto em nenhum mapa lido

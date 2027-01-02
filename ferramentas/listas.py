@@ -48,15 +48,18 @@ def juntar(arquivo, colunas, novas, com=("numero",)):
             depois[k] = nova
             continue
         junta = {c: nova[c] or velha.get(c) or "" for c in colunas}
-        # O nome que já estava lá guarda o "como se sabe" dele.
-        if velha.get("nome") and not nova.get("nome") and "como" in colunas:
-            junta["como"] = velha["como"]
+        # O nome que já estava lá guarda o "como se sabe" dele, e o que foi visto no jogo vale mais que o lido nos arquivos.
+        if velha.get("nome") and "como" in colunas and (not nova.get("nome") or velha["como"] == "visto"):
+            if nova.get("nome") and nova["nome"] != velha["nome"]:
+                print(f"  {arquivo.name}: {'/'.join(k)}: fica o nome visto, {velha['nome']}; o arquivo do jogo diz {nova['nome']}")
+            junta["nome"], junta["como"] = velha["nome"], velha["como"]
         if any(junta[c] != (velha.get(c) or "") for c in colunas):
             contas["mudaram"] += 1
             print(f"  {arquivo.name}: {'/'.join(k)}: {[f'{c}: {velha.get(c)} -> {junta[c]}' for c in colunas if junta[c] != (velha.get(c) or '')]}")
         depois[k] = junta
     faltaram = len(antes.keys() - {chave(n, com) if all(isinstance(n.get(c), str) for c in com) else tuple(str(n.get(c, "")) for c in com) for n in novas})
-    ordem = lambda l: [(0, int(v), "") if v.lstrip("-").isdigit() else (1, 0, v) for v in chave(l, com)]
+    numero = all(l.get("numero", "0").lstrip("-").isdigit() for l in depois.values())  # há jogo que escreve o número em hexadecimal
+    ordem = lambda l: [(0, int(v), "") if numero and v.lstrip("-").isdigit() else (1, 0, v) for v in chave(l, com)]
     gravar(arquivo, colunas, sorted(depois.values(), key=ordem))
     print(f"{arquivo.name}: {len(depois)} linhas, {contas['novas']} novas, {contas['mudaram']} mudaram, {faltaram} não vieram desta vez")
 
@@ -83,7 +86,7 @@ def conferir(pasta):
                 erros.append(f"{onde}:{n}: `como` é {', '.join(COMO)}")
         vistas = set()
         for n, linha in enumerate(linhas, 2):
-            k = tuple(v for c, v in linha.items() if c in ("numero", "codigo", "funcao", "classe", "personagem", "banco", "endereco"))
+            k = tuple(v for c, v in linha.items() if c in ("numero", "codigo", "funcao", "classe", "personagem", "banco", "endereco", "mapa", "x", "y", "z", "lote", "objeto", "acao"))
             if k in vistas:
                 erros.append(f"{onde}:{n}: linha repetida")
             vistas.add(k)
@@ -97,7 +100,7 @@ def provar():
             {"numero": "2", "codigo": "velho", "nome": "Chefe, o", "como": "visto", "nota": "minha"},
             {"numero": "10", "codigo": "sumiu", "nome": "", "como": "lido", "nota": ""},
         ])
-        novas = [{"numero": 2, "codigo": "novo", "como": "lido"}, {"numero": 0, "codigo": "zero", "como": "lido"}]
+        novas = [{"numero": 2, "codigo": "novo", "nome": "Chefe", "como": "lido"}, {"numero": 0, "codigo": "zero", "como": "lido"}]
         for _ in range(2):  # repetir não muda nada
             juntar(lista, colunas, novas)
             assert [list(l.values()) for l in ler(lista)] == [["0", "zero", "", "lido", ""], ["2", "novo", "Chefe, o", "visto", "minha"], ["10", "sumiu", "", "lido", ""]]
