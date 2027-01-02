@@ -4,7 +4,7 @@
 use mb_re_types::db::Db;
 use mb_re_types::engine::Object;
 use mb_re_types::name::number;
-use mb_re_types::object::{Family, function, some};
+use mb_re_types::object::{Family, Slot, function, some};
 use mb_re_types::virtuals;
 
 type Get = extern "system-unwind" fn(Object, Object) -> Object;
@@ -15,6 +15,33 @@ type Apply = extern "system-unwind" fn(Object, Object, u32, bool) -> bool;
 const HEAD: &str = "chainsaw.EnemyHeadUpdater";
 const DRIVER: &str = "chainsaw.EnemyHeadActionDriver";
 
+/// Ele já sabe o que está fazendo? Logo que nasce, ainda não, e perguntar derruba o jogo (visto com o Brutamontes).
+pub struct Acting {
+    foe: Slot,
+    foes: Family,
+    state: Slot,
+}
+
+impl Acting {
+    pub fn find(types: &Db) -> Result<Self, String> {
+        const FOE: &str = "chainsaw.EnemyBaseContext";
+        Ok(Self {
+            foe: Slot::of(
+                types,
+                "chainsaw.CharacterDriver",
+                "<Context>k__BackingField",
+            )?,
+            foes: Family::of(types, FOE)?,
+            state: Slot::of(types, FOE, "<ActionState>k__BackingField")?,
+        })
+    }
+
+    pub fn is(&self, driver: Object) -> bool {
+        let foe = self.foe.get(driver).filter(|foe| self.foes.has(*foe));
+        foe.and_then(|foe| self.state.get(foe)).is_some()
+    }
+}
+
 /// O cambaleio que todo inimigo tem. Visto no jogo: solta quem ele segura.
 const STAGGER: u32 = number("StunSmall");
 
@@ -23,6 +50,7 @@ pub struct Calls {
     heads: Family,
     driver: Get,
     drivers: Family,
+    acting: Acting,
     doing: Number,
     /// Agarrando alguém, já ferido ou caindo: o jogo termina isso primeiro.
     busy: Vec<i32>,
@@ -45,6 +73,7 @@ impl Calls {
                 heads: Family::of(types, HEAD)?,
                 driver: function(types, HEAD, "get_ActionDriver", &[])?,
                 drivers: Family::of(types, DRIVER)?,
+                acting: Acting::find(types)?,
                 doing: function(types, DRIVER, "get_CurrentActionCategory", &[])?,
                 attack,
                 busy: busy.map(|(_, n)| n as i32).collect(),
@@ -65,14 +94,15 @@ impl Calls {
     pub fn attacks(&self, c: Object, who: Object) -> bool {
         let head = some((self.head)(c, who)).filter(|h| self.heads.has(*h));
         let driver = head.and_then(|h| some((self.driver)(c, h)));
-        let driver = driver.filter(|d| self.drivers.has(*d));
+        let driver = driver.filter(|d| self.drivers.has(*d) && self.acting.is(*d));
         driver.is_some_and(|d| Some((self.doing)(c, d)) == self.attack)
     }
 
     /// `None` = ele não pode se assustar agora. `frees` = ele segura a pessoa que um amigo ajudou: o golpe o faz soltar, como faria no jogo.
     pub fn wince(&self, c: Object, who: Object, frees: bool) -> Option<()> {
         let head = some((self.head)(c, who)).filter(|h| self.heads.has(*h))?;
-        let driver = some((self.driver)(c, head)).filter(|d| self.drivers.has(*d))?;
+        let driver = some((self.driver)(c, head));
+        let driver = driver.filter(|d| self.drivers.has(*d) && self.acting.is(*d))?;
         if !frees && self.busy.contains(&(self.doing)(c, driver)) {
             return None;
         }

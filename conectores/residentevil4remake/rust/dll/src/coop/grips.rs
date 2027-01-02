@@ -12,6 +12,7 @@ use mb_re_types::engine::Object;
 use mb_re_types::name::number;
 use mb_re_types::object::{Family, function, some};
 
+use super::hurt::Acting;
 use crate::link::{Being, Is};
 
 type Get = extern "system-unwind" fn(Object, Object) -> Object;
@@ -101,6 +102,7 @@ pub struct Calls {
     heads: Family,
     driver: Get,
     drivers: Family,
+    acting: Acting,
     body: Get,
     kind: Number,
     doing: Hash,
@@ -130,6 +132,7 @@ impl Calls {
                 heads: Family::of(types, HEAD)?,
                 driver: function(types, HEAD, "get_ActionDriver", &[])?,
                 drivers: Family::of(types, DRIVER)?,
+                acting: Acting::find(types)?,
                 body: function(types, WHO, "get_BodyGameObject", &[])?,
                 kind: function(types, WHO, "get_KindID", &[])?,
                 doing: function(types, DRIVER, "get_CurrentAction", &[])?,
@@ -149,7 +152,8 @@ impl Calls {
     }
 
     fn driver(&self, c: Object, foe: Object) -> Option<Object> {
-        some((self.driver)(c, self.head(c, foe)?)).filter(|d| self.drivers.has(*d))
+        let driver = some((self.driver)(c, self.head(c, foe)?));
+        driver.filter(|d| self.drivers.has(*d) && self.acting.is(*d))
     }
 
     /// Este inimigo está preso ao corpo de `who`?
