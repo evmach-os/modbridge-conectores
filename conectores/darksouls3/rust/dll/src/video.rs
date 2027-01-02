@@ -2,10 +2,14 @@
 //! DLSS vai ampliar até ela. O que a pessoa tinha escolhido fica guardado, e volta quando ela desliga a opção.
 //!
 //! Só mexemos no arquivo da nossa pasta de saves, nunca no do jogo sem o mod.
+//!
+//! Com o jogo aberto, outro modo do DLSS muda a resolução na hora ([`follow`]), pelo mesmo caminho do menu de opções dele.
 
 use std::fs;
 use std::io;
-use std::path::Path;
+use std::path::{Path, PathBuf};
+use std::sync::atomic::{AtomicU64, Ordering::*};
+use std::time::Duration;
 
 use mb_d3d11::{full, service};
 use mb_loader::filelog::FileLog;
@@ -43,6 +47,18 @@ const IN_VR: [[u32; 2]; 2] = [[3840, 2160], [2560, 1440]];
 const FITS: u64 = 0xEF_9414;
 const FITS_CODE: [u8; 10] = [0x39, 0x77, 0xFC, 0x7F, 0x23, 0x44, 0x39, 0x3F, 0x7F, 0x1E];
 const ANY_CODE: [u8; 10] = [0x39, 0x77, 0xFC, 0x90, 0x90, 0x44, 0x39, 0x3F, 0x90, 0x90];
+
+/// A janela do jogo (`CSWindowImp`). A cada quadro ele compara as opções pedidas com as que estão em uso e aplica as que mudaram.
+const WINDOW: u64 = 0x489_F118;
+/// Na janela: largura e altura pedidas para o modo em janela, e o modo de tela (0 = em janela).
+const ASKED: u64 = 0x68;
+const ASKED_MODE: u64 = 0x78;
+/// Quem compara, e o começo dele: outra versão do jogo teria outros lugares.
+const COMPARES: u64 = 0xEF_5590;
+const COMPARES_CODE: [u8; 16] = [
+    0x48, 0x8B, 0xC4, 0x55, 0x57, 0x41, 0x54, 0x41, 0x56, 0x41, 0x57, 0x48, 0x8D, 0x68, 0xA1, 0x48,
+];
+const LOOK_AGAIN: Duration = Duration::from_millis(500);
 
 const MODE: &str = "ScreenMode";
 const WIDTH: &str = "Resolution-WindowScreenWidth";
@@ -112,6 +128,65 @@ pub fn prepare(saves: &Path, dir: &Path, folders: &[std::path::PathBuf], log: &F
         Ok(false) => {}
         Err(e) => log.line(format!("a resolução do jogo fica como está: {e}")),
     }
+}
+
+/// A resolução em que o jogo deve desenhar com o que está escolhido agora. `None` = a pessoa manda, ou é a do headset.
+fn drawn(dir: &Path, folders: &[PathBuf]) -> Option<[u32; 2]> {
+    let text = fs::read_to_string(dir.join("vr.toml")).unwrap_or_default();
+    if for_eyes(&text).is_some() || !service::chosen(dir).fill {
+        return None;
+    }
+    full::main_screen().and_then(|s| full::image_for(s, service::expected(dir, folders), &SIZES))
+}
+
+/// Acompanha as escolhas com o jogo aberto. Só age quando elas pedem outra resolução: a que o jogo leu ao abrir não é tocada.
+pub fn follow(dir: PathBuf, folders: Vec<PathBuf>, log: FileLog) {
+    if ProcessMemory.array(module_base() + COMPARES) != Some(COMPARES_CODE) {
+        log.line("trocar o DLSS só muda a resolução ao reabrir: esta versão do jogo é outra");
+        return;
+    }
+    let mut now = drawn(&dir, &folders);
+    let run = move || loop {
+        std::thread::sleep(LOOK_AGAIN);
+        let new = drawn(&dir, &folders);
+        if new == now {
+            continue;
+        }
+        let Some([w, h]) = new else {
+            now = new;
+            continue;
+        };
+        // Sem a janela pronta, tenta de novo na próxima.
+        if let Some(asked) = ask([w, h]) {
+            now = new;
+            log.line(if asked {
+                format!("o jogo passa a desenhar em {w}x{h}")
+            } else {
+                "o jogo não está em janela: a resolução dele fica como está".into()
+            });
+        }
+    };
+    let _ = std::thread::Builder::new()
+        .name("mb-ds3-resolucao".into())
+        .spawn(run);
+}
+
+/// Pede ao jogo outra resolução. Falso = ele está em outro modo de tela; `None` = a janela ainda não existe.
+fn ask(size: [u32; 2]) -> Option<bool> {
+    let window = ProcessMemory.ptr(module_base() + WINDOW)?;
+    if ProcessMemory.u32(window + ASKED_MODE)? != 0 {
+        return Some(false);
+    }
+    ProcessMemory.u64(window + ASKED)?;
+    // SAFETY: a janela vive até o jogo fechar, e o campo acabou de ser lido. Os dois números vão juntos, e o jogo os lê juntos.
+    let asked = unsafe { AtomicU64::from_ptr((window + ASKED) as *mut u64) };
+    asked.store(both(size), Release);
+    Some(true)
+}
+
+/// Largura e altura como o jogo as guarda: uma depois da outra.
+fn both([w, h]: [u32; 2]) -> u64 {
+    u64::from(h) << 32 | u64::from(w)
 }
 
 /// Deixa o jogo usar um tamanho maior que o monitor. Só nesta vez em que ele está aberto: nada muda no disco.
@@ -222,6 +297,13 @@ fn write(file: &Path, text: &str) -> io::Result<()> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn the_size_goes_as_the_game_keeps_it() {
+        let bytes = both([1680, 945]).to_le_bytes();
+        assert_eq!(bytes[..4], 1680u32.to_le_bytes());
+        assert_eq!(bytes[4..], 945u32.to_le_bytes());
+    }
 
     #[test]
     fn the_headset_asks_for_a_larger_image() {

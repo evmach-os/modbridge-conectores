@@ -211,6 +211,8 @@ Código: `fallen.rs`. A espera e a volta numa fogueira escolhida pela sala funci
 | Pose do corpo (`hkaPose`): esqueleto, juntas em relação à de cima (`+0x8`) e ao corpo (`+0x18`), 48 bytes cada | `[[módulos + 0x28] + 0x28] + 0x38` |
 | Esqueleto (`hkaSkeleton`): ossos, nome e mais 8 bytes cada; a pessoa tem 110, e `Head` é o 78 | `+0x28` |
 | Em janela, o jogo só oferece os tamanhos que cabem no monitor: as duas comparações | `0xEF9414` |
+| A janela do jogo (`CSWindowImp`) e, nela, a resolução pedida em janela, a de tela cheia e o modo (0 = em janela) | `[0x489F118]`; `+0x68`, `+0x70`, `+0x78` |
+| Compara, a cada quadro, o pedido (`+0x68`) com o que está em uso (`+0xB0`) e aplica o que mudou | `0xEF5590` |
 | Corpo desenhado, com a armadura (`ChrAsmModel`), no personagem; nele, as matrizes de cada osso | `+0x20B0`; `+0x60` e `+0x78` |
 | Monta essas matrizes a cada quadro, com as proporções do corpo | `0xC37670` |
 | Ossos do modelo desenhado (136; `Head` é o 57): quantos e a lista, com o nome em `+0x20` de cada 0x30 | `[[corpo + 0x10] + 8]` `+0x18`, `+0x20` |

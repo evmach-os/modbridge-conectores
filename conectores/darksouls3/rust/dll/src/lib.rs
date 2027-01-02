@@ -128,6 +128,7 @@ fn turn_on(exe: &Path, log: &FileLog) -> Result<(), String> {
         .collect();
     if let Some(saves) = saves::folder() {
         video::prepare(saves, &dir, &folders, log);
+        video::follow(dir.clone(), folders.clone(), log.clone());
     }
     offline::start(log);
     objects::watch(log.clone())?;
