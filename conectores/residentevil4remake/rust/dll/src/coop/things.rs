@@ -58,10 +58,12 @@ enum How {
     Shown(&'static str),
     /// A função da própria peça que a deixa feita, com o movimento e o som. Vem antes da marca: com ela ligada, algumas não fazem nada.
     Call(&'static str),
+    /// Um bicho em que a marca também se liga quando ele foge (`updateRun`, `updateMove`): morto é só quem está neste passo.
+    Dies(&'static str),
     /// Não há como mudá-la à vista. Ela fica como está, com o botão ou os golpes valendo, e aparece feita quando o jogo a carregar de novo.
     Later,
 }
-use How::{Act as Acts, Call, Flag, Later, Play, Shown, Step};
+use How::{Act as Acts, Call, Dies, Flag, Later, Play, Shown, Step};
 
 /// A ação "abre" de `GmMotionDoor.executeFSMAction`.
 const OPENS: i32 = 10;
@@ -92,7 +94,7 @@ const ONCE: &[(&str, How)] = &[
     ("GmCrank", Flag),
     ("GmCrestDoorPadlock", Flag),
     ("GmCrestPuzzleDoor", Step("Opened")),
-    ("GmCrow", Step("Die")),
+    ("GmCrow", Dies("Die")),
     ("GmDogCaughtInTrap", Flag),
     ("GmDoorLockBase", Flag),
     ("GmDoorPryopen", Play("End")),
@@ -111,7 +113,7 @@ const ONCE: &[(&str, How)] = &[
     ("GmLockWall", Flag),
     ("GmMotionDoor", Acts(OPENS)),
     ("GmMotionHatch", Play("Fsm_Open")),
-    ("GmMouse", Step("Die")),
+    ("GmMouse", Dies("Die")),
     ("GmOneShotDialLock", Flag),
     ("GmPedestalLinkedDoor", Flag),
     ("GmPowerSupplyLever", Flag),
@@ -224,7 +226,22 @@ enum Way {
         which: i32,
     },
     Call(Do),
+    Dies {
+        set: SetNumber,
+        step: Number,
+        dead: i32,
+    },
     Later,
+}
+
+impl Way {
+    /// O bicho `part` está morto? `None`: não é um bicho destes.
+    fn is_dead(self, c: Object, part: Object) -> Option<bool> {
+        match self {
+            Way::Dies { step, dead, .. } => Some(step(c, part) == dead),
+            _ => None,
+        }
+    }
 }
 
 /// A função que põe a peça num passo, e o número desse passo.
@@ -256,6 +273,9 @@ impl How {
                     .zip(function(types, class, "get_Routine", &[]).ok())
                     .map(|(run, step)| Way::Act { run, step, which }),
                 Call(name) => function(types, class, name, &[]).ok().map(Way::Call),
+                Dies(name) => step_of(types, class, name)
+                    .zip(function(types, class, "get_Routine", &[]).ok())
+                    .map(|((set, dead), step)| Way::Dies { set, step, dead }),
                 Later => Some(Way::Later),
             }
         };
@@ -820,6 +840,8 @@ pub struct Things {
     prizes: HashMap<u32, (i32, bool)>,
     item_turn: usize,
     herd: Herd,
+    /// Os bichos já vistos de perto em que a marca não diz se morreram.
+    fickle: HashSet<u32>,
 }
 
 /// Em quantos pedaços se leem as coisas do mapa inteiro e os itens. Num quadro vão tantos quantos couberem no tempo.
@@ -1043,6 +1065,11 @@ impl Things {
             }
             return;
         }
+        let fickle = |(_, p): (usize, &Piece)| {
+            let near = p.near.filter(|n| matches!(n.how, Way::Dies { .. }))?;
+            Some(near.code)
+        };
+        self.fickle.extend(self.loaded.iter().filter_map(fickle));
         let mut late = spent(FOR_THE_MAP);
         for _ in 0..TURNS {
             self.read_part(c, calls, self.turn, TURNS);
@@ -1063,7 +1090,7 @@ impl Things {
 
     fn read_part(&mut self, c: Object, calls: &Calls, turn: usize, turns: usize) {
         for (code, at) in calls.anywhere(c, turn, turns) {
-            if calls.is_done(c, code, at) {
+            if !self.fickle.contains(&code) && calls.is_done(c, code, at) {
                 self.done.insert(code);
             }
             if self.locks.has(code) {
@@ -1328,10 +1355,12 @@ fn is_by(door: [f32; 3], who: [f32; 3]) -> bool {
 impl Calls {
     /// Esta peça está feita? A armadilha e a porta que se abre com um movimento dizem pelo passo em que estão: a marca delas vem depois, ou não vem.
     fn is_made(&self, c: Object, part: Object, trap: Option<Trap>, how: Way) -> bool {
-        if let Way::Act { step, .. } = how
-            && step(c, part) != 0
-        {
-            return true;
+        match how {
+            Way::Act { step, .. } if step(c, part) != 0 => return true,
+            _ => {}
+        }
+        if let Some(dead) = how.is_dead(c, part) {
+            return dead;
         }
         let step = trap.map(|trap| match trap {
             Trap::Mine => trap.is_spent((self.mine)(c, part)),
@@ -1342,6 +1371,12 @@ impl Calls {
     }
 
     fn finish(&self, c: Object, near: &Near) {
+        // Já foi embora daqui, ou ainda não apareceu: os passos depois do da morte são os de quem está fora de cena.
+        if let Way::Dies { step, dead, .. } = near.how
+            && step(c, near.part) >= dead
+        {
+            return;
+        }
         // O passo vai antes da marca: a mina que ainda espera e se vê marcada estoura.
         match near.trap {
             Some(Trap::Mine) => (self.set_mine)(c, near.part, MINE_DONE),
@@ -1364,6 +1399,7 @@ impl Calls {
         (self.set_flag)(c, near.part, true, nothing, nothing);
         match near.how {
             Way::Step(set, step) => set(c, near.part, step),
+            Way::Dies { set, dead, .. } => set(c, near.part, dead),
             Way::Shown(show, set, step) => {
                 show(c, near.part, true);
                 set(c, near.part, step);
@@ -1497,8 +1533,33 @@ mod tests {
     #[test]
     fn a_beast_dead_in_one_game_is_dead_in_all_without_a_word() {
         for beast in HERDS.iter().chain(&["GmMouse"]) {
-            assert!(ONCE.contains(&(*beast, Step("Die"))) && !is_door(beast));
+            let how = ONCE.iter().find(|(n, _)| n == beast).map(|(_, how)| *how);
+            assert!(matches!(how, Some(Step("Die") | Dies("Die"))) && !is_door(beast));
         }
+    }
+
+    extern "system-unwind" fn crow_step(_: Object, crow: Object) -> i32 {
+        crow.addr() as i32
+    }
+    extern "system-unwind" fn no_set(_: Object, _: Object, _: i32) {}
+
+    /// O corvo que levanta voo (5) já tem a marca ligada. Contado como morto, o tiro que o derruba depois não era novidade para ninguém.
+    #[test]
+    fn a_beast_that_flees_is_not_a_dead_one() {
+        for fickle in ["GmCrow", "GmMouse"] {
+            assert!(ONCE.contains(&(fickle, Dies("Die"))), "{fickle}");
+        }
+        let (step, dead) = (crow_step as Number, 7);
+        assert!(!is_dead(step, dead, 5) && is_dead(step, dead, 7) && !is_dead(step, dead, 8));
+    }
+
+    fn is_dead(step: Number, dead: i32, now: usize) -> bool {
+        let how = Way::Dies {
+            set: no_set,
+            step,
+            dead,
+        };
+        how.is_dead(std::ptr::null_mut(), std::ptr::without_provenance_mut(now)) == Some(true)
     }
 
     #[test]

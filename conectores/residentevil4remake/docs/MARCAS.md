@@ -348,6 +348,9 @@ Ligou: `GmBase.onChangeGmFlag(ligada, …)` (virtual 26). *Visto no jogo* em cai
 **Bichos** (`GmCrow`, `GmChicken`, `GmFish`, `GmMouse`): o passo `Die`. Os três primeiros fogem com `runFrom(lugar)`, e ficam no passo `Run`. *Visto no jogo*
 com corvos: dois morreram pela marca do amigo; dos dois que deviam fugir, um fugiu.
 
+**No corvo e no rato a marca não quer dizer morto:** o jogo também a liga quando eles fogem (`GmCrow.updateRun`, `GmMouse.updateMove`). Morto é o passo `Die`, e os passos depois
+dele são os de quem saiu de cena. Na galinha e no peixe a marca só vem com a morte.
+
 **Piso da torre da vila** (`GmFallingFloorDown`, 537659602): a marca e a animação `Fall` o quebram à vista. *Visto no jogo.* `get_PlInCol` ficou falso com o Leon no alto:
 não serve para saber se há alguém em cima. A erva (1073938892) continua no alto, a 5,5 m.
 
