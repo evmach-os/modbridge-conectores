@@ -722,6 +722,22 @@ impl Remake {
         kind.has(who.who) && half() == Some(0)
     }
 
+    /// O jogo protege alguns inimigos da morte por um trecho, e cada jogo está no seu trecho. Quem já morreu no de quem hospeda tem de poder
+    /// morrer aqui: com uma destas travas, a ordem da sala não fazia nada. Fora ficam o chefe de duas metades e quem está numa cena.
+    pub fn mortal(&self, who: &Being) -> bool {
+        let (c, at) = (self.context(), &self.calls);
+        if self.foe(who).is_err() || self.goes_on(who) || self.in_scene() {
+            return false;
+        }
+        let Some(points) = some((at.hit_points)(c, who.who)) else {
+            return false;
+        };
+        for lock in [at.no_damage, at.no_death, at.immortal] {
+            lock(c, points, false);
+        }
+        true
+    }
+
     /// Esta morte o jogo daqui já contou, ou não é dele: ele cai sem entrar de novo na conta.
     pub fn uncounted(&self, who: &Being) {
         if self.foe(who).is_ok() && !self.goes_on(who) {

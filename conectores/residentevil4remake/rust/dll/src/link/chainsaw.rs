@@ -104,6 +104,10 @@ table! {
     set_whole_life: Set = "chainsaw.HitPoint", "set_DefaultHitPoint", [];
     heal: Set = "chainsaw.HitPoint", "recovery", [];
     hurt: Set = "chainsaw.HitPoint", "addDamage", [];
+    /// As três travas que `addDamage` respeita: ignora o golpe, para em 1, ou volta a encher.
+    no_damage: Turn = "chainsaw.HitPoint", "set_NoDamage", [];
+    no_death: Turn = "chainsaw.HitPoint", "set_NoDeath", [];
+    immortal: Turn = "chainsaw.HitPoint", "set_Immortal", [];
     /// O jogo já registrou esta morte: a baixa, os desafios e a marca que a história espera.
     set_counted: Turn = "chainsaw.CharacterContext", "set_IsProcessedCharacterOnDead", [];
     /// `EnemyHeadUpdater.onDead` já passou inteiro por ele.

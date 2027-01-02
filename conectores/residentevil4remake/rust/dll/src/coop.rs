@@ -88,6 +88,10 @@ const INSIDE_M: f32 = 1.0;
 const CLIMB: std::time::Duration = std::time::Duration::from_millis(500);
 /// Até quando um inimigo que acabou de chegar pode ser de uma peça que ainda não se leu.
 const UNSURE: std::time::Duration = std::time::Duration::from_secs(5);
+/// Nenhum agarrão dura tanto: o fim dele se perdeu, e a pessoa está presa.
+const LONGEST_GRIP: std::time::Duration = std::time::Duration::from_secs(20);
+/// Quem caiu não fica nas mãos de ninguém: voltaria ainda preso, sem poder pegar nem abrir nada.
+const DOWN_GRIP: std::time::Duration = std::time::Duration::from_millis(300);
 
 const RULES: Rules = Rules {
     game: GAME,
@@ -323,6 +327,8 @@ struct Friends {
     refused: HashSet<u32>,
     /// Os inimigos de outro jogo que já estavam apanhando na última olhada.
     reeling: HashSet<u32>,
+    /// Quem agarra a pessoa daqui, e desde quando.
+    grip: Option<(u32, Instant)>,
     ends: mb_coop::ends::Ends,
     ladders: ladders::Ladders,
     climbed: Option<Instant>,
@@ -833,6 +839,7 @@ impl Friends {
         };
         #[cfg(debug_assertions)]
         self.trace(game, &all, room);
+        self.grabbed(game, &all, tools, me);
         self.hold(game, &all, tools);
         laps::lap("agarrões");
         self.ride(game, tools, me);
@@ -947,6 +954,39 @@ impl Friends {
         }
         for new in self.reeling.difference(&old) {
             self.foes.staggers(*new);
+        }
+    }
+
+    /// Quem agarrou a pessoa daqui é movido pelo jogo daqui até soltar, seja de quem for a luta. Um amigo que o acerta logo antes do agarrão
+    /// fica com ele, e parado a copiar o jogo do amigo ele nunca terminava o golpe: a pessoa ficava presa sem poder se mexer (sessão de
+    /// 01/01/2027).
+    fn grabbed(&mut self, game: &Remake, all: &[Being], tools: &Tools, me: &Being) {
+        let Ok(grips) = &tools.grips else { return };
+        let (c, now) = (game.context(), Instant::now());
+        let mut foes = all.iter().filter(|b| b.is == Is::Foe);
+        let new = foes.find(|b| grips.grabs(c, b.who, me.who));
+        // Interrompido no meio, o golpe muda de nome, e os dois continuam presos.
+        let old = self
+            .grip
+            .and_then(|(id, _)| all.iter().find(|b| b.code == id));
+        let Some(foe) = new.or_else(|| old.filter(|b| grips.holds(c, b.who, me.who))) else {
+            self.grip = None;
+            return;
+        };
+        let since = self.grip.filter(|(id, _)| *id == foe.code);
+        let since = since.map_or(now, |(_, since)| since);
+        self.grip = Some((foe.code, since));
+        if !self.foes.leads(foe.code) {
+            self.foes.taken(game, foe, &tools.foes());
+        }
+        let down = self.fallen.down;
+        if now - since > if down { DOWN_GRIP } else { LONGEST_GRIP } {
+            self.grip = Some((foe.code, now));
+            let freed = tools.hurt.wince(c, foe.who, true).is_some();
+            tell(&format!(
+                "agarrado {}: o inimigo solta ({freed})",
+                if down { "e caído" } else { "há tempo demais" }
+            ));
         }
     }
 
@@ -1298,6 +1338,44 @@ impl<'a> Hands<'a> {
 
     fn being(&self, id: u32) -> Option<Being> {
         self.game.everyone().into_iter().find(|b| b.code == id)
+    }
+
+    /// `order` = é a sala que diz a vida dele, e não um golpe: só ela passa por cima das travas do jogo.
+    fn put_health(&mut self, id: u32, health: i32, order: bool) {
+        if let Some(b) = self.being(id) {
+            self.friends.foes.told(id, health);
+            // Emprestado ao jogo daqui, é aqui que ele sente o golpe de um amigo.
+            let before = self.game.life(&b).map_or(0, |l| l[0]);
+            let hurt = (1..before).contains(&health) && b.is == Is::Foe;
+            if hurt && self.friends.foes.leads(id) {
+                self.wince(&b);
+            }
+            if health <= 0 && b.is == Is::Foe {
+                // Para cair, ele precisa das próprias ações de volta.
+                (self.tools.moves).think(self.game.context(), b.who, true);
+            }
+            _ = self.game.change(&b, "health", health.into());
+            let stands = |game: &Remake| game.life(&b).is_some_and(|l| l[0] > 0);
+            if order && health <= 0 && b.is == Is::Foe && stands(self.game) && self.game.mortal(&b)
+            {
+                _ = self.game.change(&b, "health", 0.0);
+                if !stands(self.game) {
+                    tell(&format!("0x{id:08x} caiu depois de solta a trava do jogo"));
+                }
+            }
+            // O jogo pode não aceitar (há quem não possa morrer numa cena): a sala pede de novo, e o registro diz quem foi.
+            let left = self.game.life(&b).map_or(0, |l| l[0]);
+            if order && health <= 0 && left <= 0 && before > 0 && b.is == Is::Foe {
+                tell(&format!(
+                    "0x{id:08x} caiu por ordem da sala: tinha {before}"
+                ));
+            }
+            if health <= 0 && left > 0 && b.is == Is::Foe && self.friends.foes.stood(id) {
+                tell(&format!(
+                    "0x{id:08x} não caiu com a ordem da sala: vida {left}"
+                ));
+            }
+        }
     }
 }
 
@@ -1672,27 +1750,7 @@ impl Engine for Hands<'_> {
     }
 
     fn set_health(&mut self, id: u32, health: i32) {
-        if let Some(b) = self.being(id) {
-            self.friends.foes.told(id, health);
-            // Emprestado ao jogo daqui, é aqui que ele sente o golpe de um amigo.
-            let before = self.game.life(&b).map_or(0, |l| l[0]);
-            let hurt = (1..before).contains(&health) && b.is == Is::Foe;
-            if hurt && self.friends.foes.leads(id) {
-                self.wince(&b);
-            }
-            if health <= 0 && b.is == Is::Foe {
-                // Para cair, ele precisa das próprias ações de volta.
-                (self.tools.moves).think(self.game.context(), b.who, true);
-            }
-            _ = self.game.change(&b, "health", health.into());
-            // O jogo pode não aceitar (há quem não possa morrer numa cena): a sala pede de novo, e o registro diz quem foi.
-            let left = self.game.life(&b).map_or(0, |l| l[0]);
-            if health <= 0 && left > 0 && b.is == Is::Foe && self.friends.foes.stood(id) {
-                tell(&format!(
-                    "0x{id:08x} não caiu com a ordem da sala: vida {left}"
-                ));
-            }
-        }
+        self.put_health(id, health, true);
     }
 
     fn uncounted(&mut self, id: u32) {
@@ -1706,7 +1764,7 @@ impl Engine for Hands<'_> {
         let Some([now, _]) = now.filter(|n| n[0] > 0) else {
             return;
         };
-        self.set_health(id, now + by);
+        self.put_health(id, now + by, false);
         // Só o golpe de um amigo tira vida por aqui, e só no jogo de quem manda no inimigo.
         let hurt = by < 0 && now + by > 0 && !self.friends.foes.knows(id);
         if hurt {
