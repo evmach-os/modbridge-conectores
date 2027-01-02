@@ -382,7 +382,8 @@ abre. Ela não entrega nada, e por isso o item não vem duas vezes.
 Lido nos roteiros dos mapas (`event/*.emevd`). As listas inteiras estão em `conectores/darksouls3/rust/dll/src/levers.rs`.
 
 - **Elevadores e pontes que giram** (26): a marca diz de que lado estão, e o roteiro espera que ela mude para tocar o movimento. Gravar a
-  marca leva a plataforma. Exemplo: `14000400`, a da torre do sino.
+  marca leva a plataforma. Exemplo: `14000400`, a da torre do sino. O do Assentamento (`13100250`, roteiro `13105210`) só grava a marca depois que a pessoa
+  chega e sai: a DLL avisa a sala pelo passo do roteiro, na partida (`levers.rs`).
 - **O que acontece uma vez** (110): portas de roteiro, celas, paredes falsas, alavancas, escadas e pontes. O roteiro confere a marca ao
   começar; por isso, quando ela vem de um amigo, ele volta ao começo. As de porta (como `14000410`) só tiram o aviso de botão: quem abre a
   porta é a marca dela mesma (`64000252`), e o aviso à pessoa sai só desta.

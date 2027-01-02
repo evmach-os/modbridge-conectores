@@ -91,6 +91,23 @@ pub fn forget() {
     last(HashMap::clear);
 }
 
+/// Só para as provas: o sorteio, pelo caminho do jogo.
+#[cfg(debug_assertions)]
+pub fn try_one(first: u32, end: u32) {
+    const MANAGER: u64 = 0x475_1B08;
+    use mb_loader::memory::Memory;
+    // Sem sala aberta, a cada passo a regra é desligada.
+    share(true);
+    if let Some(flags) = mb_loader::memory::ProcessMemory.ptr(module_base() + MANAGER) {
+        // SAFETY: só nas provas: a função do jogo, com o objeto das marcas dele.
+        unsafe {
+            std::mem::transmute::<usize, Draw>((module_base() + DRAW) as usize)(
+                flags, first, end, 1,
+            )
+        }
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

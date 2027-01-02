@@ -24,7 +24,7 @@ const HOLDER_FILE: u64 = 0x08;
 pub const LINE: u64 = 0x88;
 /// Os valores com que o mapa chamou este roteiro: os comuns servem a várias peças, e a marca de cada uma vem aqui.
 const GIVEN: u64 = 0x98;
-const NEXT: u64 = 0xA0;
+pub const NEXT: u64 = 0xA0;
 // O arquivo: onde ficam as instruções e os valores delas.
 const FILE_STEPS: u64 = 0x28;
 const FILE_VALUES: u64 = 0x78;

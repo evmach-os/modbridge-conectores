@@ -231,6 +231,25 @@ pub fn settle() {
     }
 }
 
+/// Só para as provas: cada parte que se quebra, e um golpe nela pelo caminho do jogo.
+#[cfg(debug_assertions)]
+pub fn listed() -> String {
+    format!("{:?}", read(&ProcessMemory, module_base()))
+}
+
+#[cfg(debug_assertions)]
+pub fn hit(owner: u32, number: u32, damage: f32) -> String {
+    let all = read(&ProcessMemory, module_base());
+    let Some(p) = all.iter().find(|p| (p.owner, p.number) == (owner, number)) else {
+        return "sem essa parte".into();
+    };
+    // SAFETY: só nas provas: a função do jogo, com uma parte lida agora.
+    let done = unsafe {
+        std::mem::transmute::<usize, Hurt>((module_base() + HURT) as usize)(p.at, damage, 0)
+    };
+    format!("{done}")
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
