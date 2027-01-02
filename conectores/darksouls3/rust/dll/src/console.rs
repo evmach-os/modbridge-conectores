@@ -38,8 +38,12 @@ static REEL: Mutex<Option<Reel>> = Mutex::new(None);
 static FRIEND: Mutex<Option<(crate::friends::Friends, u32)>> = Mutex::new(None);
 
 /// `amigo nasce X Y Z`, `amigo em X Y Z`, `amigo visto METROS`: ele nasce, muda de lugar, ou os inimigos em volta passam a vê-lo.
+/// O corpo que o amigo de prova tem agora.
+static WORN: Mutex<String> = Mutex::new(String::new());
+
 fn friend(words: &[&str]) -> String {
-    use mb_darksouls3_coop::{Engine, Make};
+    use mb_darksouls3_coop::{Engine, Make, Way};
+    let mut worn = WORN.lock().unwrap_or_else(PoisonError::into_inner);
     let n: Vec<f32> = words[1..].iter().filter_map(|w| w.parse().ok()).collect();
     let all = session::beings();
     let mut slot = FRIEND.lock().unwrap_or_else(PoisonError::into_inner);
@@ -64,10 +68,15 @@ fn friend(words: &[&str]) -> String {
                 if let Some(new) = friends.made() {
                     *id = new;
                     friends.befriend(new);
+                    *worn = make.body;
                     return format!("{new:x}");
                 }
             }
             "não nasceu".into()
+        }
+        ("some", &[]) => {
+            friends.remove(*id);
+            "ok".into()
         }
         ("em", &[x, y, z]) => {
             friends.place(*id, [x, y, z], 0.0);
@@ -90,6 +99,72 @@ fn friend(words: &[&str]) -> String {
             let body = friends.body().unwrap_or_default();
             format!("{}", friends.dress(*id, &body))
         }
+        // A pessoa aperta estes botões por um tempo, e ele recebe o que a sala mandaria: a roupa, a arma e os pedidos. O que os dois fizeram.
+        ("espelha", &[_, ms, ..]) => {
+            if let Some(Err(e)) = objects::mover().map(crate::walk::start) {
+                return e;
+            }
+            let time = Duration::from_millis(ms as u64);
+            pad::press(hex(words[1]).unwrap_or(0) as u16, None, time);
+            let (began, mut told, mut last) = (std::time::Instant::now(), String::new(), None);
+            let mut asked = String::new();
+            let mut photo = words.get(3);
+            while began.elapsed() < Duration::from_millis(1_900) {
+                let t = began.elapsed().as_millis();
+                if t > 450
+                    && let Some(path) = photo.take()
+                {
+                    *SHOT.lock().unwrap_or_else(PoisonError::into_inner) = Some((*path).into());
+                }
+                let all = session::beings();
+                friends.see(&all);
+                if let Some(body) = friends.body()
+                    && *worn != body
+                    && friends.dress(*id, &body)
+                {
+                    *worn = body;
+                    let _ = write!(told, "{t}:roupa ");
+                }
+                let Some(me) = all.first().filter(|b| b.player) else {
+                    return "sem pessoa".into();
+                };
+                let yaw = world::turned(me.yaw.to_degrees());
+                let way = Way {
+                    ahead: [0.0; 2],
+                    yaw,
+                    sprint: false,
+                };
+                friends.steer(*id, way);
+                let what = crate::friends::someone(me).asks;
+                if what != asked {
+                    friends.ask(*id, &what);
+                    let _ = write!(told, "{t}:pede[{what}] ");
+                    asked = what;
+                }
+                let his = all.iter().find(|b| b.handle == *id).map(|b| b.doing);
+                let now = Some((me.doing, his));
+                if last != now {
+                    last = now;
+                    let _ = write!(told, "{t}:{}/{} ", me.doing, his.unwrap_or(-1));
+                }
+                std::thread::sleep(Duration::from_millis(30));
+            }
+            friends.ask(*id, "");
+            let held = |who: u32| {
+                let b = all.iter().find(|b| b.handle == who)?;
+                crate::person::held(b.chr).map(|h| (h.grasp, h.hands))
+            };
+            let me = all.first().map_or(0, |b| b.handle);
+            format!("{told}{:?}/{:?}", held(me), held(*id))
+        }
+        // Só ele muda de arma: o código, e como a segura (1 = uma mão, 3 = as duas).
+        #[cfg(debug_assertions)]
+        ("arma", &[_, grasp]) => {
+            let code = words[1].parse().unwrap_or(0);
+            let body = friends.body().unwrap_or_default();
+            let new = crate::person::armed(&body, code, grasp as u32);
+            format!("{:?}", new.map(|b| friends.dress(*id, &b)))
+        }
         // Um pedido, em hexadecimal, por um tempo; tudo o que o corpo dele fez desde então; e, com um arquivo no fim, a foto no meio do golpe.
         ("pede", &[_, ms]) => {
             let who = |all: &[world::Being]| {
@@ -99,6 +174,10 @@ fn friend(words: &[&str]) -> String {
             let Some((chr, ..)) = who(&all) else {
                 return "sem amigo".into();
             };
+            // Numa partida, é o rumo do amigo que liga a leitura dos pedidos dele.
+            if let Some(Err(e)) = objects::mover().map(crate::walk::start) {
+                return e;
+            }
             friends.ask(*id, words[1]);
             let (began, mut told, mut last) = (std::time::Instant::now(), String::new(), None);
             let mut asks = true;
@@ -123,7 +202,7 @@ fn friend(words: &[&str]) -> String {
             }
             format!("{told}{:?}", crate::person::held(chr))
         }
-        _ => "amigo nasce|em|visto|veste|pede".into(),
+        _ => "amigo nasce|some|em|visto|veste|arma|pede|espelha".into(),
     }
 }
 
@@ -877,6 +956,11 @@ fn run(line: &str) -> String {
             crate::asks::TEST_AMMO.store(50, Release);
             in_game(move || format!("{:?}", crate::person::arm_me(&worn, spell)))
         }
+        #[cfg(debug_assertions)]
+        ["atributos", all] => {
+            let all = all.parse().unwrap_or(10);
+            in_game(move || format!("{:?}", crate::person::traits_of_me(all)))
+        }
         // Um lote de itens da tabela do jogo, só para quem testa.
         #[cfg(debug_assertions)]
         ["premia", lot] => {
@@ -1160,6 +1244,14 @@ fn run(line: &str) -> String {
             }
             "sem foto".into()
         }
+        // O amigo da sala passa a ser a própria pessoa; e o que aconteceu desde a última pergunta.
+        #[cfg(debug_assertions)]
+        ["espelho", "liga"] => {
+            crate::mirror::ON.store(true, Release);
+            "ligado".into()
+        }
+        #[cfg(debug_assertions)]
+        ["espelho"] => crate::mirror::told(),
         ["estado"] => format!(
             "{} quadros, {} conversas recusadas, começou offline: {}, objetos {:x?}",
             mb_d3d11::present::frames(),

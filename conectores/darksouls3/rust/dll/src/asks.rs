@@ -288,6 +288,11 @@ pub fn attacks(asks: &str) -> bool {
     parse(asks)[0] & !(0x4 | 0x20 | 0x1000 | 0x2000 | JUMP | 0x20_0000) != 0
 }
 
+/// Um golpe ou a defesa: quem está parado e pede isto se mexe logo.
+pub fn shows(asks: &str) -> bool {
+    parse(asks)[0] & 0x7 != 0
+}
+
 /// Vem de outro computador: só passa o que conhecemos.
 fn parse(what: &str) -> [u64; 3] {
     let mut all = (what.split(' ')).map(|n| u64::from_str_radix(n, 16).unwrap_or(0));
@@ -325,6 +330,7 @@ mod tests {
         assert_eq!(parse("x"), [0; 3]);
         // O pulo e o rolamento vão como o jogo os pede, e não são ataques.
         assert_eq!(parse("4020 0 0")[0], 0x4020);
+        assert!(shows("4 0 0") && shows("1 0 0") && !shows("20 0 0") && !shows(""));
         assert!(!attacks("4020 0 0") && !attacks("202000 0 0") && attacks("1 0 0"));
     }
 
