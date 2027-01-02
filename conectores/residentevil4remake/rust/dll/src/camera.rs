@@ -1423,6 +1423,7 @@ mod tests {
                 coop::shells::Calls::find(types).and_then(|s| whole(s.lacks)),
                 coop::arms::Calls::find(types).and_then(|a| whole(a.lacks())),
                 coop::lairs::Calls::find(types).map(drop),
+                coop::lifts::Calls::find(types).map(drop),
                 coop::nests::Nests::find(types).map(drop),
                 Effects::find(types).map(drop),
                 Dummies::find(types).map(drop),
@@ -1492,6 +1493,8 @@ mod tests {
         // Cada um para no primeiro erro, e uma função do motor sem endereço esconderia todos os seguintes. Com um endereço de mentira, eles vão
         // até o fim, e qualquer erro é de verdade.
         let types = types.assuming_code();
+        let lost = coop::lacks(&types);
+        assert!(lost.is_empty(), "peças que não sei refazer: {lost:?}");
         let boats = coop::boats::check(&types);
         let lacking = Hands::find(&types).map_or(Vec::new(), |h| h.lacking);
         let wrong = all(&types).into_iter().chain(boats).filter_map(Result::err);

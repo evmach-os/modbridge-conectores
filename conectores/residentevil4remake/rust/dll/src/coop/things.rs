@@ -41,6 +41,7 @@ type Open = extern "system-unwind" fn(Object, Object, i32, bool);
 type FindBy = extern "system-unwind" fn(Object, u32) -> Object;
 type Switch = extern "system-unwind" fn(Object, Object, bool);
 type From = extern "system-unwind" fn(Object, Object, *const Four);
+type Cause = extern "system-unwind" fn(Object, Object, i32, Object, i32);
 type Plays = extern "system-unwind" fn(Object, Object, Object, Object, Object);
 
 /// Como uma peça fica feita à vista de quem não a fez. Ligar a marca não basta: ela apaga o botão da peça, e uma porta marcada que não se
@@ -61,6 +62,12 @@ enum How {
     Shown(&'static str),
     /// A função da própria peça que a deixa feita, com o movimento e o som. Vem antes da marca: com ela ligada, algumas não fazem nada.
     Call(&'static str),
+    /// Duas animações dela, uma depois da outra: o quebra-cabeça resolvido, cujo passo mexeria em peças que aqui ninguém pôs.
+    Both(&'static str, &'static str),
+    /// A medalha do pedido: o tiro também conta para o pedido daqui, pelo aviso que o jogo dá.
+    Count,
+    /// A porta das duas alavancas: presa aberta.
+    Hold,
     /// Um bicho em que a marca também se liga quando ele foge (`updateRun`, `updateMove`): morto é só quem está neste passo.
     Dies(&'static str),
     /// O portão grande: o movimento dele, para o lado para onde o amigo o abriu ([`super::gates`]).
@@ -77,7 +84,8 @@ enum How {
     Later,
 }
 use How::{
-    Act as Acts, Call, Dies, Flag, Later, Play, Roll, Shove, Shown, Step, Swing, Topple, Unboard,
+    Act as Acts, Both, Call, Count, Dies, Flag, Hold, Later, Play, Roll, Shove, Shown, Step, Swing,
+    Topple, Unboard,
 };
 
 /// A ação "abre" de `GmMotionDoor.executeFSMAction`.
@@ -94,6 +102,7 @@ const ONCE: &[(&str, How)] = &[
     ("GmAppearanceDoor", Step("Open")),
     ("GmAttachWindowBoard", Step("Set")),
     ("GmAtticAccessDoor", Play("Fsm_End")),
+    ("GmAtticLid", Step("Open")),
     ("GmAutoDoor", Flag),
     ("GmBarvatorGate", Flag),
     ("GmBarricadeShelf", Shove("Execute", "Barricade")),
@@ -102,13 +111,18 @@ const ONCE: &[(&str, How)] = &[
     ("GmBlastFurnaceLever", Flag),
     ("GmBlastRock", Shown("Break")),
     ("GmBlastWall", Flag),
+    // As medalhas azuis e os bonecos do castelão: cada tiro conta para todos.
+    ("GmBlueCoin", Count),
     ("GmBreakDoor", Later),
     // Nela a marca é a de quebrada.
     ("GmBreakFallenShelf", Call("MotionBreakSet")),
     ("GmBreakMove", Flag),
     ("GmBreakWall", Later),
+    // A que os inimigos usam, destruída com um tiro.
+    ("GmCatapult", Flag),
     ("GmCesspoolLid", Step("Close")),
     ("GmCesspoolStick", Step("Break")),
+    ("GmCh1d3z0Generator", Flag),
     ("GmCh1d3z0Nest", Step("Break")),
     ("GmChain", Flag),
     // Os bichos: morto num jogo, morto em todos, e cada um acha o que ele deixa.
@@ -119,12 +133,16 @@ const ONCE: &[(&str, How)] = &[
     ("GmCrestDoorPadlock", Flag),
     ("GmCrestPuzzleDoor", Step("Opened")),
     ("GmCrow", Dies("Die")),
+    ("GmDialLock", Flag),
     ("GmDogCaughtInTrap", Flag),
     ("GmDoorLockBase", Flag),
     ("GmDoorPryopen", Play("End")),
     // Do Leon com a Ashley: neste passo o jogo a põe no fim do movimento, sem os dois.
     ("GmDoubleInteract", Step("Cleared")),
     ("GmDrawbridge", Later),
+    ("GmFallChandelier", Step("Fall")),
+    ("GmFallPicture", Play("Fall")),
+    ("GmFallTopBoard", Call("startMotion")),
     ("GmFallenShelf", Topple),
     // O da torre da vila: inteiro num jogo e caído no outro, os dois deixavam de ver a mesma torre.
     ("GmFallingFloorDown", Play("Fall")),
@@ -134,11 +152,19 @@ const ONCE: &[(&str, How)] = &[
     ("GmFlagLever", Flag),
     ("GmFloorBoard", Unboard),
     ("GmFoldableLadder", Flag),
+    ("GmFreezingShowerPipe", Flag),
     ("GmHeptaPuzzle", Step("Cleared")),
     ("GmHitWall", Step("Break")),
+    // A manivela: no fim da volta, e o que ela move vai junto. A que volta sozinha nunca fica feita.
+    ("GmHoldHandle", Call("setForceProcessMax")),
     ("GmHoneyCombPuzzle", Flag),
+    // O canil: os cães saem para todos.
+    ("GmKennel", Call("breakCage")),
     ("GmLever", Flag),
     ("GmLockWall", Flag),
+    // O que se abre quando outras peças estão feitas, como a grade do unicórnio.
+    ("GmManualMoveControllerBase", Step("Move")),
+    ("GmMonitorRoomControlDevice", Flag),
     ("GmMotionDoor", Acts(OPENS)),
     ("GmMotionHatch", Play("Fsm_Open")),
     ("GmMouse", Dies("Die")),
@@ -149,28 +175,39 @@ const ONCE: &[(&str, How)] = &[
     ("GmPushMove", Roll("Move")),
     ("GmPutItemsPedestal", Flag),
     ("GmPuzzleAmida", Flag),
+    ("GmPuzzleBooks", Both("Correct", "Corrected")),
+    ("GmPuzzleChair2Control", Play("StartCorrect")),
     ("GmPuzzleCrystalBall", Flag),
     ("GmPuzzleLantern", Flag),
+    ("GmPuzzleLantern2", Both("Correct", "Correct2")),
     ("GmPuzzleStainedGlass", Flag),
     ("GmRailCarBarricade", Call("onBreak")),
     // A agulha do trilho, em que se atira: a marca diz que ela está para o lado certo. No errado, o vagonete acaba em fim de jogo.
     ("GmRailSwitch", Call("ChangeSuccessSwitch")),
     ("GmShieldPuzzle", Call("makeFinish")),
+    ("GmShiftStage", Flag),
     ("GmShootPicture", Step("Break")),
     ("GmShutterItemInsertionPoint", Flag),
     ("GmSimpleGate", Flag),
     ("GmSlideGate", Flag),
+    ("GmSrRamon", Flag),
+    ("GmStainedGlassShutter", Step("Open")),
     ("GmStandFallenShelf", Topple),
     ("GmStonePiecePuzzle", Flag),
     ("GmStrikeRock", Call("forceBreak")),
     ("GmSwitchLever", Flag),
     ("GmSwordShutter", Flag),
+    ("GmSwordWall", Flag),
     ("GmThumbTurn", Flag),
+    ("GmTimingShutter", Hold),
     ("GmUnlockPuzzle", Flag),
     ("GmUseItem", Flag),
     ("GmUseItemGate", Flag),
     ("GmVillageShrine", Step("Moved")),
+    ("GmWallClock", Step("Clear")),
+    ("GmWeighingWeight", Step("Break")),
     ("GmWindmill", Step("Break")),
+    ("GmWindow", Call("forceBroken")),
     ("GmWindowBoard", Flag),
 ];
 
@@ -254,6 +291,13 @@ enum Way {
     Step(SetNumber, i32),
     Shown(Switch, SetNumber, i32),
     Play(Slot, &'static str),
+    Both(Slot, [&'static str; 2]),
+    Count {
+        all: GetStatic,
+        tell: Cause,
+        id: Get,
+    },
+    Hold(Switch),
     Act {
         run: SetNumber,
         step: Number,
@@ -302,22 +346,48 @@ fn step_of(types: &Db, class: &str, name: &str) -> Option<(SetNumber, i32)> {
     Some((set, step as i32))
 }
 
+/// As animações (`PortrayalSettings`) de uma peça.
+fn port_of(types: &Db, class: &str) -> Option<Slot> {
+    let names = ["_Port", "_Portrayal"];
+    names.iter().find_map(|n| Slot::of(types, class, n).ok())
+}
+
+/// O aviso "uma medalha foi atingida" (`GmBlueCoin.onHitDamage`).
+const COIN_HIT: i32 = 0x1d;
+
 impl How {
     /// O que faltar no banco deixa a peça como está: nunca meio feita.
     fn find(self, types: &Db, class: &str) -> Way {
+        self.look(types, class).unwrap_or_else(|| {
+            super::tell(&format!("{class}: não achei como fazê-la à vista"));
+            Way::Later
+        })
+    }
+
+    fn look(self, types: &Db, class: &str) -> Option<Way> {
         // SAFETY: as assinaturas são as que o banco diz, no formato do motor.
-        let way = unsafe {
+        unsafe {
             match self {
                 Flag => Some(Way::Flag),
                 Step(name) => step_of(types, class, name).map(|(set, step)| Way::Step(set, step)),
                 Shown(name) => (function(types, class, "setDisplayAfter", &[]).ok())
                     .zip(step_of(types, class, name))
                     .map(|(show, (set, step))| Way::Shown(show, set, step)),
-                Play(name) => {
-                    let names = ["_Port", "_Portrayal"];
-                    let port = names.iter().find_map(|n| Slot::of(types, class, n).ok());
-                    port.map(|port| Way::Play(port, name))
+                Play(name) => port_of(types, class).map(|port| Way::Play(port, name)),
+                Both(one, two) => port_of(types, class).map(|port| Way::Both(port, [one, two])),
+                Count => {
+                    const ALL: &str = "chainsaw.GameOccurrenceManager";
+                    let by = [
+                        "chainsaw.GameOccurrenceType",
+                        "chainsaw.IGameOccurrenceIdentifier",
+                        "System.Int32",
+                    ];
+                    (function(types, ALL, "get_Instance", &[]).ok())
+                        .zip(function(types, ALL, "cause", &by).ok())
+                        .zip(function(types, class, "get_ID", &[]).ok())
+                        .map(|((all, tell), id)| Way::Count { all, tell, id })
                 }
+                Hold => (function(types, class, "set_KeepOpen", &[]).ok()).map(Way::Hold),
                 Acts(which) => (function(types, class, "executeFSMAction", &[]).ok())
                     .zip(function(types, class, "get_Routine", &[]).ok())
                     .map(|(run, step)| Way::Act { run, step, which }),
@@ -347,12 +417,18 @@ impl How {
                 Unboard => Slot::of(types, class, "_Port").ok().map(Way::Unboard),
                 Later => Some(Way::Later),
             }
-        };
-        way.unwrap_or_else(|| {
-            super::tell(&format!("{class}: não achei como fazê-la à vista"));
-            Way::Later
-        })
+        }
     }
+}
+
+/// As peças da lista que este jogo não tem, ou que não se sabe refazer nele.
+#[cfg(test)]
+pub fn lacks(types: &Db) -> Vec<&'static str> {
+    let class = |n: &str| format!("chainsaw.{n}");
+    let lost = |(n, how): &&(&str, How)| {
+        how.look(types, &class(n)).is_none() || Family::of(types, &class(n)).is_err()
+    };
+    ONCE.iter().filter(lost).map(|(n, _)| *n).collect()
 }
 
 /// Os que fogem de quem chega perto: o passo em que estão, o da fuga, e a função que os assusta.
@@ -412,6 +488,8 @@ pub struct Calls {
     boats: Kinds<()>,
     /// O que só um usa de cada vez.
     pub(super) seats: Result<super::seats::Calls, String>,
+    /// O que vai e volta ([`super::lifts`]).
+    pub(super) lifts: Result<super::lifts::Calls, String>,
     /// O que guarda um inimigo à espera.
     lairs: Result<lairs::Calls, String>,
     /// Sem isto, um inimigo levado por outro jogo pode deixar a escada fechada.
@@ -529,6 +607,7 @@ impl Calls {
                         .map(|n| (n.to_string(), ())),
                 )?,
                 seats: super::seats::Calls::find(types),
+                lifts: super::lifts::Calls::find(types),
                 lairs: lairs::Calls::find(types)
                     .inspect_err(|e| super::tell(&format!("inimigos à espera: {e}"))),
                 ladders: super::ladders::Calls::find(types),
@@ -621,6 +700,7 @@ impl Calls {
             door: None,
             boat: None,
             seat: None,
+            lift: None,
             lair: None,
             ladder: None,
             early: false,
@@ -636,7 +716,8 @@ impl Calls {
             let beast = self.beasts.as_ref().and_then(|b| b.find(part));
             let ladder = self.ladders.as_ref().is_ok_and(|l| l.is_one(part));
             let none = shared.is_none() && door.is_none() && boat.is_none();
-            let none = none && !lair && !seat && !ladder;
+            let lift = self.lifts.as_ref().is_ok_and(|l| l.is_one(part));
+            let none = none && !lair && !seat && !ladder && !lift;
             if none || !(self.is_set)(c, part) {
                 piece.early |= lair;
                 continue;
@@ -659,6 +740,7 @@ impl Calls {
             piece.door = piece.door.or(door.map(|leaf| (part, leaf)));
             piece.boat = piece.boat.or(boat.map(|()| part));
             piece.seat = piece.seat.or(seat.then_some(part));
+            piece.lift = piece.lift.or(lift.then_some(part));
             piece.lair = piece.lair.or(lair.then_some(part));
             piece.ladder = piece.ladder.or(ladder.then_some(part));
         }
@@ -856,6 +938,7 @@ struct Piece {
     door: Option<(Object, Leaf)>,
     boat: Option<Object>,
     seat: Option<Object>,
+    lift: Option<Object>,
     lair: Option<Object>,
     ladder: Option<Object>,
     /// Guarda um inimigo, e ainda não está pronta: não se sabe qual.
@@ -1042,6 +1125,16 @@ impl Things {
         let one = |(core, p): (usize, &Piece)| {
             let (core, seat) = (std::ptr::with_exposed_provenance_mut(core), p.seat?);
             (calls.is_still(c, core, p.code, seat)).then_some((p.code, seat))
+        };
+        self.loaded.iter().filter_map(one).collect()
+    }
+
+    /// O que vai e volta, carregado agora.
+    pub(super) fn lifts(&mut self, c: Object, calls: &Calls) -> Vec<(u32, Object)> {
+        self.meet(c, calls);
+        let one = |(core, p): (usize, &Piece)| {
+            let (core, lift) = (std::ptr::with_exposed_provenance_mut(core), p.lift?);
+            (calls.is_still(c, core, p.code, lift)).then_some((p.code, lift))
         };
         self.loaded.iter().filter_map(one).collect()
     }
@@ -1492,6 +1585,11 @@ impl Calls {
         if let Way::Call(run) = near.how {
             run(c, near.part);
         }
+        if let Way::Count { all, tell, id } = near.how
+            && let Some((all, id)) = some(all(c)).zip(some(id(c, near.part)))
+        {
+            tell(c, all, COIN_HIT, id, 0);
+        }
         // É a marca que o jogo guarda, e lê quando a peça carrega de novo.
         (self.set_flag)(c, near.part, true, nothing, nothing);
         match near.how {
@@ -1501,12 +1599,9 @@ impl Calls {
                 show(c, near.part, true);
                 set(c, near.part, step);
             }
-            Way::Play(port, name) => {
-                let port = port.get(near.part);
-                if let Some((port, name)) = port.zip(self.words.text(c, name)) {
-                    (self.play)(c, port, name, nothing, nothing);
-                }
-            }
+            Way::Play(port, name) => self.show(c, near.part, port, &[name]),
+            Way::Both(port, names) => self.show(c, near.part, port, &names),
+            Way::Hold(keep) => keep(c, near.part, true),
             Way::Swing => {
                 let side = side.unwrap_or_else(|| self.gates.side(near.part));
                 self.gates.open(c, near.part, side);
@@ -1537,14 +1632,20 @@ impl Calls {
             }
             Way::Unboard(port) => {
                 self.note(c, near.part);
-                for name in ["Use", "Open"] {
-                    let port = port.get(near.part);
-                    if let Some((port, name)) = port.zip(self.words.text(c, name)) {
-                        (self.play)(c, port, name, nothing, nothing);
-                    }
-                }
+                self.show(c, near.part, port, &["Use", "Open"]);
             }
-            Way::Flag | Way::Act { .. } | Way::Call(_) | Way::Later => {}
+            Way::Flag | Way::Act { .. } | Way::Call(_) | Way::Count { .. } | Way::Later => {}
+        }
+    }
+
+    /// Toca estas animações da peça.
+    fn show(&self, c: Object, part: Object, port: Slot, names: &[&str]) {
+        let nothing = std::ptr::null_mut();
+        for name in names {
+            let port = port.get(part);
+            if let Some((port, name)) = port.zip(self.words.text(c, name)) {
+                (self.play)(c, port, name, nothing, nothing);
+            }
         }
     }
 
@@ -1604,6 +1705,17 @@ mod tests {
             "GmDoubleInteract",
             "GmDrawbridge",
             "GmHitWall",
+            "GmAtticLid",
+            "GmFallChandelier",
+            "GmFallPicture",
+            "GmFallTopBoard",
+            "GmHoldHandle",
+            "GmManualMoveControllerBase",
+            "GmPuzzleBooks",
+            "GmPuzzleChair2Control",
+            "GmPuzzleLantern2",
+            "GmTimingShutter",
+            "GmWallClock",
             "GmFallenShelf",
             "GmFloorBoard",
             "GmMotionDoor",

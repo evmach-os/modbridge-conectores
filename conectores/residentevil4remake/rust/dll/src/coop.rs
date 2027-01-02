@@ -21,6 +21,7 @@ mod hurt;
 mod ladders;
 pub mod lairs;
 mod lamp;
+pub mod lifts;
 pub mod limbs;
 #[cfg(debug_assertions)]
 pub mod mirror;
@@ -43,6 +44,9 @@ pub mod terms;
 mod things;
 pub mod veil;
 mod weapon;
+
+#[cfg(test)]
+pub use things::lacks;
 
 use std::collections::{HashMap, HashSet};
 use std::sync::OnceLock;
@@ -327,6 +331,9 @@ impl Tools {
         }
         if let Err(why) = &self.things.seats {
             tell(&format!("dois podem usar o mesmo canhão: {why}"));
+        }
+        if let Err(why) = &self.things.lifts {
+            tell(&format!("cada um tem o seu elevador: {why}"));
         }
         if let Err(why) = &self.boats {
             tell(&format!("cada um tem o seu barco: {why}"));
@@ -1984,6 +1991,30 @@ impl Engine for Hands<'_> {
             true => self.friends.story.waits(id),
             false => self.friends.things.waits(id),
         }
+    }
+
+    fn switches(&mut self) -> Vec<(u32, bool)> {
+        let (c, calls) = (self.game.context(), &self.tools.things);
+        let Ok(lifts) = &calls.lifts else {
+            return Vec::new();
+        };
+        let all = self.friends.things.lifts(c, calls).into_iter();
+        all.filter_map(|(id, part)| Some((id, lifts.side(c, part)?)))
+            .collect()
+    }
+
+    fn switch(&mut self, id: u32, on: bool) -> Result<bool, String> {
+        let (c, calls) = (self.game.context(), &self.tools.things);
+        let Ok(lifts) = &calls.lifts else {
+            return Ok(false);
+        };
+        let all = self.friends.things.lifts(c, calls);
+        let Some((_, part)) = all.into_iter().find(|(n, _)| *n == id) else {
+            return Ok(false);
+        };
+        lifts.turn(c, part, on);
+        tell(&format!("elevador ou tampa {id}: um amigo o levou a {on}"));
+        Ok(true)
     }
 
     fn raise(&mut self, ids: &[u32]) -> Result<Vec<(u32, bool)>, String> {

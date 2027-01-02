@@ -80,11 +80,12 @@ fn mounts() -> [Mount; PLACES] {
         // Nas costas, de cano para baixo: a mão a pega pelo cabo, por cima do ombro.
         chest(140.0, 0.08, flat, 0.03, 0.17),
         chest(-140.0, 0.08, flat, 0.03, 0.17),
-        // Ele joga curvado, e a jaqueta cobre o cinto: a pistola e a faca ficam no peito, por cima da gola. Ela sobe até perto dos
-        // olhos, e tapa o que estiver mais baixo ou mais para dentro.
+        // A pistola, no quadril da mão da arma, por fora da jaqueta.
         Mount {
-            at: Vec3::new(0.1, 0.0, -0.23),
-            ..chest(24.0, 0.0, flat, 0.02, 0.13)
+            on: Carrier::Hip,
+            at: Vec3::new(0.23, -0.04, -0.04),
+            turn: down(),
+            reach: 0.15,
         },
         Mount {
             on: Carrier::Hip,
@@ -93,6 +94,8 @@ fn mounts() -> [Mount; PLACES] {
             reach: 0.13,
         },
         Mount {
+            // Ele joga curvado: a faca fica no peito, por cima da gola, que sobe até perto dos olhos e tapa o que estiver mais baixo ou
+            // mais para dentro.
             at: Vec3::new(-0.1, 0.0, -0.23),
             ..chest(-28.0, 0.0, flat, 0.015, 0.13)
         },
