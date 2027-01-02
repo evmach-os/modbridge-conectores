@@ -18,7 +18,8 @@ use crate::orders::Orders;
 use crate::story::{Sources, Story};
 use crate::world::{self, Being, GAME_ID};
 use crate::{
-    beaten, fallen, gifts::Gifts, objects, pad, params, screen, souls, spent, victory, won,
+    beaten, draws, fallen, gifts::Gifts, objects, pad, params, parts, screen, souls, spent,
+    victory, won,
 };
 
 const TICK: Duration = Duration::from_millis(50);
@@ -315,6 +316,11 @@ fn publish(link: &Link, dir: &Path) {
         let bodies = coop.mates_bodies().into_iter();
         mb_d3d11::notice::bodies(bodies.map(|id| id.map(u64::from)).collect());
         souls::hold(coop.is_open());
+        if coop.is_open() {
+            draws::start();
+            parts::start();
+        }
+        draws::share(coop.is_open());
         if fresh
             && !beings.is_empty()
             && let Some(owed) = souls::refresh()

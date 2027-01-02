@@ -521,6 +521,52 @@ fn run(line: &str) -> String {
             "apertado".into()
         }
         // Um invasor: vem (1) ou vai embora (0), como no jogo de um amigo; sem nada, como está cada um por perto.
+        ["lados"] => {
+            use crate::{flags::Flags, objects};
+            let open = objects::get(objects::FLAGS).zip(objects::get(objects::FIELD));
+            let flags = open.and_then(|(man, field)| Flags::open(&ProcessMemory, man, field));
+            let sides = flags.map(|f| crate::levers::sides(|id| f.get(id)));
+            format!("passo {} {sides:?}", crate::levers::step())
+        }
+        ["partes", "liga"] => {
+            crate::parts::start();
+            crate::draws::start();
+            crate::draws::share(true);
+            "ligadas".into()
+        }
+        ["partes"] => {
+            let m = &ProcessMemory;
+            let on: Vec<u32> = (crate::parts::now().into_iter())
+                .filter_map(|(id, on)| on.then_some(id))
+                .collect();
+            let all = session::beings();
+            let mut whose = String::new();
+            for b in &all {
+                if let Some(e) = crate::invaders::entity_of(m, b.chr).filter(|e| e % 1000 >= 800) {
+                    whose += &format!(" {e} em {:.1?} vida {:?};", b.position, b.health);
+                }
+            }
+            format!("{}\nperdidas {on:?}\nchefes{whose}", crate::parts::listed())
+        }
+        // De quem, qual parte, quantos décimos a menos: o que a sala pediria.
+        ["parte", owner, number, gone] => {
+            let n = |t: &str| t.parse::<u32>().unwrap_or(0);
+            crate::parts::told(n(owner) * 640 + n(number) * 10 + n(gone) - 1, true);
+            format!("{:?}", crate::friends::in_frame(crate::parts::settle))
+        }
+        ["bate", owner, number, damage] => {
+            let n = |t: &str| t.parse::<u32>().unwrap_or(0);
+            let (owner, number) = (n(owner), n(number));
+            let damage = damage.parse().unwrap_or(0.0);
+            let done = crate::friends::in_frame(move || crate::parts::hit(owner, number, damage));
+            format!("{done:?}")
+        }
+        ["sorteia", first, end] => {
+            let n = |t: &str| t.parse::<u32>().unwrap_or(0);
+            let (first, end) = (n(first), n(end));
+            let done = crate::friends::in_frame(move || crate::draws::try_one(first, end));
+            format!("{done:?}")
+        }
         ["invasor", entity, on] => {
             let done = crate::friends::bring(entity.parse().unwrap_or(0), on == "1");
             format!("{done:?}")

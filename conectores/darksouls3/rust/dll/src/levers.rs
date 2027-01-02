@@ -4,6 +4,8 @@
 //! Os que vão e voltam obedecem à marca: o próprio roteiro espera que ela mude, e então toca o movimento. Os outros acontecem uma vez só; o
 //! roteiro deles confere a marca ao começar, e por isso volta ao começo (`beaten`).
 
+use std::sync::atomic::{AtomicU32, Ordering::*};
+
 use mb_darksouls3_coop::Act;
 
 /// Elevadores e pontes que giram: a marca diz de que lado estão.
@@ -27,6 +29,37 @@ const PLACED: [(u32, &[u32]); 9] = [
     (14_000_401, &[14_000_400]),
     (15_100_519, &[15_100_510, 15_100_515]),
 ];
+
+/// O elevador do Assentamento dos Mortos-Vivos. Nos outros a marca muda na partida; neste, só depois que a pessoa chega e sai da plataforma, e o
+/// do amigo ficava parado até lá. O passo em que o roteiro dele está diz para onde ele vai.
+const LATE: u32 = 13_100_250;
+pub const LATE_SCRIPT: u32 = 13_105_210;
+/// A próxima instrução, da animação de partida até a que grava a marca: ligada é embaixo.
+const LEAVES_TOP: std::ops::RangeInclusive<u32> = 20..=37;
+const LEAVES_BOTTOM: std::ops::RangeInclusive<u32> = 61..=78;
+static STEP: AtomicU32 = AtomicU32::new(0);
+
+/// O jogo vai avaliar o roteiro daquele elevador, parado aqui.
+pub fn stepped(next: u32) {
+    STEP.store(next, Release);
+}
+
+/// Só para as provas.
+#[cfg(debug_assertions)]
+pub fn step() -> u32 {
+    STEP.load(Acquire)
+}
+
+/// O jogo está carregando.
+pub fn forget() {
+    stepped(0);
+}
+
+/// O lado para onde ele vai, ou o da marca, se está parado.
+fn bound(id: u32, mark: bool, step: u32) -> bool {
+    mark && !(id == LATE && LEAVES_BOTTOM.contains(&step))
+        || id == LATE && LEAVES_TOP.contains(&step)
+}
 
 /// O que acontece uma vez só, por tipo.
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -132,7 +165,9 @@ pub fn sides(is_on: impl Fn(u32) -> Option<bool>) -> Vec<(u32, bool)> {
         by.is_none_or(|(by, _)| is_on(*by) == Some(true))
     };
     let all = switches().filter(placed);
-    all.filter_map(|id| Some((id, is_on(id)?))).collect()
+    let step = STEP.load(Acquire);
+    all.filter_map(|id| Some((id, bound(id, is_on(id)?, step))))
+        .collect()
 }
 
 pub fn is_switch(id: u32) -> bool {
@@ -182,5 +217,13 @@ mod tests {
         assert!(!restarts(DRAGON), "o roteiro dele a vê na hora");
         assert_eq!(map_of(SHRINE), "m40_00");
         assert_eq!(map_of(15_110_800), "m51_01");
+    }
+
+    #[test]
+    fn the_late_one_is_told_when_it_leaves() {
+        assert!(bound(LATE, false, 21), "descendo, com a marca ainda antiga");
+        assert!(!bound(LATE, true, 75), "subindo");
+        assert!(!bound(LATE, false, 9) && bound(LATE, true, 50), "parado");
+        assert!(!bound(13_000_300, false, 21), "os outros, pela marca");
     }
 }

@@ -170,6 +170,10 @@ unsafe extern "system" fn run(script: usize, b: usize, c: usize, d: usize) -> us
         let which = unsafe { peek::<u32>(script as u64 + SCRIPT) };
         // SAFETY: como acima.
         unsafe { crate::beaten::before(script, which) };
+        if which == crate::levers::LATE_SCRIPT {
+            // SAFETY: o mesmo roteiro.
+            crate::levers::stepped(unsafe { peek::<u32>(script as u64 + crate::beaten::NEXT) });
+        }
         // SAFETY: como acima; a linha dele, se não servir, é recusada na leitura.
         let line = unsafe { peek::<u64>(script as u64 + crate::beaten::LINE) };
         let ambush = counts_friends(&ProcessMemory, script as u64, which, line);

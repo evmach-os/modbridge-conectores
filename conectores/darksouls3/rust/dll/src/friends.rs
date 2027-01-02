@@ -19,8 +19,8 @@ use crate::terms::{self, Balance};
 use crate::walk::{self, Course};
 use crate::world::{self, Being};
 use crate::{
-    beaten, events, fallen, frame, gentle, grab, invaders, levers, objects, open, souls, tale,
-    texts, wake,
+    beaten, draws, events, fallen, frame, gentle, grab, invaders, levers, objects, open, parts,
+    souls, tale, texts, wake,
 };
 
 // Quem cria personagens a pedido: o endereço dele no mundo, o passo em que está e o pedido.
@@ -58,6 +58,8 @@ const NOTED: usize = 60;
 const GRAB_M: f32 = 5.0;
 /// Nenhum golpe prende alguém por mais que isto.
 const GRAB_LASTS: Duration = Duration::from_secs(12);
+/// O demônio de fogo do Assentamento dos Mortos-Vivos, o da luta com o Siegward.
+const DEMON: u32 = 306_000;
 /// Um chefe mais longe que isto não está lutando com a pessoa.
 const ARENA_M: f32 = 60.0;
 
@@ -350,6 +352,8 @@ pub struct Friends {
     born: Option<Instant>,
     /// As animações da pessoa e dos inimigos que já foram para o log: com elas se acha o que ainda não é repetido.
     noted: HashSet<(u32, i32)>,
+    /// O demônio do Assentamento está lutando.
+    demon: bool,
     /// Desde quando cada um está preso num golpe.
     held: HashMap<u32, Instant>,
     balance: Balance,
@@ -458,8 +462,12 @@ impl Friends {
             .map(|b| (b.handle, old.get(&b.handle).copied().unwrap_or(now)))
             .collect();
         self.note_unknown();
+        self.note_demon();
         if beings.is_empty() {
             beaten::forget();
+            parts::forget();
+            draws::forget();
+            levers::forget();
         }
         if self.born.is_some_and(|at| at.elapsed() > SETTLED) {
             self.born = None;
@@ -488,6 +496,25 @@ impl Friends {
                 tracing::info!("animação {what} de {} não é repetida", b.kind);
             }
         }
+    }
+
+    /// A luta do Siegward com o demônio começa quando ele nota alguém, e já começou com todos longe. Aqui fica quem estava onde.
+    fn note_demon(&mut self) {
+        let demon = self.beings.iter().find(|b| b.kind == DEMON);
+        let fights = demon.is_some_and(|b| b.alert == Some(true) && b.health[0] > 0);
+        if fights == std::mem::replace(&mut self.demon, fights) || !fights {
+            return;
+        }
+        let Some(demon) = demon else { return };
+        let people = (self.beings.iter()).filter(|b| b.player || b.made);
+        let far: Vec<_> = people
+            .map(|b| {
+                let who = if b.player { "a pessoa" } else { "um amigo" };
+                let (at, apart) = (b.position, world::distance(b.position, demon.position));
+                format!("{who} a {apart:.0} m, em {at:.0?}")
+            })
+            .collect();
+        tracing::info!("o demônio do Siegward notou alguém: {}", far.join("; "));
     }
 
     fn find(&self, id: u32) -> Option<&Being> {
@@ -906,7 +933,15 @@ impl Engine for Friends {
     fn switches(&mut self) -> Vec<(u32, bool)> {
         let flags = objects::get(objects::FLAGS).zip(objects::get(objects::FIELD));
         let flags = flags.and_then(|(man, field)| Flags::open(&ProcessMemory, man, field));
-        flags.map_or(vec![], |flags| levers::sides(|id| flags.get(id)))
+        let Some(flags) = flags else {
+            return vec![];
+        };
+        if parts::due() {
+            _ = in_frame(parts::settle);
+        }
+        let mut all = levers::sides(|id| flags.get(id));
+        all.extend(parts::now());
+        all
     }
 
     fn comers(&mut self) -> Vec<(u32, bool)> {
@@ -918,6 +953,10 @@ impl Engine for Friends {
     fn switch(&mut self, id: u32, on: bool) -> Result<bool, String> {
         if invaders::is_one(id) {
             return bring(id, on).map(|()| true);
+        }
+        if parts::is_one(id) {
+            parts::told(id, on);
+            return in_frame(parts::settle).map(|()| true);
         }
         if !levers::is_switch(id) {
             return Ok(false);
