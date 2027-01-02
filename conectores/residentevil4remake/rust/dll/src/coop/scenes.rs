@@ -10,7 +10,7 @@ use std::sync::{Mutex, MutexGuard, OnceLock, PoisonError};
 use std::time::Instant;
 
 use mb_coop::{
-    Line, SCENE_WAITS, SceneId as Which, Scenes as State, Write, in_company, scene_key as key,
+    Line, Pull, SCENE_WAITS, SceneId as Which, Scenes as State, Write, scene_key as key,
 };
 use mb_loader::memory::{Memory, ProcessMemory};
 use mb_re_types::db::Db;
@@ -363,27 +363,29 @@ pub struct Scenes {
 }
 
 impl Scenes {
-    /// Uma vez por quadro, com a sala aberta. `me`: onde está a pessoa daqui, se está de pé. Devolve o que dizer a ela.
-    pub fn step(
-        &self,
-        c: Object,
-        calls: &Calls,
-        me: Option<[f32; 3]>,
-        friends: &[[f32; 3]],
-    ) -> Option<&'static str> {
+    /// Uma vez por quadro, com a sala aberta. `company`: a pessoa daqui está de pé, e há um amigo que pode chegar. Devolve o que dizer a ela.
+    pub fn step(&self, c: Object, calls: &Calls, company: bool) -> Option<&'static str> {
         calls.ready(c);
-        let (say, why) = state().step(me.is_some_and(|me| in_company(me, friends)), Instant::now());
+        let (say, why) = state().step(company, Instant::now());
         if let Some(why) = why {
             tell(&format!("a cena não espera mais: {why}"));
         }
         say.then_some(SCENE_WAITS)
     }
 
-    /// Uma vez por quadro. `calls`: as cenas em que os amigos esperam, e onde. Devolve para onde levar a pessoa daqui, que já está junto de uma.
-    pub fn joins(&self, me: [f32; 3], calls: &[(Which, [f32; 3])]) -> Option<[f32; 3]> {
+    /// Uma vez por quadro. `calls`: as cenas em que os amigos esperam, e onde. Devolve para onde levar a pessoa daqui.
+    pub fn joins(&self, me: [f32; 3], calls: &[(Which, [f32; 3])]) -> Option<Pull> {
         let mut state = state();
         state.stands(me);
         state.joins(me, calls, Instant::now())
+    }
+
+    pub fn landed(&self) {
+        state().landed(Instant::now());
+    }
+
+    pub fn stays(&self) {
+        state().stays();
     }
 
     /// Uma vez por quadro, depois de [`Self::joins`]. A cena que o jogo daqui deve acionar agora.
