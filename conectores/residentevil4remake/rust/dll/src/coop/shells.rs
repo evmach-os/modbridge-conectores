@@ -35,17 +35,24 @@ type Ask = extern "system-unwind" fn(Object, Object, *const Four, *const Four, O
 /// também não: ela vem da casca.
 const THROWN: [&str; 2] = ["chainsaw.EmGrenadeShell", "chainsaw.EmShell"];
 /// O que nasce de uma casca que acaba, a explosão e o fogo: deles só se decide quem ferem.
-const BLASTS: [&str; 2] = ["chainsaw.BombShell", MOLOTOV_FIRE];
+const BLASTS: [&str; 3] = ["chainsaw.BombShell", MOLOTOV_FIRE, ACID_FIRE];
 const DYNAMITE: &str = "chainsaw.EmShellCh1c0z0ThrowingDynamite";
 const MOLOTOV: &str = "chainsaw.EmShellCh1c0z0ThrowingMolotovCocktail";
 const MOLOTOV_FIRE: &str = "chainsaw.EmShellCh1c0z0ThrowingMolotovCocktailEmber";
+/// O ácido de quem tem o parasita na cabeça: é da família das granadas, mas não explode. Ele bate no chão sozinho, e de lá nasce a poça.
+const ACID: &str = "chainsaw.EmShellCh1e3z0Acid";
+const ACID_FIRE: &str = "chainsaw.EmShellCh1e3z0AcidEmber";
+/// As cascas de que nasce um fogo ou uma poça, com o campo do gerador deles.
+const FIRES: [&str; 2] = [MOLOTOV, ACID];
 /// A dinamite só explode acesa; apagada, ela acaba sem barulho.
 const LIT: [(&str, &str); 2] = [
     (DYNAMITE, "_Ignition"),
     ("chainsaw.EmShellCh1c8z0ThrowingDynamite", "Ignition"),
 ];
 /// Os geradores que sabemos usar para uma cópia. O número de cada um vai pela rede: só se acrescenta no fim.
-const MAKERS: [&str; 10] = [
+/// Um gerador só entra aqui depois de lido, no jogo, todo o caminho da cópia: ela não tem a arma de quem a jogou, e um campo vazio que o jogo leia
+/// sem conferir o derruba. Os que ficaram de fora, e por quê, estão em `docs/MARCAS.md`.
+const MAKERS: [&str; 19] = [
     "chainsaw.EmShellCh1c0z0ThrowingDynamiteGenerator",
     "chainsaw.EmShellCh1c0z0ThrowingMolotovCocktailGenerator",
     "chainsaw.EmShellCh1c0z0ThrowingExtraGenerator",
@@ -56,7 +63,21 @@ const MAKERS: [&str; 10] = [
     "chainsaw.EmShellCh1c0z0RocketLauncherShellGenerator",
     "chainsaw.EmShellCh1c8z0ThrowingDynamiteGenerator",
     "chainsaw.EmShellCh1c8z0CrossbowBoltGenerator",
+    "chainsaw.EmGrenadeShellGeneratorCh1b7z0",
+    "chainsaw.EmGrenadeBombShellGeneratorCh1b7z0",
+    "chainsaw.Ch1b7z0ArrowGenerator",
+    "chainsaw.EmGrenadeShellGeneratorCh1f7z0",
+    "chainsaw.EmGrenadeShellGeneratorCh1f8z0",
+    "chainsaw.EmGrenadeShellGeneratorCh4fa",
+    "chainsaw.EmGrenadeShellGeneratorCh4fez0",
+    "chainsaw.EmGrenadeShellGeneratorCh1c8z0",
+    "chainsaw.EmShellCh1e3z0AcidGenerator",
 ];
+/// Quantos destes, do começo, já foram vistos no jogo. Os outros só valem para quem testa.
+const SEEN: usize = 13;
+/// O único destes que solta três cascas por pedido. A cópia usa o pedido da classe de cima, que faz uma só: as outras da rajada vêm cada uma no seu
+/// aviso.
+const VOLLEY: &str = "chainsaw.EmGrenadeShellGeneratorCh1c8z0";
 /// O número de uma casca na rede: o gerador vezes isto, mais o tipo que o jogo lhe dá (`ShellDefine.Type`).
 const EACH: u32 = 1000;
 
@@ -219,7 +240,6 @@ struct Bottle {
     broken: Slot,
     /// `_ImmediateBreak`: o jogo a quebra no próximo passo dela.
     breaks: Slot,
-    fire: Slot,
 }
 
 /// Uma casca que estourou na mão de quem a tinha.
@@ -237,6 +257,8 @@ struct Maker {
     owner: Slot,
     info: Slot,
     loader: Slot,
+    /// A classe de cima do que solta uma rajada ([`VOLLEY`]).
+    one: Option<u64>,
     /// O número de `getGenerateInfo`: o que a casca precisa que o próprio gerador prepare.
     prepares: i16,
 }
@@ -245,8 +267,12 @@ struct Game {
     parts: Vec<Parts>,
     bomb: Bomb,
     bottle: Bottle,
+    /// O gerador do fogo ou da poça, em cada casca que o tem.
+    fires: Vec<(Family, Slot)>,
+    acid: Family,
     bursts: Vec<Burst>,
-    makers: Vec<Maker>,
+    /// Um por nome de [`MAKERS`]. Vazio = este jogo não o tem.
+    makers: Vec<Option<Maker>>,
     /// O número de `requestGenerate`.
     ask: i16,
     makes: Slot,
@@ -301,7 +327,12 @@ impl Game {
     fn maker_of(&self, shell: Object) -> Option<(Object, Option<usize>)> {
         let maker = self.source(shell)?;
         let record = record_of(maker)?;
-        Some((maker, self.makers.iter().position(|m| m.record == record)))
+        Some((
+            maker,
+            self.makers
+                .iter()
+                .position(|m| m.as_ref().is_some_and(|m| m.record == record)),
+        ))
     }
 
     /// A casca acaba no próximo passo dela, sem explodir.
@@ -326,8 +357,13 @@ impl Game {
         };
         [
             of(&self.bomb.family, &self.bomb.blast),
-            of(&self.bottle.family, &self.bottle.fire),
+            (self.fires.iter()).find_map(|(family, slot)| of(family, slot)),
         ]
+    }
+
+    /// Acaba onde a outra acabou, e ali explode? As que não batem no chão sozinhas.
+    fn is_bomb(&self, shell: Object) -> bool {
+        self.bomb.family.has(shell) && !self.acid.has(shell)
     }
 
     /// Estourou na mão, por um tiro ou por um golpe? Dito pelo próprio jogo.
@@ -597,7 +633,8 @@ fn settle(c: Object, shell: Object, copy: bool) {
         }
         return;
     };
-    let kind = game.type_of(maker, &game.makers[which]);
+    let kind = game.makers[which].as_ref();
+    let kind = kind.and_then(|m| game.type_of(maker, m));
     let Some(kind) = kind.filter(|kind| *kind < EACH) else {
         return;
     };
@@ -727,9 +764,12 @@ fn slot_of(types: &Db, class: &str, name: &str, params: usize) -> Result<i16, St
 
 impl Maker {
     fn find(types: &Db, class: &str) -> Result<Self, String> {
-        let record = types.find(class).map(|t| types.record(t));
+        let none = || format!("não achei {class}");
+        let own = types.find(class).ok_or_else(none)?;
+        let above = types.parent(own).filter(|_| class == VOLLEY);
         Ok(Self {
-            record: record.ok_or_else(|| format!("não achei {class}"))?,
+            record: types.record(own),
+            one: above.map(|t| types.record(t)),
             data: Slot::of(types, class, "_UserData")?,
             owner: Slot::of(types, class, "_OwnerInterface")?,
             info: Slot::of(types, class, "_GenerateInfo")?,
@@ -756,7 +796,6 @@ impl Calls {
         });
         let back =
             |class: &str, name: &str| Slot::of(types, class, &format!("<{name}>k__BackingField"));
-        let makers = MAKERS.iter().map(|class| Maker::find(types, class));
         let burst = |class: &str, flag: &str, at_once: bool| {
             Ok(Burst {
                 family: Family::of(types, class)?,
@@ -778,6 +817,16 @@ impl Calls {
                 }
             }
         }
+        // O que este jogo não tem sai sozinho. O lugar dele fica: os números são os mesmos em todos os computadores.
+        let makers = MAKERS.iter().enumerate().map(|(n, class)| {
+            if n >= SEEN && !cfg!(debug_assertions) {
+                return None;
+            }
+            let found = Maker::find(types, class);
+            let left = |why| lacks.push(format!("este arremesso não vai: {why}"));
+            found.map_err(left).ok()
+        });
+        let makers: Vec<_> = makers.collect();
         // SAFETY: as assinaturas são as que o banco diz, no formato do motor.
         let game = unsafe {
             Game {
@@ -797,10 +846,16 @@ impl Calls {
                     family: Family::of(types, MOLOTOV)?,
                     broken: Slot::of(types, MOLOTOV, "_BrokenStep")?,
                     breaks: Slot::of(types, MOLOTOV, "_ImmediateBreak")?,
-                    fire: Slot::of(types, MOLOTOV, "EmberShellGenerator")?,
                 },
+                fires: (FIRES.iter())
+                    .map(|class| {
+                        let maker = Slot::of(types, class, "EmberShellGenerator")?;
+                        Ok((Family::of(types, class)?, maker))
+                    })
+                    .collect::<Result<_, String>>()?,
+                acid: Family::of(types, ACID)?,
                 bursts,
-                makers: makers.collect::<Result<_, String>>()?,
+                makers,
                 ask: slot_of(types, MAKERS[0], "requestGenerate", 4)?,
                 makes: back(SHELL, "OwnerShellGenerator")?,
                 head: back(SHELL, "AttackOwnerHead")?,
@@ -1005,8 +1060,14 @@ impl Calls {
             let Some((maker, which)) = found else {
                 continue;
             };
-            let m = &game.makers[which];
-            let calls = virtuals::entry(maker, game.ask).zip(virtuals::entry(maker, m.prepares));
+            let Some(m) = &game.makers[which] else {
+                continue;
+            };
+            let asks = match m.one {
+                Some(above) => virtuals::entry_of(above, game.ask).filter(|(_, real)| *real != 0),
+                None => virtuals::entry(maker, game.ask),
+            };
+            let calls = asks.zip(virtuals::entry(maker, m.prepares));
             let Some(((_, ask), (_, prepare))) = calls else {
                 continue;
             };
@@ -1051,7 +1112,8 @@ impl Calls {
     /// Um gerador deste tipo que esteja na cena e livre: na arma do próprio inimigo ou na de outro.
     fn maker(&self, c: Object, game: &Game, kind: u32, taken: &[usize]) -> Option<(Object, usize)> {
         let which = (kind / EACH) as usize;
-        let m = game.makers.get(which)?;
+        // Um número que esta versão não conhece fica sem cópia.
+        let m = game.makers.get(which)?.as_ref()?;
         let all = self.in_scene(c, game, MAKERS[which]).into_iter();
         let mut all = all
             .filter(|o| record_of(*o) == Some(m.record) && !taken.contains(&address(*o)))
@@ -1153,11 +1215,21 @@ impl Calls {
             return;
         };
         let maker = MAKERS.iter().position(|name| name.ends_with(maker));
-        let kind = self.kinds.iter().find(|(name, _)| name == kind);
+        // "?" = o tipo que o gerador presente tiver.
+        let there = |which: usize| {
+            let m = game.makers[which].as_ref()?;
+            let all = self.in_scene(c, game, MAKERS[which]).into_iter();
+            all.filter(|o| record_of(*o) == Some(m.record))
+                .find_map(|o| game.type_of(o, m))
+        };
+        let kind = match *kind {
+            "?" => maker.and_then(there).map(i64::from),
+            name => (self.kinds.iter()).find_map(|(n, kind)| (n == name).then_some(*kind)),
+        };
         let numbers: Vec<f32> = numbers.iter().filter_map(|n| n.parse().ok()).collect();
         let here = some((game.get_body)(c, me.who)).and_then(|body| game.pose(c, body));
-        let (Some(maker), Some((_, kind)), Some((here, _))) = (maker, kind, here) else {
-            return tell("bomba-dele: <gerador> <tipo> [x y z] vx vy vz");
+        let (Some(maker), Some(kind), Some((here, _))) = (maker, kind, here) else {
+            return tell("bomba-dele: <gerador na cena> <tipo ou ?> [x y z] vx vy vz");
         };
         let (at, speed) = match numbers[..] {
             [a, b, c] => ([here[0], here[1] + 1.6, here[2]], [a, b, c]),
@@ -1172,7 +1244,7 @@ impl Calls {
             friend,
             &Throw::Out(Toss {
                 number: COUNT.fetch_add(1, Relaxed),
-                kind: maker as u32 * EACH + *kind as u32,
+                kind: maker as u32 * EACH + kind as u32,
                 foe,
                 at,
                 speed,
@@ -1192,8 +1264,10 @@ fn return_all(game: &Game) {
 
 /// O gerador volta a ter o dono que tinha: a próxima é dele.
 fn give_back(game: &Game, asked: Asked) {
-    let (maker, which) = (object(asked.maker), &game.makers[asked.which]);
-    for (slot, old) in [&which.owner, &which.info].into_iter().zip(asked.before) {
+    let maker = object(asked.maker);
+    let which = game.makers[asked.which].iter();
+    let slots = which.flat_map(|m| [&m.owner, &m.info]);
+    for (slot, old) in slots.zip(asked.before) {
         let Some(at) = slot.at(maker) else { continue };
         let now = slot.get(maker);
         let new = old.unwrap_or(0) as u64;
@@ -1224,7 +1298,7 @@ fn end_copies(c: Object, game: &Game) {
             unsafe { let_go(shell) };
             continue;
         };
-        let bomb = game.bomb.family.has(shell);
+        let bomb = game.is_bomb(shell);
         let bang = end.is_some_and(|(_, bang)| bang);
         if let Some((at, _)) = end.filter(|_| bomb) {
             let [x, y, z] = at;
