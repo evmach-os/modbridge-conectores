@@ -491,6 +491,16 @@ e por isso ele quase não troca.
 Entre a pessoa e os amigos, a DLL troca o escolhido pelo mais perto (`mb_coop::prey`), só se o inimigo já o conhece. Com o amigo mais perto, os
 golpes para o lado dele passaram de 26 em 255 para 155 em 182.
 
+**A nota do jogo** (`0x41A3C0`, lida em 02/01/2027): (1 - distância / 1000) x (1 + ferimentos recentes) x (1 + tempo como alvo), mais 50 para quem já é o alvo, mais a coluna
+`+0xF8` de cada efeito preso na pessoa (quase sempre 0; 10 no efeito 5600).
+
+**Ver alguém** (`0x41F5D0`): o inimigo confere, de cada um da lista, a distância, o ângulo, o redutor dos efeitos (`+0xFC`), o chão escuro (`personagem + 0x1AC1`), o tamanho do
+corpo e a posição. Medido lado a lado, tudo é igual no corpo da pessoa e no do amigo. Em 7 inimigos, 2 viram os dois juntos, 1 viu a pessoa antes, 2 viram só o
+amigo e 2 ninguém: não há vantagem para quem hospeda.
+
+**A vida com mais gente:** o efeito recém-posto fica pendente (`+0x1C`, bits `0x800C0003`) e a conta da vida o pula. Por isso ela é refeita um passo depois. Visto no jogo:
+68 → 85 e 130 → 163 com duas pessoas.
+
 ## Os invasores que o jogo manda (`invaders.rs`, `acts.rs`)
 
 O invasor (modelo `c0000`) já está no mapa de todo mundo, desligado (bit 1 de `[personagem + 0x18] + 0x20`). O roteiro comum `20005750` só o chama para
