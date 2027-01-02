@@ -20,6 +20,8 @@ pub const BUTTONS: u64 = 0xAD8;
 pub const PEOPLE: u64 = 0x220;
 /// O equilíbrio para mais de uma pessoa (`MultiPlayCorrectionParam`).
 pub const SHARES: u64 = 0x1588;
+/// Em que ponto do corpo cada arma se prende, na mão e guardada (`WepAbsorpPosParam`).
+pub const PLACES: u64 = 0x12B8;
 const BONFIRES: u64 = 0xF10;
 /// Como cada tipo de personagem pensa.
 const MINDS: u64 = 0x2F8;
@@ -58,6 +60,18 @@ fn lines<M: Memory>(m: &M, params: u64, table: u64) -> Option<Vec<(u32, u64)>> {
 
 /// O tipo de movimento de uma arma (`wepmotionCategory`): é ele que começa o número das animações dela.
 const WEAPON_MOTION: u64 = 0xE3;
+
+/// A habilidade de uma arma (`swordArtsParamId`).
+const WEAPON_SKILL: u64 = 0x194;
+/// As dos escudos que têm golpe de escudo próprio. Os outros aparam, ou usam a habilidade da arma da direita.
+const BASHES: [u32; 6] = [3200, 3201, 3300, 3301, 3330, 3400];
+
+/// A habilidade desta arma é bater com o escudo?
+pub fn is_basher<M: Memory>(m: &M, params: u64, weapon: u32) -> bool {
+    let row = self::weapon(m, params, weapon);
+    let skill = row.and_then(|row| m.u32(row + WEAPON_SKILL));
+    skill.is_some_and(|s| BASHES.contains(&s))
+}
 
 #[cfg(debug_assertions)]
 pub fn all_weapons<M: Memory>(m: &M, params: u64) -> Option<Vec<(u32, u64)>> {

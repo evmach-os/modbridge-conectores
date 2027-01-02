@@ -280,11 +280,21 @@ impl State {
     }
 }
 
-/// Uma vez por quadro. Devolve onde fica a arma guardada de cada mão: o punho de quem a segurasse ali.
-pub fn step(me: u64, seen: &Now) -> [Option<Pose>; 2] {
+/// Onde fica cada arma que não está na mão: o punho de quem a segurasse ali.
+#[derive(Default)]
+pub struct Put {
+    /// A empunhada de cada mão, quando está guardada.
+    pub stowed: [Option<Pose>; 2],
+    /// As outras duas de cada mão, e o código de todas.
+    pub others: [[Option<Pose>; EACH]; 2],
+    pub codes: [[u32; EACH]; 2],
+}
+
+/// Uma vez por quadro.
+pub fn step(me: u64, seen: &Now) -> Put {
     let m = &ProcessMemory;
     let Some((hands, grasp)) = world::hands_of(m, me) else {
-        return [None; 2];
+        return Put::default();
     };
     let now = Instant::now();
     let mut state = STATE.lock().unwrap_or_else(PoisonError::into_inner);
@@ -354,11 +364,21 @@ pub fn step(me: u64, seen: &Now) -> [Option<Pose>; 2] {
     WORN.store(bits([0, 1].map(worn)), Release);
     let shield = |hand: usize| state.gear[hand][hands.now[hand]] == Some(Gear::Shield);
     SHIELDS.store(bits([0, 1].map(|hand| shield(hand) && !two)), Release);
-    [0, 1].map(|hand| {
-        let n = stowed[hand].then_some(hands.now[hand])?;
+    let lies = |hand: usize, n: usize| {
         let mount = mount(places[hand][n]?, state.gear[hand][n]?, hand);
         Some(mount.place(&seen.bones, false))
-    })
+    };
+    // Numa troca pedida pela mão, a arma que vem já saiu do corpo.
+    let comes = |hand: usize, n: usize| state.swaps[hand].is_some_and(|s| s.to == n);
+    let other = |hand: usize, n: usize| {
+        let on_the_body = n != hands.now[hand] && !comes(hand, n) && !is_hidden();
+        on_the_body.then(|| lies(hand, n)).flatten()
+    };
+    Put {
+        stowed: [0, 1].map(|hand| stowed[hand].then(|| lies(hand, hands.now[hand])).flatten()),
+        others: [0, 1].map(|hand| [0, 1, 2].map(|n| other(hand, n))),
+        codes: hands.all(),
+    }
 }
 
 /// A vista saiu dos olhos: os controles voltam a ser só do jogo.

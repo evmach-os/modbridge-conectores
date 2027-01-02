@@ -23,6 +23,8 @@ pub fn about(capability: &str, respawn: bool) -> HashMap<String, Value> {
     let all: &[(&str, Kind)] = match capability {
         // Quem entra recebe o mundo de quem hospeda.
         "coop.progress" => &[("host_base", Kind::BoolValue(true))],
+        // Quem ajuda a pessoa é um só na sala: o de quem hospeda.
+        "coop.puppet" => &[("allies", Kind::BoolValue(true))],
         "coop.pose" => &[("max_speed_mps", Kind::DoubleValue(MAX_SPEED))],
         // As almas são da sala, mas não há escolha: todos que lutaram recebem. O jogo já as daria a cada um, e "só quem derrotou" tiraria.
         "coop.combat" => &[

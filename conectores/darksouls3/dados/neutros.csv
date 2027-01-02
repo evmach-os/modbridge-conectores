@@ -1,13 +1,13 @@
 numero,codigo,nome,time,muda_de_lado,como,nota
 21002,c0000,"Gael, o Cavaleiro Escravo",26,sim,lido,
-21100,,Sir Vilhelm,26,sim,lido,não está posto em nenhum mapa lido
-21400,,"Lapp, o Amnésico",26,sim,lido,não está posto em nenhum mapa lido
-21401,,"Lapp, o Amnésico",26,sim,lido,não está posto em nenhum mapa lido
-21402,,"Lapp, o Amnésico",26,sim,lido,não está posto em nenhum mapa lido
-21403,,"Lapp, o Amnésico",26,sim,lido,não está posto em nenhum mapa lido
-21404,,"Patches, o Inquebrável",26,,lido,não está posto em nenhum mapa lido
-21405,,"Lapp, o Amnésico",26,sim,lido,não está posto em nenhum mapa lido
-21500,,"Shira, a Cavaleira de Filianore",26,sim,lido,não está posto em nenhum mapa lido
+21100,c0000,Sir Vilhelm,26,sim,lido,
+21400,c0000,"Lapp, o Amnésico",26,sim,lido,
+21401,c0000,"Lapp, o Amnésico",26,sim,lido,
+21402,c0000,"Lapp, o Amnésico",26,sim,lido,
+21403,c0000,"Lapp, o Amnésico",26,sim,lido,
+21404,c0000,"Patches, o Inquebrável",26,,lido,
+21405,c0000,"Lapp, o Amnésico",26,sim,lido,
+21500,c0000,"Shira, a Cavaleira de Filianore",26,sim,lido,
 22000,,"Patches, o Inquebrável",26,,lido,não está posto em nenhum mapa lido
 24800,c0000,Greirat do Assentamento de Mortos-vivos,26,,lido,
 24801,c0000,Greirat do Assentamento de Mortos-vivos,26,,lido,
@@ -61,7 +61,7 @@ numero,codigo,nome,time,muda_de_lado,como,nota
 145000,c1000,Ludleth de Courland,26,,lido,
 216000,c2160,Yoel de Londor,26,,lido,
 216010,c2160,Velha de Londor,26,,lido,
-216020,,Bruxa Corcunda,26,,lido,não está posto em nenhum mapa lido
+216020,c2160,Bruxa Corcunda,26,,lido,
 216100,c2160,Velha de Londor,26,,lido,
 217000,c2170,"Yorshka, Capitã da Companhia",26,,lido,
 319000,c3190,Ferreiro Andre,26,,lido,

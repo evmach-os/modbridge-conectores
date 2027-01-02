@@ -113,6 +113,9 @@ unsafe extern "system" fn choose(all: usize, b: usize, c: usize, d: usize) -> us
             gentle::keep(friend, id);
         }
     }
+    if ours {
+        gentle::keep_copies();
+    }
     for chr in ours
         .then(|| FAR.with_borrow_mut(|far| awake(m, all as u64, far)))
         .into_iter()

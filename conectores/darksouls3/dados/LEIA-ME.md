@@ -3,9 +3,11 @@
 O formato e a regra de uso estão em [DADOS.md](../../../docs/DADOS.md). O que cada marca faz no jogo está em [MARCAS.md](../docs/MARCAS.md).
 
 - **Versão do jogo:** 1.15.2. Nomes em português do Brasil, os do próprio jogo.
-- **Extrair de novo** (10 segundos): `python conectores/darksouls3/dados/extrair.py <arquivo das chaves>`.
+- **Extrair de novo** (uns 25 segundos): `python conectores/darksouls3/dados/extrair.py <arquivo das chaves>`.
 - **As chaves dos pacotes** só existem com o jogo aberto, e não vão para o repositório. Com save de prova e sem internet, rode
   `python tools/leitores/from_software.py chaves DarkSoulsIII.exe <saída>`, no ModBridge, e abra o jogo: ele as acha em poucos segundos.
+- **As das duas expansões** (`DLC1` e `DLC2`) não aparecem na memória. São as chaves públicas que as ferramentas de mods já trazem, como o BinderTool: ponha-as no mesmo
+  arquivo. Também não vão para o repositório.
 
 | Lista | De onde vem |
 | --- | --- |
@@ -16,10 +18,10 @@ O formato e a regra de uso estão em [DADOS.md](../../../docs/DADOS.md). O que c
 | `itens-no-mapa` | Cada tesouro: a marca que liga ao pegar, o lote e o que sai |
 | `portas-no-mapa`, `pecas-no-mapa` | O que se aciona: a marca que liga, o objeto e o lugar. **Conferido:** `64000260`, `63000301` e `63000254` são as portas que já tínhamos visto no jogo |
 | `fogueiras` | A marca, o objeto e o lugar |
+| `animacoes` | Cada animação de cada personagem (`c0000` é quem joga, e os invasores e ajudantes), do TAE: `golpes` e `tiros` são os momentos em que ela acerta ou atira; `copia` é a animação de que ela tira tudo isso |
+| `acoes` | Os nomes dos movimentos que o jogo aceita (`W_AttackRightLight1`), de `/action/eventnameid.txt` |
 
 ## Falta
 
-- **Os mapas das duas expansões** (`m45`, `m50`, `m51`): os pacotes `DLC1` e `DLC2` usam outras chaves, que não apareceram na memória até o menu. Os
-  personagens, itens e nomes delas já estão nas listas; só falta o lugar.
 - **Nome dos inimigos comuns:** o jogo não tem. Só o modelo (`c1100`).
-- **Animações e ações.**
+- **O nome de cada animação:** o jogo só guarda o número.

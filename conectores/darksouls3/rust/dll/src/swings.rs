@@ -11,8 +11,9 @@ use mb_loader::memory::{Memory, ProcessMemory};
 use mb_loader::pad::{Gamepad, button};
 use mb_vr::HandInput;
 use mb_vr::hands::HANDS;
-use mb_vr::math::{Pose, Vec3};
+use mb_vr::math::{Pose, Quat, Vec3};
 use mb_vr::runtime::InputState;
+use mb_vr_hands::aim;
 use mb_vr_hands::bow::Bow;
 use mb_vr_hands::deflect::Blade;
 use mb_vr_hands::melee::{Set, Shield, Stroke, Strokes, Way};
@@ -40,8 +41,10 @@ const SPENT: i32 = 4;
 /// Mais longe que isto num quadro, não foi o golpe que moveu o corpo. Com o preparo depressa, um golpe pesado anda quase meio metro.
 const PUSHED: f32 = 1.2;
 
-/// O que cada família de arma do jogo é para o Kit. `None` = não golpeia: o arco tem o gesto dele, e a besta e o escudo na mão direita
-/// ficam com os botões.
+/// O chute do jogo, que empurra quem está à frente: o analógico solta um instante e vai à frente junto com o golpe.
+const KICK_AFTER: Duration = Duration::from_millis(60);
+
+/// O que cada família de arma do jogo é para o Kit. `None` = não golpeia: o arco tem o gesto dele, e a besta aponta e atira.
 fn set_of(family: u8) -> Option<Set> {
     Some(match family {
         20 => Set::DAGGER,
@@ -58,7 +61,8 @@ fn set_of(family: u8) -> Option<Set> {
         30 | 33 | 43 | 49 => Set::BLUNT,
         // Espada enorme, machado e martelo grandes, alabarda e foice.
         26 | 32 | 35 | 38 => Set::HUGE,
-        FIST => Set::FIST,
+        // O escudo com que se golpeia: na mão direita, ou nas duas.
+        FIST | 47 | 48 => Set::FIST,
         _ => return None,
     })
 }
@@ -76,6 +80,11 @@ const CASTS: Set = Set {
 fn is_bow(family: u8) -> bool {
     matches!(family, 44 | 45)
 }
+
+/// As bestas.
+pub const CROSSBOW: u8 = 46;
+/// Mais longe que isto da direita, a mão esquerda não está na besta.
+const ON_IT: f32 = 0.65;
 
 /// Escudo grande e escudo.
 const SHIELDS: [u8; 2] = [47, 48];
@@ -96,13 +105,18 @@ struct Held {
     families: [u8; 2],
     grasp: u32,
     strikes: u32,
+    /// O escudo da esquerda tem golpe próprio.
+    bashes: bool,
 }
 
 impl Held {
+    fn is_two_handed(&self) -> bool {
+        matches!(self.grasp, world::BOTH_ON_LEFT | world::BOTH_ON_RIGHT)
+    }
+
     /// Um arco pronto para atirar: o jogo o põe na mão esquerda.
     fn shoots(&self) -> bool {
-        is_bow(in_hands(self.families, self.grasp)[1])
-            && matches!(self.grasp, world::BOTH_ON_LEFT | world::BOTH_ON_RIGHT)
+        is_bow(in_hands(self.families, self.grasp)[1]) && self.is_two_handed()
     }
 
     fn read(&mut self, me: u64) -> Option<()> {
@@ -113,6 +127,7 @@ impl Held {
         if codes != self.codes {
             let params = objects::get(objects::PARAMS)?;
             self.families = codes.map(|c| params::family(m, params, c).unwrap_or(0));
+            self.bashes = params::is_basher(m, params, codes[0]);
             self.codes = codes;
         }
         // A arma que golpeia: a da direita, ou a da esquerda com as duas mãos nela.
@@ -141,6 +156,8 @@ struct State {
     /// Os botões que os gestos apertam, e até quando.
     strike: Option<(Stroke, Instant)>,
     parry: Option<Instant>,
+    /// Quando o chute foi pedido.
+    kick: Option<Instant>,
     next: Option<Instant>,
     given: [u32; 4],
 }
@@ -158,6 +175,7 @@ impl State {
             bow: Bow::default(),
             strike: None,
             parry: None,
+            kick: None,
             next: None,
             given: [0; 4],
         }
@@ -189,16 +207,29 @@ impl State {
             return false;
         }
         self.bow = Bow::default();
+        // Na mira das duas mãos o jogo prende a câmera: aqui quem mira são elas.
+        if right == CROSSBOW && self.held.is_two_handed() {
+            pad.buttons &= !button::LB;
+        }
         let casts = right == STAFF;
+        // Um escudo só golpeia para a frente.
+        let shoves = SHIELDS.contains(&right);
         let set = if casts { Some(CASTS) } else { set_of(right) };
-        let blade = set.and_then(|s| blade(&input.hands[1], head, s.length, right == FIST));
+        let blade =
+            set.and_then(|s| blade(&input.hands[1], head, s.length, right == FIST || shoves));
         let set = set.unwrap_or(Set::STRAIGHT);
         let stroke = self.strokes.step(now, blade, front, &set);
-        let shield = SHIELDS.contains(&left).then_some(&input.hands[0]);
-        self.shield.step(now, shield, head, front, false);
+        // Com as duas mãos no escudo, é a direita que o leva, e empurrar já é o golpe dele.
+        let on_both = shoves && self.held.is_two_handed();
+        let shield = if on_both {
+            Some(&input.hands[1])
+        } else {
+            SHIELDS.contains(&left).then_some(&input.hands[0])
+        };
+        self.shield.step(now, shield, head, front, on_both);
         let mut began = false;
-        // Com o cajado, só a estocada.
-        let stroke = stroke.filter(|s| !casts || s.way == Way::Thrust);
+        // Com o cajado e com o escudo, só a estocada.
+        let stroke = stroke.filter(|s| !(casts || shoves) || s.way == Way::Thrust);
         if let Some(stroke) = stroke.filter(|_| self.next.is_none_or(|n| now >= n)) {
             let every = if stroke.heavy {
                 HEAVY_EVERY
@@ -214,6 +245,16 @@ impl State {
             self.parry = Some(now + PRESS);
             self.given[2] += 1;
         }
+        if self.shield.bashes() && !on_both && self.next.is_none_or(|n| now >= n) {
+            self.next = Some(now + HEAVY_EVERY);
+            if self.held.bashes {
+                self.parry = Some(now + PRESS);
+            } else {
+                self.kick = Some(now);
+            }
+            self.given[3] += 1;
+            began = true;
+        }
         let parries = self.parry.is_some_and(|u| now < u);
         let strikes = self.strike.filter(|(_, u)| now < *u);
         if let Some((stroke, _)) = strikes {
@@ -227,6 +268,16 @@ impl State {
             pad.left_trigger = u8::MAX;
         } else if self.shield.guards() && strikes.is_none() {
             pad.buttons |= button::LB;
+        }
+        if let Some(since) = self.kick.map(|k| now - k) {
+            pad.buttons &= !(button::LB | button::RB);
+            pad.left = [0, 0];
+            if since > KICK_AFTER + PRESS {
+                self.kick = None;
+            } else if since > KICK_AFTER {
+                pad.left = [0, i16::MAX];
+                pad.buttons |= button::RB;
+            }
         }
         began
     }
@@ -257,6 +308,28 @@ pub fn bow() -> Option<Bow> {
     (state.as_ref()).filter(|s| s.held.shoots()).map(|s| s.bow)
 }
 
+/// Para onde aponta a besta da mão `which`. Com as duas mãos nela, a mira é a linha entre as
+/// duas; com uma, a da mão. `None` = não há besta nesta mão.
+pub fn crossbow(input: &InputState, which: usize) -> Option<Quat> {
+    let two = {
+        let state = lock(&STATE);
+        let held = &state.as_ref()?.held;
+        let families = in_hands(held.families, held.grasp);
+        (families[which] == CROSSBOW).then_some(())?;
+        held.is_two_handed()
+    };
+    sighted(input, which, two)
+}
+
+fn sighted(input: &InputState, which: usize, two: bool) -> Option<Quat> {
+    let hand = &input.hands[which];
+    let (grip, aim) = (hand.grip?.pose, hand.aim?);
+    let free = input.hands[1 - which].grip.map(|g| g.pose.position);
+    let on_it = free.filter(|f| two && f.distance(grip.position) < ON_IT);
+    let aim = on_it.map_or(aim, |free| aim::steady(aim, grip.position, free));
+    Some(aim.rotation)
+}
+
 /// A cada leitura do controle, com o que ele já tem.
 pub fn add(now: Instant, head: Option<Pose>, input: &InputState, pad: &mut Gamepad) {
     let mut state = lock(&STATE);
@@ -276,14 +349,15 @@ pub fn add(now: Instant, head: Option<Pose>, input: &InputState, pad: &mut Gamep
     let Some(head) = head.filter(|_| on) else {
         if let Some(s) = &mut *state {
             (s.strokes, s.shield, s.bow) = Default::default();
-            (s.strike, s.parry) = (None, None);
+            (s.strike, s.parry, s.kick) = (None, None, None);
         }
         return;
     };
     let state = state.get_or_insert_with(State::new);
     if state.step(now, head, input, pad) {
-        let way = state.strike.map(|(s, _)| s.way);
-        lock(&PACE).wants(now, way == Some(Way::Thrust));
+        // O empurrão não é golpe da arma.
+        let way = state.strike.filter(|(_, until)| now < *until);
+        lock(&PACE).wants(now, way.map(|(s, _)| s.way == Way::Thrust));
     }
 }
 
@@ -295,11 +369,11 @@ pub fn told() -> String {
         (pace.told, pace.kinds.as_ref().map(Kinds::told))
     };
     lock(&STATE).as_ref().map_or("nada ainda".into(), |s| {
-        let [light, heavy, parried, _] = s.given;
+        let [light, heavy, parried, bashed] = s.given;
         let up = s.shield.guards();
         let families = s.held.families;
         let grasp = s.held.grasp;
-        format!("famílias {families:?} pegada {grasp} leves {light} pesados {heavy} aparadas {parried} escudo {up}; preparo {pace:?}; {kinds:?}")
+        format!("famílias {families:?} pegada {grasp} leves {light} pesados {heavy} aparadas {parried} empurrões {bashed} escudo {up}; preparo {pace:?}; {kinds:?}")
     })
 }
 
@@ -334,9 +408,9 @@ impl Pace {
         }
     }
 
-    fn wants(&mut self, now: Instant, thrust: bool) {
+    fn wants(&mut self, now: Instant, thrust: Option<bool>) {
         (self.asked, self.begun) = (Some(now), None);
-        self.thrust = Some(thrust);
+        self.thrust = thrust;
     }
 
     /// Outra arma na mão: os golpes da de antes voltam a ser os do jogo.
@@ -426,14 +500,79 @@ mod tests {
         let sword_and_shield = [48, 23];
         assert_eq!(in_hands(sword_and_shield, 1), [48, 23]);
         assert_eq!(in_hands(sword_and_shield, world::BOTH_ON_RIGHT), [0, 23]);
-        // O escudo nas duas mãos: nada de gesto, só os botões.
+        // O escudo nas duas mãos empurra como um soco.
         let [left, right] = in_hands(sword_and_shield, world::BOTH_ON_LEFT);
-        assert!(!SHIELDS.contains(&left) && set_of(right).is_none());
+        assert!(!SHIELDS.contains(&left) && set_of(right) == Some(Set::FIST));
+    }
+
+    fn hand(at: [f32; 3], aim: Quat) -> HandInput {
+        let at = Vec3::new(at[0], at[1], at[2]);
+        // O punho do controle aponta para cima do que a mão mira.
+        let up = Quat::from_axis_angle(Vec3::RIGHT, 0.8);
+        HandInput {
+            grip: Some(mb_vr::runtime::Grip {
+                pose: Pose::new(at, aim * up),
+                ..Default::default()
+            }),
+            aim: Some(Pose::new(at, aim)),
+            ..HandInput::default()
+        }
+    }
+
+    #[test]
+    fn a_crossbow_aims_with_one_hand_or_along_the_line_of_two() {
+        let mut input = InputState::default();
+        input.hands[1] = hand([0.1, 1.4, -0.2], Quat::from_yaw(0.3));
+        let way = |input: &InputState, two| sighted(input, 1, two).unwrap().rotate(Vec3::FORWARD);
+        let near = |a: Vec3, b: Vec3| a.distance(b) < 1e-4;
+        let alone = Quat::from_yaw(0.3).rotate(Vec3::FORWARD);
+        assert!(near(way(&input, true), alone), "sem a esquerda à vista");
+        input.hands[0] = hand([0.1, 1.5, -0.5], Quat::IDENTITY);
+        assert!(near(way(&input, false), alone));
+        let line = Vec3::new(0.0, 0.1, -0.3).normalized().unwrap();
+        assert!(near(way(&input, true), line));
+        input.hands[0] = hand([0.1, 1.5, -1.0], Quat::IDENTITY);
+        assert!(near(way(&input, true), alone), "a mão longe não está nela");
+    }
+
+    #[test]
+    fn a_shove_kicks_unless_the_shield_has_its_own_blow() {
+        for own in [false, true] {
+            let (mut state, start) = (State::new(), Instant::now());
+            state.held.families = [48, 23];
+            state.held.grasp = 1;
+            state.held.bashes = own;
+            let (mut kicked, mut skill, mut guarded) = (false, false, false);
+            for i in 0..80u64 {
+                let ahead = match i {
+                    0..40 => 0.3,
+                    _ => 0.3 + 0.3 * ((i - 40) as f32 / 9.0).min(1.0),
+                };
+                let mut input = InputState::default();
+                let across = Quat::from_yaw(-1.0);
+                input.hands[0] = hand([-0.05, -0.25, -ahead], across);
+                // Andando, para conferir que o analógico solta antes.
+                let mut pad = Gamepad {
+                    left: [20_000, 0],
+                    ..Gamepad::default()
+                };
+                let now = start + Duration::from_millis(i * 14);
+                state.step(now, Pose::IDENTITY, &input, &mut pad);
+                guarded |= pad.buttons & button::LB != 0;
+                skill |= pad.left_trigger > 0;
+                if pad.buttons & button::RB != 0 {
+                    assert_eq!(pad.left, [0, i16::MAX]);
+                    kicked = true;
+                }
+            }
+            assert!(guarded);
+            assert_eq!((kicked, skill), (!own, own));
+        }
     }
 
     #[test]
     fn bows_and_staves_answer_only_to_the_buttons() {
-        for family in [0, 41, 44, 45, 46, 47, 48] {
+        for family in [0, 41, 44, 45, 46] {
             assert_eq!(set_of(family), None);
         }
     }
@@ -445,7 +584,7 @@ mod tests {
         // Um golpe pelo botão anda como sempre.
         assert_eq!(pace.speed(at(0), 23_030_000, 95), 1.0);
         assert_eq!(pace.speed(at(16), 0, 95), 1.0);
-        pace.wants(at(20), false);
+        pace.wants(at(20), Some(false));
         assert_eq!(pace.speed(at(32), 0, 95), 1.0, "ainda não começou");
         assert_eq!(pace.speed(at(48), 23_030_000, 95), FAST);
         assert_eq!(pace.speed(at(64), 23_030_000, 95), FAST);
@@ -456,7 +595,7 @@ mod tests {
     #[test]
     fn a_strike_that_never_comes_lets_the_body_go() {
         let (mut pace, start) = (Pace::new(), Instant::now());
-        pace.wants(start, false);
+        pace.wants(start, Some(false));
         let late = start + STARTS + Duration::from_millis(1);
         assert_eq!(pace.speed(late, 23_030_000, 95), 1.0);
         assert_eq!(pace.asked, None);

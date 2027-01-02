@@ -62,6 +62,8 @@ pub const CHR_MODULES: u64 = 0x1F90;
 /// Os times que lutam contra a pessoa: inimigos, chefes, personagens que se zangaram e invasores (16, e Hodrick de 30 a 32). Lidos nas tabelas do
 /// jogo: `dados/inimigos.csv`.
 const HOSTILE: [u32; 10] = [6, 7, 9, 16, 27, 29, 30, 31, 32, 33];
+/// Os que lutam ao lado da pessoa: quem veio por um sinal branco, e o Siegward nas lutas dele (`dados/aliados.csv`).
+const HELPING: [u32; 2] = [2, 28];
 const PLAYER_PROGRESS: u64 = 0x1FA0;
 /// O que o corpo está fazendo, e a animação que uma cena pediu. Antes do que ele faz agora há um rodízio com as dez últimas animações, que
 /// mistura as camadas do corpo: lido ali, um golpe some quando outra camada toca junto.
@@ -228,9 +230,19 @@ impl Being {
         (self.thinks || self.made) && HOSTILE.contains(&self.team)
     }
 
-    /// Um inimigo com o corpo de quem joga: um invasor, ou alguém da história que se zangou. Ele luta com os movimentos de uma pessoa.
+    /// Alguém do jogo que luta ao lado da pessoa. Na sala há um só: o de quem hospeda.
+    pub fn helps(&self) -> bool {
+        self.is_folk() && self.thinks && HELPING.contains(&self.team)
+    }
+
+    /// Do jogo, com o corpo de quem joga.
+    fn is_folk(&self) -> bool {
+        self.model == "c0000" && !self.player && !self.made
+    }
+
+    /// Quem luta com os movimentos de uma pessoa: um invasor, alguém da história que se zangou, ou quem ajuda.
     pub fn is_human(&self) -> bool {
-        self.model == "c0000" && !self.player && !self.made && self.hostile()
+        self.is_folk() && self.hostile() || self.helps()
     }
 }
 
@@ -484,6 +496,7 @@ pub fn state(b: &Being) -> EntityState {
     let tags: &[&str] = match b.player {
         true => &["player", "local"],
         false if b.hostile() => &["npc", "hostile"],
+        false if b.helps() => &["npc", "ally"],
         false => &["npc"],
     };
     let yes = |on| Value {

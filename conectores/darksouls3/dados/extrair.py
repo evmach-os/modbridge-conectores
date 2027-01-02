@@ -1,4 +1,4 @@
-"""Extrai as listas do Dark Souls III dos arquivos dele (uns 20 segundos).
+"""Extrai as listas do Dark Souls III dos arquivos dele (uns 25 segundos).
 
     python conectores/darksouls3/dados/extrair.py <arquivo das chaves> [pasta do jogo]
 
@@ -16,7 +16,7 @@ from comum import leitores  # noqa: E402
 from listas import gravar, juntar  # noqa: E402
 
 sys.path.insert(0, leitores())
-from from_software import Jogo, bnd, fmg, msb, param, tabelas  # noqa: E402
+from from_software import Jogo, bnd, fmg, msb, param, tabelas, tae  # noqa: E402
 
 PASTA = "C:/Program Files (x86)/Steam/steamapps/common/DARK SOULS III/Game"
 PESSOA = ["numero", "codigo", "nome", "time", "muda_de_lado", "como", "nota"]
@@ -136,8 +136,39 @@ def principal(chaves, pasta=PASTA):
         unicas = {tuple(l.items()): l for l in linhas}
         gravar(AQUI / f"{arquivo}.csv", colunas, sorted(unicas.values(), key=lambda l: (l["mapa"], l["numero"] or 0, l.get("x", 0), l.get("y", 0), l.get("z", 0))))
         print(f"{arquivo}.csv: {len(unicas)} linhas")
+    acoes(jogo)
+    animacoes(jogo)
     if jogo.fechados:
         print("pacotes que as chaves não abriram:", ", ".join(f for f in jogo.fechados if f != "Data0.bhd"))
+
+
+def acoes(jogo):
+    """Os pedidos que mudam o que um personagem faz ("W_Attack3000"). A numeração é uma só, para a pessoa e para todas as criaturas."""
+    texto = jogo.ler("/action/eventnameid.txt").decode("ascii", "ignore")
+    juntar(AQUI / "acoes.csv", ["numero", "codigo", "como", "nota"], [{"numero": int(n), "codigo": nome, "como": "lido"} for n, nome in re.findall(r'^(\d+) *= "(.+)"', texto, re.M)])
+
+
+def animacoes(jogo):
+    """As animações de cada modelo. Na pessoa (c0000), os milhões do número são o grupo, que nos golpes é o tipo da arma (23 = espada reta)."""
+    linhas = {}
+    for n in range(8000):
+        modelo = f"c{n:04}"
+        for parte in [""] if n else ["", "_a00_hi", "_a00_md", "_a00_lo", *(f"_a{i}x" for i in range(10)), "_dlc1", "_dlc2"]:
+            if not (b := jogo.ler(f"/chr/{modelo}{parte}.anibnd.dcx")):
+                continue
+            for nome, _, dentro in bnd(b):
+                nome = nome.rsplit("\\", 1)[-1].lower()
+                if achado := re.fullmatch(r"a(\d+)_(\d+)\.hkx", nome):
+                    linhas.setdefault((modelo, int(achado[1]) * 1_000_000 + int(achado[2])), {})
+                elif nome.endswith(".tae"):
+                    grupo = int(nome[1:-4]) * 1_000_000 if n == 0 else 0
+                    for numero, (eventos, copia) in tae(dentro).items():
+                        linha = linhas.setdefault((modelo, grupo + numero), {})
+                        linha["copia"] = copia or ""
+                        for tipo, coluna in ((1, "golpes"), (2, "tiros")):
+                            linha[coluna] = " ".join(dict.fromkeys(str(struct.unpack_from("<i", dados, 8)[0]) for t, _, _, dados in eventos if t == tipo))
+    juntar(AQUI / "animacoes.csv", ["personagem", "numero", "codigo", "golpes", "tiros", "copia", "como", "nota"],
+           [{"personagem": m, "numero": n, "codigo": f"a{n // 1_000_000:03}_{n % 1_000_000:06}", **resto, "como": "lido"} for (m, n), resto in sorted(linhas.items())], ("personagem", "numero"))
 
 
 def posicao(lugar):

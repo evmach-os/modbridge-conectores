@@ -16,7 +16,7 @@ use mb_vr_hands::hand::Hand;
 use mb_vr_hands::limb::{Arm, Bone, Limb, hanging, model, put};
 use mb_vr_hands::mount::Bones;
 
-use crate::{awake, carry, objects, screen, swings, vr, world};
+use crate::{awake, carry, head, objects, screen, swings, vr, world, worn};
 
 /// Gera a pose de um personagem, a cada quadro (recebe o `SprjChrBehaviorModule`).
 const ANIMATE: u64 = 0x9A_3960;
@@ -57,6 +57,9 @@ const PALM: f32 = 0.08;
 const DEEP: f32 = 0.02;
 /// Com a arma nas duas mãos, a esquerda a segura a esta distância da direita, para o lado do pomo.
 const APART: f32 = 0.12;
+/// Na besta, ela a apoia por baixo, a esta distância à frente da direita e acima dela.
+const AHEAD: f32 = 0.24;
+const ABOVE: f32 = 0.03;
 /// Ela vai ao cabo com a mão da pessoa a menos disto dele, e o solta a mais disto.
 const GRABS: f32 = 0.25;
 const LETS_GO: f32 = 0.4;
@@ -216,10 +219,29 @@ fn follow(
     limb.follow(all, &s.parents, to, pole, weight)
 }
 
-/// Onde fica a mão esquerda numa arma das duas mãos, com a pessoa a segurar o cabo. `None` = ela está longe dele, e a mão é livre.
-fn on_the_handle(right: Pose, left: Vec3, held: bool) -> Option<Pose> {
+/// O lugar da mão esquerda no cabo que a direita segura.
+fn pommel(right: Pose) -> Pose {
     let back = right.rotation.rotate(-Vec3::FORWARD) * APART;
-    let place = Pose::new(right.position + back, right.rotation);
+    Pose::new(right.position + back, right.rotation)
+}
+
+/// Os punhos de quem segura uma besta que aponta para `aim`, com a direita em `at`: a direita como numa pistola, com o polegar para cima, e
+/// a esquerda por baixo, com a palma para cima.
+fn on_the_crossbow(at: Vec3, aim: Quat) -> [Pose; 2] {
+    let quarter = std::f32::consts::FRAC_PI_2;
+    let ahead = Vec3::FORWARD * AHEAD + Vec3::UP * ABOVE;
+    let back = Vec3::new(0.0, 0.0, 1.0);
+    [
+        Pose::new(
+            at + aim.rotate(ahead),
+            aim * Quat::from_axis_angle(back, quarter),
+        ),
+        Pose::new(at, aim * Quat::from_axis_angle(Vec3::RIGHT, quarter)),
+    ]
+}
+
+/// Onde fica a mão esquerda numa arma das duas mãos, com a pessoa a segurá-la em `place`. `None` = ela está longe dele, e a mão é livre.
+fn on_the_handle(place: Pose, left: Vec3, held: bool) -> Option<Pose> {
     let far = (left - place.position).length();
     (far < if held { LETS_GO } else { GRABS }).then_some(place)
 }
@@ -260,6 +282,7 @@ fn move_arms(m: &ProcessMemory, module: u64, me: u64, body: &world::Being) -> Op
     let Some((input, eyes)) = input.zip(eyes) else {
         state.weight = [0.0; 2];
         carry::rest();
+        worn::rest();
         return None;
     };
     let pose = pose_of(m, module)?;
@@ -288,15 +311,22 @@ fn move_arms(m: &ProcessMemory, module: u64, me: u64, body: &world::Being) -> Op
     let busy = is_busy(body);
     let two = world::hands_of(m, me)
         .is_some_and(|(_, grasp)| matches!(grasp, world::BOTH_ON_LEFT | world::BOTH_ON_RIGHT));
-    let [left, right] = [0, 1].map(|i| input.hands[i].grip.map(|g| g.pose));
+    // A besta aponta para onde o virote vai, e não para onde o punho do controle aponta.
+    let shoots = [0, 1].map(|i| swings::crossbow(&input, i));
+    let [left, right] = [0, 1].map(|i| {
+        let grip = input.hands[i].grip?.pose;
+        Some(shoots[i].map_or(grip, |aim| on_the_crossbow(grip.position, aim)[1]))
+    });
     let bow = swings::bow();
     // Com a corda puxada, as mãos ficam longe uma da outra.
     let left = left.map(|l| {
         let turn = bow.map_or(l.rotation, |b| b.held(l.rotation));
         Pose::new(l.position, turn)
     });
-    let handle = (right.zip(left).filter(|_| two && bow.is_none()))
-        .and_then(|(right, left)| on_the_handle(right, left.position, state.both));
+    let handle = (right.zip(left).filter(|_| two && bow.is_none())).and_then(|(right, left)| {
+        let place = shoots[1].map_or(pommel(right), |aim| on_the_crossbow(right.position, aim)[0]);
+        on_the_handle(place, left.position, state.both)
+    });
     state.both = handle.is_some();
     // Com a corda puxada, a flecha aponta para onde vai.
     let drawn = bow.filter(|b| b.draws()).and_then(|b| b.way());
@@ -332,7 +362,20 @@ fn move_arms(m: &ProcessMemory, module: u64, me: u64, body: &world::Being) -> Op
             hands: [0, 1].map(|i| Some((grip(i)?.position, input.hands[i].squeeze))),
             acting: busy || screen::has_menu(),
         };
-        for (side, at) in s.sides.iter().zip(carry::step(me, &now)) {
+        let put = carry::step(me, &now);
+        // Antes de a empunhada sair da mão: as outras se prendem como ela na mão.
+        if let Some(drawn) = head::drawn(m, me) {
+            let lies = |which: usize, at: Pose| {
+                let at = lying(&all, &s.sides[which], at)?;
+                Some(Pose::new(
+                    Vec3::new(-at.position.x, at.position.y, at.position.z),
+                    Quat::new(at.rotation.x, -at.rotation.y, -at.rotation.z, at.rotation.w),
+                ))
+            };
+            let others = [0, 1].map(|i| put.others[i].map(|at| lies(i, at?)));
+            worn::wear(drawn, others, put.codes);
+        }
+        for (side, at) in s.sides.iter().zip(put.stowed) {
             if let Some(at) = at {
                 stow(&mut all, &s.parents, side, at);
             }
@@ -364,13 +407,17 @@ fn upright(all: &mut [Bone], parents: &[i16], held: &Side, side: Vec3, part: f32
     )
 }
 
+/// O osso que leva a arma desta mão, se uma mão a segurasse em `at`.
+fn lying(all: &[Bone], side: &Side, at: Pose) -> Option<Pose> {
+    let [x, y, z, w] = all[side.weapon?].rotation;
+    let wrist = side.hand.wrist(pointing(at.rotation));
+    Some(Pose::new(at.position, wrist * Quat::new(x, y, z, w)))
+}
+
 /// A arma sai da mão e vai para `at`, como se uma mão a segurasse ali.
 fn stow(all: &mut [Bone], parents: &[i16], side: &Side, at: Pose) -> Option<()> {
     let weapon = side.weapon?;
-    let [x, y, z, w] = all[weapon].rotation;
-    let held = Quat::new(x, y, z, w);
-    let wrist = side.hand.wrist(pointing(at.rotation));
-    put(all, parents, weapon, Pose::new(at.position, wrist * held))?;
+    put(all, parents, weapon, lying(all, side, at)?)?;
     if carry::is_hidden() {
         all[weapon].scale = [UNSEEN; 4];
     }
@@ -495,15 +542,29 @@ mod tests {
         let near = |a: Vec3, b: Vec3| a.distance(b) < 1e-5;
         let right = Pose::new(Vec3::new(0.2, 1.2, -0.4), up);
         let near_it = Vec3::new(0.1, 1.05, -0.4);
-        let place = on_the_handle(right, near_it, false).unwrap();
+        let place = on_the_handle(pommel(right), near_it, false).unwrap();
         assert!(near(place.position, Vec3::new(0.2, 1.2 - APART, -0.4)));
         let farther = Vec3::new(-0.1, 1.08, -0.3);
-        assert!(on_the_handle(right, farther, false).is_none());
+        assert!(on_the_handle(pommel(right), farther, false).is_none());
         assert!(
-            on_the_handle(right, farther, true).is_some(),
+            on_the_handle(pommel(right), farther, true).is_some(),
             "não solta à toa"
         );
-        assert!(on_the_handle(right, Vec3::new(-0.4, 1.0, -0.2), true).is_none());
+        assert!(on_the_handle(pommel(right), Vec3::new(-0.4, 1.0, -0.2), true).is_none());
+    }
+
+    #[test]
+    fn a_crossbow_is_held_like_a_pistol_and_rests_on_the_left_palm() {
+        let (at, aim) = (Vec3::new(0.2, 1.3, -0.4), Quat::from_yaw(0.5));
+        let way = aim.rotate(Vec3::FORWARD);
+        let [left, right] = on_the_crossbow(at, aim);
+        let near = |a: Vec3, b: Vec3| a.distance(b) < 1e-5;
+        // O cano sai pelos nós dos dedos, com o polegar para cima.
+        assert!(near(right.rotation.rotate(-Vec3::UP), way));
+        assert!(near(right.rotation.rotate(Vec3::FORWARD), Vec3::UP));
+        // A palma da esquerda é o lado direito do punho.
+        assert!(near(left.rotation.rotate(Vec3::RIGHT), Vec3::UP));
+        assert!((left.position - at).dot(way) > 0.2);
     }
 
     #[test]
