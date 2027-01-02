@@ -1447,6 +1447,15 @@ impl Engine for Hands<'_> {
     }
 
     fn retire(&mut self, id: u32) -> bool {
+        // As peças são lidas aos poucos: até lá, quem está dentro de um armário parece sobrar, e tirado do mundo nunca mais sairia dele.
+        let (c, calls) = (self.game.context(), &self.tools.things);
+        let things = &mut self.friends.things;
+        if things.is_unsure() || things.waiting(c, calls).iter().any(|(who, _)| *who == id) {
+            tell(&format!(
+                "{id:#010x} pode estar numa peça que o guarda: continua no mundo"
+            ));
+            return false;
+        }
         let nests = self.game.nests.as_ref();
         nests.is_ok_and(|n| self.game.is_playing() && n.retire(self.game.context(), id))
     }
