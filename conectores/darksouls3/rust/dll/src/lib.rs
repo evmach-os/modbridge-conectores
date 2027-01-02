@@ -32,6 +32,8 @@ mod hud;
 mod invaders;
 mod kinds;
 mod levers;
+#[cfg(debug_assertions)]
+mod mirror;
 mod notice;
 mod objects;
 mod offline;

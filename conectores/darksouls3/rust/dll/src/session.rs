@@ -235,6 +235,8 @@ fn publish(link: &Link, dir: &Path) {
     let mut story = Story::default();
     let (mut coop, mut friends, mut fights) = (coop(), Friends::default(), Fights::default());
     let mut aims = mb_darksouls3_coop::Aims::default();
+    #[cfg(debug_assertions)]
+    let mut mirror = crate::mirror::Mirror::default();
     let began = Instant::now();
     let mut looked = began;
     let (mut gifts, mut opened) = (Gifts::default(), began);
@@ -333,6 +335,8 @@ fn publish(link: &Link, dir: &Path) {
         let enemies = enemies.map(|b| (b.handle, b.worth, b.health[0] > 0));
         coop.earned_by_the_fallen(enemies, souls::held(), ms);
         let out = coop.tick(&mut friends, &people, place, ms);
+        #[cfg(debug_assertions)]
+        mirror.step(&mut coop, &mut friends, (&beings, &people), &out, ms);
         // O que só sumiu da arena daqui também foi derrotado: a vitória na tela traz as almas dele. Quem está morto só assiste, porque ela restauraria
         // a vida, e recebe só as almas, como quem estava longe.
         let gone = beaten::unpaid();

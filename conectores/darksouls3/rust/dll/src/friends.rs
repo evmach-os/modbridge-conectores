@@ -357,6 +357,19 @@ pub struct Friends {
     /// Desde quando cada um está preso num golpe.
     held: HashMap<u32, Instant>,
     balance: Balance,
+    /// Os amigos parados a quem se pediu um golpe ou a defesa, e que ainda não se mexeram: desde quando, e o pedido.
+    owes: HashMap<u32, (Instant, String)>,
+    still: u32,
+}
+
+/// Parado assim tanto tempo depois do pedido, ele não o atendeu.
+const ANSWERS: Duration = Duration::from_millis(700);
+/// Quantas vezes isso vai para o log.
+const STILL: u32 = 40;
+
+/// Sem golpe, defesa nem outro movimento, com uma ou com as duas mãos na arma.
+fn at_rest(b: &Being) -> bool {
+    b.doing.rem_euclid(1_000_000) == 0
 }
 
 /// O que a cópia de um inimigo repete: os golpes, as esquivas e as mudanças de forma, de qualquer um. O chefe que se levanta com o gesto de alguém é de `wake`.
@@ -463,6 +476,7 @@ impl Friends {
             .collect();
         self.note_unknown();
         self.note_demon();
+        self.note_still();
         if beings.is_empty() {
             beaten::forget();
             parts::forget();
@@ -472,6 +486,32 @@ impl Friends {
         if self.born.is_some_and(|at| at.elapsed() > SETTLED) {
             self.born = None;
             person::fine();
+        }
+    }
+
+    /// O amigo golpeou ou defendeu no jogo dele, e o corpo daqui ficou parado: com isto se acha a causa.
+    fn note_still(&mut self) {
+        let (beings, people) = (&self.beings, &self.people);
+        let mut still = Vec::new();
+        self.owes.retain(|id, (since, what)| {
+            let Some(b) = beings.iter().find(|b| b.handle == *id) else {
+                return false;
+            };
+            let waits = since.elapsed() < ANSWERS;
+            if at_rest(b) && !waits {
+                let body = people.get(id).map(Person::arms);
+                still.push(format!(
+                    "{id:x} não atendeu ao pedido {what:?}: {body:?}, faz {}, vida {:?}, vigor {:?}",
+                    b.doing, b.health, b.stamina
+                ));
+            }
+            at_rest(b) && waits
+        });
+        for what in still {
+            if self.still < STILL {
+                self.still += 1;
+                tracing::info!("o corpo do amigo {what}");
+            }
         }
     }
 
@@ -780,9 +820,19 @@ impl Engine for Friends {
     /// Só o mesmo corpo entende os mesmos pedidos: o cavaleiro do costume só golpeia.
     fn ask(&mut self, id: u32, what: &str) {
         if self.people.contains_key(&id)
-            && let Some(at) = self.find(id).and_then(|b| b.asks)
+            && let Some((at, rests)) = self.find(id).and_then(|b| Some((b.asks?, at_rest(b))))
         {
             asks::give(at, what);
+            if rests && asks::shows(what) {
+                let new = || (Instant::now(), what.into());
+                self.owes.entry(id).or_insert_with(new);
+            }
+        } else if asks::shows(what) && self.still < STILL {
+            self.still += 1;
+            let known = self.people.contains_key(&id);
+            tracing::info!(
+                "o pedido {what:?} não chegou ao amigo {id:x}: com o corpo dele = {known}"
+            );
         }
     }
 
