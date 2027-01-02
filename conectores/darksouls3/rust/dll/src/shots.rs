@@ -26,7 +26,18 @@ const POINT: u64 = 0x18;
 const NO_POINT: i32 = -1;
 const PLACE: u64 = 0x40;
 
+/// Para os testes: de quem é cada projétil que nasceu, qual é, e de que ponto do corpo.
+#[cfg(debug_assertions)]
+pub static BORN: std::sync::Mutex<Vec<(u32, i32, i32)>> = std::sync::Mutex::new(Vec::new());
+
 unsafe extern "system" fn create(all: usize, out: usize, asked: usize) -> usize {
+    #[cfg(debug_assertions)]
+    if let Ok(mut born) = BORN.try_lock() {
+        let read = |at| ProcessMemory.u32(asked as u64 + at).unwrap_or(0);
+        born.push((read(OWNER), read(KIND) as i32, read(POINT) as i32));
+        let extra = born.len().saturating_sub(500);
+        born.drain(..extra);
+    }
     look(asked as u64);
     // SAFETY: gravado antes de o gancho existir; os argumentos são os do jogo.
     unsafe { std::mem::transmute::<usize, Create>(ORIGINAL.load(Acquire))(all, out, asked) }

@@ -14,13 +14,13 @@ use mb_loader::memory::{Memory, ProcessMemory, f32_at};
 use mb_vr::camera::MAX_OFFSET;
 use mb_vr::head::{FOLLOWING, SLOT};
 use mb_vr::math::{Fov, Pose, Quat, Vec3};
-use mb_vr_d3d12::config::StereoMode;
+use mb_vr_d3d12::config::{HoldWeapon, Hud, Palm, StereoMode};
 use mb_vr_d3d12::one_eye::{Images, Made, OneEye, Switch};
 use mb_vr_d3d12::stereo::Shot;
 use mb_vr_d3d12::{Log, Options};
 
 use crate::scene::{self, flipped};
-use crate::{arms, asks, fallen, head, objects, screen, steady, world};
+use crate::{arms, asks, carry, fallen, head, hud, objects, screen, steady, world};
 
 /// Da junta da cabeça, na base do crânio, aos olhos.
 const EYES: Vec3 = Vec3::new(0.0, 0.13, -0.15);
@@ -202,6 +202,29 @@ fn placed(
     sane.then_some((axes, [lens.up * 2.0, wide, near, far]))
 }
 
+/// Para quem testa: a vista de fora do corpo, a tantos metros, tantos graus em volta dele e a esta altura. Zero metros = nos olhos.
+#[cfg(debug_assertions)]
+pub static OUTSIDE: Mutex<[f32; 3]> = Mutex::new([0.0; 3]);
+
+#[cfg(debug_assertions)]
+fn from_outside(body: &world::Being) -> Option<[[f32; 4]; 4]> {
+    let [far, around, tall] = *lock(&OUTSIDE);
+    if far <= 0.0 {
+        return None;
+    }
+    let looks = heading(body.yaw) * Quat::from_yaw(around.to_radians());
+    let at =
+        flipped(body.position) + Vec3::new(0.0, tall, 0.0) + looks.rotate(Vec3::FORWARD) * -far;
+    let row = |v: Vec3, w: f32| [v.x, v.y, -v.z, w];
+    let way = |v: Vec3| row(looks.rotate(v), 0.0);
+    Some([
+        way(Vec3::RIGHT),
+        way(Vec3::UP),
+        way(Vec3::FORWARD),
+        row(at, 1.0),
+    ])
+}
+
 fn bytes<const N: usize>(numbers: &[f32]) -> [u8; N] {
     let mut all = [0; N];
     for (to, v) in all.as_chunks_mut::<4>().0.iter_mut().zip(numbers) {
@@ -243,6 +266,8 @@ pub fn camera(m: &ProcessMemory, usual: u64) -> Option<Camera> {
         let planes = [at(scene::CAMERA_LENS + 8)?, at(scene::CAMERA_LENS + 12)?];
         let made = Made { head, aside, lens };
         let (axes, lens) = placed(body.position, neck, ahead, made, planes)?;
+        #[cfg(debug_assertions)]
+        let axes = from_outside(&body).unwrap_or(axes);
         let turn = level(flipped(ahead));
         *lock(&EYES_AT) = Some(Eyes {
             from: neck + turn.rotate(EYES),
@@ -382,6 +407,17 @@ pub fn options(dir: &Path, log: Log) -> Options {
     o.default_stereo = StereoMode::Depth;
     o.mods = |known| mb_menu::settings::of_manifest(crate::MANIFEST, known);
     o.room = true;
+    // Neste jogo o botão de cima já segura a arma com as duas mãos.
+    o.palm = Palm::Look;
+    o.under = Some(&hud::UNDER);
+    o.body_items = Some(true);
+    o.on_comfort = Arc::new(|c| {
+        hud::stay_on_screen(c.hud == Hud::Screen);
+        carry::choose(
+            c.hold_weapon == HoldWeapon::Grip,
+            c.body_items == Some(false),
+        );
+    });
     o.dlss = true;
     o.latency = true;
     o

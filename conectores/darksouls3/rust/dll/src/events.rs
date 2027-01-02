@@ -1,6 +1,7 @@
 //! O que o jogo manda um corpo fazer, pelo nome: subir um degrau, beber, levar o susto de um golpe aparado. Os roteiros do jogo disparam isso
 //! numa fila de cada corpo. Aqui lemos a da pessoa e a dos inimigos, e disparamos o mesmo no corpo que os repete.
 
+use std::collections::BTreeMap;
 use std::sync::atomic::{AtomicUsize, Ordering::*};
 use std::sync::{Mutex, Once, PoisonError};
 use std::time::{Duration, Instant};
@@ -105,10 +106,18 @@ fn name<M: Memory>(m: &M, graph: u64, id: i32) -> Option<String> {
     fine.then(|| String::from_utf8_lossy(text).into_owned())
 }
 
-/// O número deste nome nesta lista.
+/// O número deste nome nesta lista. Ela tem milhares e é a mesma para todos: o que já foi achado só é conferido.
 fn number<M: Memory>(m: &M, graph: u64, wanted: &str) -> Option<i32> {
+    static FOUND: Mutex<BTreeMap<String, i32>> = Mutex::new(BTreeMap::new());
+    let is = |id: &i32| name(m, graph, *id).as_deref() == Some(wanted);
+    let mut found = FOUND.lock().unwrap_or_else(PoisonError::into_inner);
+    if let Some(id) = found.get(wanted).copied().filter(is) {
+        return Some(id);
+    }
     let count = m.u32(m.ptr(graph + GRAPH_NAMES)? + NAMES_COUNT)?;
-    (0..count.min(20_000) as i32).find(|id| name(m, graph, *id).as_deref() == Some(wanted))
+    let id = (0..count.min(20_000) as i32).find(is)?;
+    found.insert(wanted.into(), id);
+    Some(id)
 }
 
 /// Tudo o que este corpo sabe fazer.
