@@ -1,0 +1,71 @@
+numero,codigo,nome,time,muda_de_lado,como,nota
+21002,c0000,"Gael, o Cavaleiro Escravo",26,sim,lido,
+21100,,Sir Vilhelm,26,sim,lido,não está posto em nenhum mapa lido
+21400,,"Lapp, o Amnésico",26,sim,lido,não está posto em nenhum mapa lido
+21401,,"Lapp, o Amnésico",26,sim,lido,não está posto em nenhum mapa lido
+21402,,"Lapp, o Amnésico",26,sim,lido,não está posto em nenhum mapa lido
+21403,,"Lapp, o Amnésico",26,sim,lido,não está posto em nenhum mapa lido
+21404,,"Patches, o Inquebrável",26,,lido,não está posto em nenhum mapa lido
+21405,,"Lapp, o Amnésico",26,sim,lido,não está posto em nenhum mapa lido
+21500,,"Shira, a Cavaleira de Filianore",26,sim,lido,não está posto em nenhum mapa lido
+22000,,"Patches, o Inquebrável",26,,lido,não está posto em nenhum mapa lido
+24800,c0000,Greirat do Assentamento de Mortos-vivos,26,,lido,
+24801,c0000,Greirat do Assentamento de Mortos-vivos,26,,lido,
+24802,c0000,Greirat do Assentamento de Mortos-vivos,26,,lido,
+24803,c0000,Greirat do Assentamento de Mortos-vivos,26,,lido,
+25000,c0000,Yuria de Londor,26,,lido,
+25100,c0000,"Hawkwood, o Desertor",26,,lido,
+25101,c0000,"Hawkwood, o Desertor",26,,lido,
+25200,c0000,Sirris dos Reinos do Sol Ausente,26,sim,lido,
+25201,c0000,Sirris dos Reinos do Sol Ausente,1,sim,lido,
+25202,c0000,Sirris dos Reinos do Sol Ausente,1,sim,lido,
+25300,c0000,"Leonhard, o Anelar",26,,lido,
+25301,c0000,"Leonhard, o Anelar",26,,lido,
+25302,c0000,"Leonhard, o Anelar",1,,lido,
+25400,c0000,Orbeck de Vinheim,26,,lido,
+25401,c0000,Orbeck de Vinheim,26,,lido,
+25402,c0000,Orbeck de Vinheim,26,,lido,
+25500,c0000,Cornyx do Grande Pântano,26,,lido,
+25501,c0000,Cornyx do Grande Pântano,26,,lido,
+25600,c0000,Karla,26,,lido,
+25601,c0000,Karla,26,,lido,
+25700,c0000,Irina de Carim,26,,lido,
+25701,c0000,Irina de Carim,26,,lido,
+25702,c0000,Irina de Carim,26,,lido,
+25703,c0000,Irina de Carim,26,,lido,
+25800,c0000,Eygon de Carim,26,sim,lido,
+25801,c0000,Eygon de Carim,26,sim,lido,
+26000,c0000,Anri de Astora,26,sim,lido,
+26001,c0000,Anri de Astora,26,sim,lido,
+26002,c0000,Anri de Astora,26,sim,lido,
+26003,c0000,Anri de Astora,26,sim,lido,
+26004,c0000,Anri de Astora,26,sim,lido,
+26006,c0000,Anri de Astora,26,sim,lido,
+26007,c0000,Anri de Astora,26,sim,lido,
+26008,c0000,Anri de Astora,1,sim,lido,
+26100,c0000,"Patches, o Inquebrável",26,,lido,
+26101,c0000,"Patches, o Inquebrável",26,,lido,
+26102,c0000,"Patches, o Inquebrável",26,,lido,
+26103,c0000,"Patches, o Inquebrável",26,,lido,
+26104,c0000,"Patches, o Inquebrável",26,,lido,
+26200,c0000,Siegward de Catarina,26,,lido,
+26202,c0000,Siegward de Catarina,26,,lido,
+26203,c0000,Siegward de Catarina,26,,lido,
+26300,c0000,"Horace, o Silenciado",26,sim,lido,
+26301,c0000,"Horace, o Silenciado",26,sim,lido,
+27600,,Cuculus do Grande Pântano,26,,lido,não está posto em nenhum mapa lido
+27700,c0000,"Hodrick, o Cavaleiro Sagrado",26,sim,lido,
+27800,,Sombra Pálida de Londor,26,sim,lido,não está posto em nenhum mapa lido
+140000,c1400,Guardiã do Fogo,26,,lido,
+140010,c1400,Guardiã do Fogo,26,,lido,
+145000,c1000,Ludleth de Courland,26,,lido,
+216000,c2160,Yoel de Londor,26,,lido,
+216010,c2160,Velha de Londor,26,,lido,
+216020,,Bruxa Corcunda,26,,lido,não está posto em nenhum mapa lido
+216100,c2160,Velha de Londor,26,,lido,
+217000,c2170,"Yorshka, Capitã da Companhia",26,,lido,
+319000,c3190,Ferreiro Andre,26,,lido,
+320000,c3200,Serva do Santuário,26,,lido,
+320100,c3200,Serva do Santuário,26,,lido,
+325000,c3250,Sumo Sacerdotisa Emma,26,,lido,
+521000,c5210,"Rosaria, a Mãe do Renascimento",26,,lido,

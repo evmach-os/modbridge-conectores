@@ -1,0 +1,39 @@
+numero,codigo,nome,time,muda_de_lado,como,nota
+10011,,,12,,lido,não está posto em nenhum mapa lido
+10101,,,8,,lido,não está posto em nenhum mapa lido
+10299,,,12,,lido,não está posto em nenhum mapa lido
+21000,,"Gael, o Cavaleiro Escravo",2,sim,lido,não está posto em nenhum mapa lido
+21005,,"Gael, o Cavaleiro Escravo",2,sim,lido,não está posto em nenhum mapa lido
+21420,,"Lapp, o Amnésico",2,sim,lido,não está posto em nenhum mapa lido
+21421,,"Patches, o Inquebrável",2,,lido,não está posto em nenhum mapa lido
+21520,,"Shira, a Cavaleira de Filianore",2,sim,lido,não está posto em nenhum mapa lido
+25020,c0000,Yuria de Londor,2,,lido,
+25120,c0000,"Hawkwood, o Desertor",2,,lido,
+25121,c0000,"Hawkwood, o Desertor",2,,lido,
+25220,c0000,Sirris dos Reinos do Sol Ausente,2,sim,lido,
+25221,c0000,Sirris dos Reinos do Sol Ausente,2,sim,lido,
+25222,c0000,Sirris dos Reinos do Sol Ausente,2,sim,lido,
+25223,c0000,Sirris dos Reinos do Sol Ausente,2,sim,lido,
+25420,c0000,Orbeck de Vinheim,2,,lido,
+25820,c0000,Eygon de Carim,2,sim,lido,
+25821,c0000,Eygon de Carim,2,sim,lido,
+26020,c0000,Anri de Astora,2,sim,lido,
+26021,c0000,Anri de Astora,2,sim,lido,
+26201,c0000,Siegward de Catarina,28,,lido,
+26204,c0000,Siegward de Catarina,28,,lido,
+26320,c0000,"Horace, o Silenciado",2,sim,lido,
+27320,c0000,Mestre da Espada,2,,lido,
+27321,c0000,Mestre da Espada,2,,lido,
+27420,c0000,"Heysel, o Dedo Amarelo",2,sim,lido,
+27520,c0000,"Gotthard, o Mão Negra",2,,lido,
+27521,c0000,"Gotthard, o Mão Negra",2,,lido,
+27620,c0000,Cuculus do Grande Pântano,2,,lido,
+27820,c0000,Sombra Pálida de Londor,2,sim,lido,
+27821,c0000,Sombra Pálida de Londor,2,sim,lido,
+27822,c0000,Sombra Pálida de Londor,2,sim,lido,
+27920,c0000,"Albert, o Cavaleiro Leonino",2,,lido,
+29220,c0000,"Tsorig, o Matador de Cavaleiros",2,sim,lido,
+100000,c1000,,8,,lido,
+123091,,,12,,lido,não está posto em nenhum mapa lido
+992000,,,8,,lido,não está posto em nenhum mapa lido
+999000,,,12,,lido,não está posto em nenhum mapa lido

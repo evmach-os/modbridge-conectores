@@ -1,14 +1,19 @@
 numero,codigo,nome,muda_de_lado,como,nota
+81109,ch7_k0z0,Aldeão Louco com Motosserra,,lido,
 200000,ch1_c0z0,Aldeão,,visto,
 200001,ch1_c0z1,Ganado do castelo (fanático),,suposto,
 200002,ch1_c0z2,Ganado da ilha (soldado),,suposto,
 200003,ch1_d1z1,Homem da motosserra,,suposto,
-200004,ch1_d2z0,Cão infectado (Colmillo),,suposto,
-200005,ch1_d3z0,Inseto (Novistador),,suposto,
-200008,ch1_d0z0,Garrador,,suposto,
-200009,ch1_e0z0,Parasita que sai do corpo e monta em ganado,,suposto,
+200004,ch1_d2z0,Colmillos,,lido,
+200005,ch1_d3z0,Novistador,,lido,
+200008,ch1_d0z0,Garrador,,lido,
+200009,ch1_e0z0,Plaga Araña / La Plaga,,lido,
 200010,ch1_c8z0,"Brutamontes (tem tiro, chute e lariat)",,suposto,
-200012,ch1_d4z0,Regenerador e Iron Maiden (núcleo e agulhas),,suposto,
-200014,ch1_d5z0,,,lido,
-200016,ch1_d6z0,Armadura viva,,suposto,
-200022,ch4_d7z0,,,lido,Inimigo de Separate Ways que engole
+200012,ch1_d4z0,Regenerador,,lido,
+200014,ch1_d5z0,Dama de Ferro / Regenerador,,lido,
+200016,ch1_d6z0,Armadura,,lido,
+200022,ch4_d7z0,Martinico,,lido,Inimigo de Separate Ways que engole
+200039,ch2_b300,Ramón Salazar,,lido,personagem de conversa e de cena; o chefe tem outro número
+200040,ch2_b400,Ramón Salazar,,lido,personagem de conversa e de cena; o chefe tem outro número
+200041,ch2_b600,Ramón Salazar,,lido,personagem de conversa e de cena; o chefe tem outro número
+200042,ch2_b8z0,Osmund Saddler,,lido,personagem de conversa e de cena; o chefe tem outro número

@@ -223,6 +223,9 @@ chainsaw.ClapperboardMediator,requestEnd(chainsaw.ClapperboardMediator.ScreenTyp
 chainsaw.ClapperboardMediator,requestEnd(chainsaw.ContextID),b5ad60,System.Void
 chainsaw.ClapperboardMediator,requestEnd(via.GameObject),19b80e0,System.Void
 chainsaw.ClapperboardMediator,saveGameSaveData(),19c1df0,share.SaveDataBase
+chainsaw.ClapperboardMediator.CameraDataContainer,.ctor(),ae850,System.Void
+chainsaw.ClapperboardSequenceSettings,.ctor(),ee7e0,System.Void
+chainsaw.ClapperboardSettings,.ctor(),faa50,System.Void
 chainsaw.CollisionSystem,.ctor(),1ab6b00,System.Void
 chainsaw.CollisionSystem,"castRay(via.vec3, via.vec3, System.Action`1, via.physics.FilterInfo, chainsaw.CastRayOptionFlag)",1b0bf40,System.Boolean
 chainsaw.CollisionSystem,"castRay(via.vec3, via.vec3, System.Action`1, via.physics.FilterInfo, chainsaw.CastRayOptionFlag)",1b0c020,System.Boolean
@@ -552,9 +555,11 @@ chainsaw.HateTargetInfo,set_TargetGameObject(via.GameObject),af290,System.Void
 chainsaw.HateTargetInfo,update(chainsaw.HateController),126d200,System.Void
 chainsaw.HitController,.ctor(),1edd450,System.Void
 chainsaw.HitController,get_CurrentHitPoint(),1f85e10,System.Int32
+chainsaw.HitController,get_PressEnable(),d3b80,System.Boolean
 chainsaw.HitController,get_RequestSetCollider(),134920,via.physics.RequestSetCollider
 chainsaw.HitController,get_WeaponGameObject(),b31d0,via.GameObject
 chainsaw.HitController,lateUpdate(),5f7560,System.Void
+chainsaw.HitController,set_PressEnable(System.Boolean),d5270,System.Void
 chainsaw.HitController,setup(System.Boolean),202fb50,System.Void
 chainsaw.HitController,update(),204f4a0,System.Void
 chainsaw.HitPoint,.ctor(),ae850,System.Void
@@ -574,9 +579,27 @@ chainsaw.InteractActionArgs,".ctor(via.GameObject, chainsaw.collision.GimmickSen
 chainsaw.InteractActionArgs,get_Target(),afb00,via.GameObject
 chainsaw.InteractHolder,.ctor(),2f19ca0,System.Void
 chainsaw.InteractHolder.TriggerContainer,.ctor(),ae850,System.Void
+chainsaw.InteractManager,.ctor(),112bba0,System.Void
+chainsaw.InteractManager,clear(),118e560,System.Void
+chainsaw.InteractManager,get_HasInitialized(),c6ba0,System.Boolean
+chainsaw.InteractManager,onUpdate(),1217530,System.Void
+chainsaw.InteractManager,requestExecForce(chainsaw.InteractTriggerActivated.ForceAct),122ec60,System.Void
 chainsaw.InteractTrigger,.ctor(),8375a0,System.Void
+chainsaw.InteractTrigger,"checkEnable(via.GameObject, chainsaw.collision.GimmickSensorUserData, System.Boolean)",175b050,System.Boolean
 chainsaw.InteractTrigger,clear(),825fd0,System.Void
 chainsaw.InteractTrigger,"execute(via.GameObject, chainsaw.collision.GimmickSensorUserData)",827650,System.Void
+chainsaw.InteractTrigger,get_Owner(),b1740,via.GameObject
+chainsaw.InteractTrigger,hasDone(),831120,System.Boolean
+chainsaw.InteractTriggerActivated,.ctor(),83ff40,System.Void
+chainsaw.InteractTriggerActivated.ForceAct,.ctor(),ae850,System.Void
+chainsaw.InteractTriggerActivated.ForceAct,clear(),475fe0,System.Void
+chainsaw.InteractTriggerActivated.WorkAct,.ctor(),ae850,System.Void
+chainsaw.InteractTriggerActivated.WorkAct,"applyTarget(via.GameObject, chainsaw.collision.GimmickSensorUserData)",7c78b0,System.Void
+chainsaw.InteractTriggerActivated.WorkAct,get_Target(),b1be0,chainsaw.InteractTrigger.TargetType
+chainsaw.InteractTriggerActivated.WorkAct,"setup(chainsaw.InteractTrigger, chainsaw.InteractTrigger.TargetType, chainsaw.InteractManager.WorkIndex)",7c58b0,System.Void
+chainsaw.InteractTriggerUseItem,.ctor(),27aeb30,System.Void
+chainsaw.InteractTriggerUseItem,clear(),2807c00,System.Void
+chainsaw.InteractTriggerUseItem,"execute(via.GameObject, chainsaw.collision.GimmickSensorUserData, chainsaw.ItemID)",958d40,System.Void
 chainsaw.InventoryItemBase,.ctor(),1fa100,System.Void
 chainsaw.InventoryItemBase,get_CurrentDurability(),37bc40,System.Int32
 chainsaw.InventoryItemBase,get_CurrentDurabilityMax(),6f7ce0,System.Single
@@ -654,6 +677,7 @@ chainsaw.KeyItemInventoryController,"pickupItem(chainsaw.Item, System.Action`1, 
 chainsaw.KeyItemInventoryController,"reduce(System.Guid, System.Int32)",ad5f50,System.Boolean
 chainsaw.KeyItemInventoryController,"reduce(chainsaw.CsSlotIndex, System.Int32)",ad7e70,System.Boolean
 chainsaw.LaserSightController,.ctor(),1f14d40,System.Void
+chainsaw.LaserSightController,get_Owner(),125b00,chainsaw.ILaserSightOwner
 chainsaw.LocationSceneManager,.ctor(),35ab280,System.Void
 chainsaw.LocationSceneManager,onUpdate(),36137e0,System.Void
 chainsaw.LocationSceneManager,"requestToChangeStatus(chainsaw.LocID, System.Nullable`1, chainsaw.EnvSceneStatusRequestPriority)",361d000,System.Void
@@ -672,6 +696,7 @@ chainsaw.MotionJackSupplier.Setting,.ctor(),f4b1e0,System.Void
 chainsaw.OngoingStats,.ctor(),ae850,System.Void
 chainsaw.OngoingStats,.ctor(chainsaw.OngoingStats),7b1e10,System.Void
 chainsaw.OngoingStats,get_BossLaps(),b1740,System.Collections.Generic.List`1
+chainsaw.OptionSettings`1,.ctor(),b17980,System.Void
 chainsaw.PartnerBaseContext,.ctor(),33ed940,System.Void
 chainsaw.PartnerBaseContext,checkPartnerState(chainsaw.Npc.State),91fbf0,System.Boolean
 chainsaw.PartnerBaseContext,get_CurrentPositioningType(),2287e0,chainsaw.Npc.PositioningType
@@ -989,6 +1014,7 @@ via.GameObjectRef,.ctor(via.GameObject),1ac9850,System.Void
 via.GameObjectRef,get_Target(),2d9ce0,via.GameObject
 via.Joint,.ctor(),ae850,System.Void
 via.Joint,get_Name(),7eaa40,System.String
+via.Joint,get_Owner(),1091f0,via.Transform
 via.Joint,get_Parent(),803410,via.Joint
 via.Joint,get_Position(),7ec6d0,via.vec3
 via.Joint,get_Rotation(),7f7190,via.Quaternion

@@ -2,17 +2,17 @@ numero,codigo,nome,muda_de_lado,como,nota
 200006,ch1_f0z0,El Gigante,,visto,
 200007,ch1_f1z0,Del Lago,,visto,
 200011,ch1_b7z0,"Krauser, com faca",,visto,
-200013,ch1_f7z0,Krauser transformado,,suposto,"rasteira, investida com lâmina e chutes, e há uma peça ""fim da luta"" com o mesmo código"
-200015,ch1_f2z0,Verdugo,,suposto,"rabo, teto, dutos e congelamento"
-200017,ch1_f6z0,Ramón Salazar transformado,,suposto,"mordida, mergulho e água"
-200018,ch1_f8z0,Saddler transformado,,suposto,"tentáculos, raio, chama insetos"
-200019,ch1_b5z1,Grandalhão de chapéu que persegue a Ashley: provável Méndez antes da transformação,,suposto,"agarra, bate e leva a Ashley; tem chapéu que cai"
-200020,ch1_f4z1,"Méndez, luta do galpão, uma das formas",,suposto,"garras em tesoura, dois andares, transformação"
-200021,ch1_f5z1,"Méndez, a outra forma",,suposto,"ataques em segundo andar, barril e bomba"
+200013,ch1_f7z0,Jack Krauser (Após Mutação),,lido,"rasteira, investida com lâmina e chutes, e há uma peça ""fim da luta"" com o mesmo código"
+200015,ch1_f2z0,Verdugo,,lido,"rabo, teto, dutos e congelamento"
+200017,ch1_f6z0,Ramón Salazar (Após Mutação),,lido,"mordida, mergulho e água"
+200018,ch1_f8z0,Osmund Saddler (Primeira Mutação),,lido,"tentáculos, raio, chama insetos"
+200019,ch1_b5z1,Bitores Méndez,,lido,"agarra, bate e leva a Ashley; tem chapéu que cai"
+200020,ch1_f4z1,Bitores Méndez,,lido,"garras em tesoura, dois andares, transformação"
+200021,ch1_f5z1,Bitores Méndez (Segunda Mutação),,lido,"ataques em segundo andar, barril e bomba"
 200023,ch4_f9z0,Gigante de Separate Ways,,suposto,
-200024,ch4_faz0,,,lido,"De Separate Ways, com garras, forma 1"
-200025,ch4_faz1,,,lido,"O mesmo, com lança, forma 2"
+200024,ch4_faz0,Pesanta (O Vulto de Preto),,lido,"De Separate Ways, com garras, forma 1"
+200025,ch4_faz1,Pesanta (O Vulto de Preto),,lido,"O mesmo, com lança, forma 2"
 200026,ch1_fcz0,"Chefe com agarrão final e chão que quebra: provável Saddler, último trecho",,suposto,
 200027,ch1_fdz0,,,lido,Ligado a uma luta com seis poses de boneco parado
 200028,ch4_fez0,"Chefe de Separate Ways com bengala, tentáculo e raio: provável Saddler",,suposto,
-200029,ch4_fbz0,Chefe de Separate Ways com rabo e duas formas,,suposto,do tipo do Verdugo
+200029,ch4_fbz0,Pesanta,,lido,do tipo do Verdugo

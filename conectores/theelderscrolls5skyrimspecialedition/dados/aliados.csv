@@ -1,0 +1,75 @@
+numero,codigo,nome,muda_de_lado,como,nota
+0001325F,Ahtar,Ahtar,sim,lido,pode seguir o jogador
+00013291,KharagGroShurkul,Kharag gro-Shurkul,sim,lido,pode seguir o jogador
+0001336B,Mjoll,Mjoll the Lioness,sim,lido,pode seguir o jogador
+00013390,Cosnach,Cosnach,sim,lido,pode seguir o jogador
+0001347F,Sven,Sven,sim,lido,pode seguir o jogador
+00013480,Faendal,Faendal,sim,lido,pode seguir o jogador
+000135E8,Benor,Benor,sim,lido,pode seguir o jogador
+00013666,Annekke,Annekke Crag-Jumper,sim,lido,pode seguir o jogador
+00013B81,Ghorbash,Ghorbash the Iron Hand,sim,lido,pode seguir o jogador
+0001403E,Derkeethus,Derkeethus,sim,lido,pode seguir o jogador
+0001403F,Roggi,Roggi Knot-Beard,sim,lido,pode seguir o jogador
+0001411D,Adelaisa,Adelaisa Vendicci,sim,lido,pode seguir o jogador
+0001990F,Eola,Eola,sim,lido,pode seguir o jogador
+00019959,Borgakh,Borgakh the Steel Heart,sim,lido,pode seguir o jogador
+00019E1A,Ugor,Ugor,sim,lido,pode seguir o jogador
+00019E1E,Lob,Lob,sim,lido,pode seguir o jogador
+00019E22,Ogol,Ogol,sim,lido,pode seguir o jogador
+00019FE8,Golldir,Golldir,sim,lido,pode seguir o jogador
+0001A692,Farkas,Farkas,sim,lido,pode seguir o jogador
+0001A694,Vilkas,Vilkas,sim,lido,pode seguir o jogador
+0001A696,AelaTheHuntress,Aela the Huntress,sim,lido,pode seguir o jogador
+0001A6D5,Athis,Athis,sim,lido,pode seguir o jogador
+0001A6D7,Ria,Ria,sim,lido,pode seguir o jogador
+0001A6D9,NjadaStonearm,Njada Stonearm,sim,lido,pode seguir o jogador
+0001A6DB,Torvar,Torvar,sim,lido,pode seguir o jogador
+0001B1D2,Kharjo,Kharjo,sim,lido,pode seguir o jogador
+0001C194,Onmund,Onmund,sim,lido,pode seguir o jogador
+0001C195,Jzargo,J'zargo,sim,lido,pode seguir o jogador
+0001C196,BrelynaMaryon,Brelyna Maryon,sim,lido,pode seguir o jogador
+0002427D,Erandur,Erandur,sim,lido,pode seguir o jogador
+00028AD0,DA01Aranea,Aranea Ienith,sim,lido,pode seguir o jogador
+00048C2F,dunDarklightIllia,Illia,sim,lido,pode seguir o jogador
+00065657,HirelingErikTheSlayer,Erik the Slayer,sim,lido,pode seguir o jogador
+000918E2,Uthgerd,Uthgerd the Unbroken,sim,lido,pode seguir o jogador
+0009A7AA,TrainedDog,Vigilance,sim,lido,pode seguir o jogador
+000A2C8C,HousecarlMarkarth,Argis the Bulwark,sim,lido,pode seguir o jogador
+000A2C8E,HousecarlWhiterun,Lydia,sim,lido,pode seguir o jogador
+000A2C8F,HousecarlSolitude,Jordis the Sword-Maiden,sim,lido,pode seguir o jogador
+000A2C90,HousecarlWindhelm,Calder,sim,lido,pode seguir o jogador
+000A2C91,HousecarlRiften,Iona,sim,lido,pode seguir o jogador
+000B997F,HirelingVorstag,Vorstag,sim,lido,pode seguir o jogador
+000B9980,HirelingMarcurio,Marcurio,sim,lido,pode seguir o jogador
+000B9981,HirelingBelrand,Belrand,sim,lido,pode seguir o jogador
+000B9982,HirelingJenassa,Jenassa,sim,lido,pode seguir o jogador
+000B9983,HirelingStenvar,Stenvar,sim,lido,pode seguir o jogador
+00109487,WEFollowerDog,Stray Dog,sim,lido,pode seguir o jogador
+0200336E,DLC1Agmaer,Agmaer,sim,lido,pode seguir o jogador
+0201541B,DLC1Ingjard,Ingjard,sim,lido,pode seguir o jogador
+0201541C,DLC1Beleval,Beleval,sim,lido,pode seguir o jogador
+0201541D,DLC1Durak,Durak,sim,lido,pode seguir o jogador
+0201541E,DLC1Celann,Celann,sim,lido,pode seguir o jogador
+0201AA74,DLC1HireableHunterDog1,Bran,sim,lido,pode seguir o jogador
+0201AA76,DLC1HireableHunterDog2,Sceolang,sim,lido,pode seguir o jogador
+0201AA77,DLC1HireableVampireDeathhound1,Garmr,sim,lido,pode seguir o jogador
+0201AA78,DLC1HireableVampireDeathhound2,CuSith,sim,lido,pode seguir o jogador
+03005215,BYOHHousecarlFalkreath,Rayya,sim,lido,pode seguir o jogador
+0300521B,BYOHHousecarlHjaalmarch,Valdimar,sim,lido,pode seguir o jogador
+0300521E,BYOHHousecarlPale,Gregor,sim,lido,pode seguir o jogador
+04017777,DLC2Talvas,Talvas Fathryon,sim,lido,pode seguir o jogador
+04017934,DLC2Frea,Frea,sim,lido,pode seguir o jogador
+040179C7,DLC2dunKolbjornRalis,Ralis Sedarys,sim,lido,pode seguir o jogador
+040208D8,DLC2LvlRieklingThirskMelee,Riekling,sim,lido,pode seguir o jogador
+040353DE,DLC2EncThirskRiekling01Melee,Riekling,sim,lido,pode seguir o jogador
+040353DF,DLC2EncThirskRiekling01Missile,Riekling,sim,lido,pode seguir o jogador
+040353E0,DLC2EncThirskRiekling02Melee,Riekling Scout,sim,lido,pode seguir o jogador
+040353E1,DLC2EncThirskRiekling02Missile,Riekling Scout,sim,lido,pode seguir o jogador
+040353E2,DLC2EncThirskRiekling03Melee,Riekling Hunter,sim,lido,pode seguir o jogador
+040353E3,DLC2EncThirskRiekling03Missile,Riekling Hunter,sim,lido,pode seguir o jogador
+04038560,DLC2RRTeldrynSero,Teldryn Sero,sim,lido,pode seguir o jogador
+04038AB5,DLC2LvlRieklingThirskMissile,Riekling,sim,lido,pode seguir o jogador
+04038C0D,DLC2RieklingRescuer,Riekling,sim,lido,pode seguir o jogador
+04038E93,DLC2LvlRieklingThirskPillarBuilder,Riekling,sim,lido,pode seguir o jogador
+0403D571,DLC2LvlRieklingThirskOutsideMelee,Riekling,sim,lido,pode seguir o jogador
+0403D572,DLC2LvlRieklingThirskOutsideMissile,Riekling,sim,lido,pode seguir o jogador

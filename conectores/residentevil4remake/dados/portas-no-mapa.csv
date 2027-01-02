@@ -1,0 +1,671 @@
+numero,codigo,peca,mapa,x,y,z,opcoes,campanha,como
+539099880,GmBarricadeShelf,gm84_518,40200,2.27,0.01,-10.82,,Mercenários,lido
+537658117,GmBigDoor,gm80_048,40200,44.1,3.26,-30.05,,principal,lido
+537658119,GmBigDoor,gm80_049,40200,-11.09,2.93,33.63,,principal,lido
+537658525,GmBigDoor,gm80_547,40200,-50.33,0.1,19.7,,principal,lido
+540476029,GmBigDoor,gm80_500,40200,44.1,3.26,-30.05,,Separate Ways,lido
+541786720,GmBigDoor,gm80_501,40200,-11.09,2.93,33.63,,Separate Ways,lido
+537658920,GmBigDoorLock,gm84_601,40200,-11.09,2.93,33.63,,principal,lido
+541458599,GmBigDoorLock,gm84_601,40200,-11.09,2.93,33.63,,Separate Ways,lido
+537658550,GmDoor,gm80_546,40200,22.79,1.18,0.84,,principal,lido
+540475665,GmDoor,gm80_546,40200,22.79,1.18,0.85,,Separate Ways,lido
+537658336,GmKeepBigDoor,gm80_513,40200,-33.48,0.14,9.12,,principal,lido
+,GmKeyHole,gm84_628,40200,22.79,1.18,0.84,,principal,lido
+,GmKeyHole,gm84_628,40200,22.79,1.18,0.85,,Separate Ways,lido
+537658173,GmLeaningLadder,gm84_507,40200,3.08,0.03,-7.13,,principal,lido
+537659629,GmLeaningLadder,gm84_899,40200,-2.85,-0.12,-20.21,,principal,lido
+537659630,GmLeaningLadder,gm84_899,40200,-11.57,-0.08,-10.94,,principal,lido
+539099886,GmLeaningLadder,gm84_507,40200,3.08,0.03,-7.13,,Mercenários,lido
+539099887,GmLeaningLadder,gm84_899,40200,-2.85,-0.12,-20.21,,Mercenários,lido
+539099888,GmLeaningLadder,gm84_899,40200,-11.57,-0.08,-10.94,,Mercenários,lido
+540869636,GmLeaningLadder,gm91_304,40200,3.08,0.03,-7.13,,Mercenários,lido
+540869637,GmLeaningLadder,gm91_304,40200,-2.85,-0.12,-20.21,,Mercenários,lido
+540869638,GmLeaningLadder,gm91_304,40200,-11.57,-0.08,-10.94,,Mercenários,lido
+541786668,GmLeaningLadder,gm91_304,40200,-2.85,-0.12,-20.21,,Separate Ways,lido
+541786669,GmLeaningLadder,gm91_304,40200,-11.57,-0.08,-10.94,,Separate Ways,lido
+537659178,GmUprightLadder,gm91_005,40200,20.22,0.05,-10.67,,principal,lido
+537659292,GmUprightLadder,gm91_005,40200,32.01,-3.8,-2.46,,principal,lido
+537659293,GmUprightLadder,gm91_005,40200,6.79,-4.0,18.48,,principal,lido
+539099913,GmUprightLadder,gm91_005,40200,20.22,0.05,-10.67,,Mercenários,lido
+540869639,GmUprightLadder,gm91_304,40200,20.22,0.05,-10.67,,Mercenários,lido
+537658285,GmBarricadeShelf,gm84_518,40210,2.27,0.01,-10.82,,principal,lido
+541464200,GmBarricadeShelf,gm84_518,40210,2.27,0.01,-10.82,,Separate Ways,lido
+,GmKeyHole,,40210,-5.38,0.05,-7.68,,Separate Ways,lido
+,GmDoor,gm80_000,40903,-247.16,7.28,-6.53,,principal,lido
+537658088,GmDoor,gm80_000,40903,-246.42,7.33,3.86,,principal,lido
+537658091,GmDoor,gm80_051,40903,-8.73,0.08,-8.23,,principal,lido
+537658092,GmDoor,gm80_051,40903,15.37,0.87,-18.87,,principal,lido
+537658093,GmDoor,gm80_051,40903,26.3,2.18,-29.51,,principal,lido
+537658094,GmDoor,gm80_051,40903,28.44,2.06,-21.72,,principal,lido
+537658096,GmDoor,gm80_051,40903,-15.15,2.83,21.65,,principal,lido
+537658099,GmDoor,gm80_051,40903,10.86,0.97,10.6,,principal,lido
+537658193,GmDoor,gm80_511,40903,-246.42,7.33,3.86,,principal,lido
+537658288,GmDoor,gm80_503,40903,10.22,0.02,-9.37,,principal,lido
+537658501,GmDoor,gm80_502,40903,32.31,1.01,17.82,,principal,lido
+537658658,GmDoor,gm80_568,40903,-253.16,7.29,-9.72,,principal,lido
+537659130,GmDoor,gm80_512,40903,-196.38,10.06,85.86,,principal,lido
+537659131,GmDoor,gm80_511,40903,-193.76,10.03,70.11,,principal,lido
+537659132,GmDoor,gm80_511,40903,-191.55,10.03,76.8,,principal,lido
+537659133,GmDoor,gm80_568,40903,-177.01,10.03,70.89,,principal,lido
+537659134,GmDoor,gm80_511,40903,-180.84,10.03,78.34,,principal,lido
+537659139,GmDoor,gm80_511,40903,-192.77,10.03,81.63,,principal,lido
+537659140,GmDoor,gm80_511,40903,-181.26,13.47,67.07,,principal,lido
+537659145,GmDoor,gm80_511,40903,-117.26,7.46,52.43,,principal,lido
+537659146,GmDoor,gm80_511,40903,-112.94,7.45,55.35,,principal,lido
+537659288,GmDoor,gm80_511,40903,-15.04,0.24,-0.35,,principal,lido
+537659289,GmDoor,gm80_511,40903,-13.5,0.24,-1.58,,principal,lido
+537659344,GmDoor,gm80_785,40903,-177.09,10.05,70.86,,principal,lido
+537659617,GmDoor,gm80_502,40903,5.7,0.99,5.91,,principal,lido
+541458749,GmDoor,gm80_051,40903,-8.73,0.08,-8.23,,Separate Ways,lido
+541458750,GmDoor,gm80_051,40903,15.37,0.87,-18.87,,Separate Ways,lido
+541458751,GmDoor,gm80_051,40903,26.3,2.18,-29.51,,Separate Ways,lido
+541458752,GmDoor,gm80_051,40903,28.44,2.06,-21.72,,Separate Ways,lido
+541458754,GmDoor,gm80_051,40903,-15.15,2.83,21.65,,Separate Ways,lido
+541458755,GmDoor,gm80_051,40903,10.86,0.97,10.6,,Separate Ways,lido
+541463811,GmDoor,gm80_502,40903,32.31,1.01,17.82,,Separate Ways,lido
+541464281,GmDoor,gm80_502,40903,5.7,0.99,5.91,,Separate Ways,lido
+541524521,GmDoor,gm80_502,40903,10.22,0.02,-9.12,,Separate Ways,lido
+541786717,GmDoor,gm80_511,40903,-13.5,0.24,-1.58,,Separate Ways,lido
+541786718,GmDoor,gm80_511,40903,-15.03,0.24,-0.33,,Separate Ways,lido
+543818543,GmDoor,gm80_051,40903,-8.73,0.08,-8.23,,Mercenários,lido
+543818548,GmDoor,gm80_502,40903,5.7,0.99,5.91,,Mercenários,lido
+543818553,GmDoor,gm80_511,40903,-15.03,0.24,-0.33,,Mercenários,lido
+543818554,GmDoor,gm80_511,40903,-13.5,0.24,-1.58,,Mercenários,lido
+537658286,GmDoorBar,gm84_516,40903,9.74,1.04,-9.5,,principal,lido
+537659348,GmDoorBrokenChainsaw,gm82_587,40903,10.23,0.03,-9.13,Hide Sleep,principal,lido
+,GmDoorLock,gm84_631,40903,-181.26,13.47,67.07,,principal,lido
+541786694,GmDoorLock,gm84_637,40903,-13.5,0.3,-1.58,,Separate Ways,lido
+,GmKeyHole,gm84_860,40903,-177.09,10.05,70.86,,principal,lido
+537659277,GmMotionDoor,gm80_783,40903,-196.38,10.06,85.86,,principal,lido
+537659715,GmNpcMotionDoor,gm84_865,40903,-13.5,0.24,-1.58,,principal,lido
+537659618,GmPadlock,gm84_514,40903,6.65,2.36,5.78,,principal,lido
+541463812,GmPadlock,gm84_514,40903,31.38,2.39,17.57,,Separate Ways,lido
+543818549,GmPadlock,gm84_514,40903,6.65,2.36,5.78,,Mercenários,lido
+537658563,GmBigDoor,gm80_751,43301,54.27,5.12,-146.05,,principal,lido
+541786741,GmBigDoor,gm80_324,43301,54.27,5.12,-146.05,,Separate Ways,lido
+537658521,GmUprightLadder,gm91_005,43310,63.42,3.2,-94.22,,principal,lido
+537659080,GmUprightLadder,gm91_005,43310,61.56,3.37,-72.47,,principal,lido
+537658899,GmBarricadeShelf,gm84_518,43311,59.23,5.5,-156.61,,principal,lido
+537659297,GmBarricadeShelf,gm84_518,43311,50.74,5.51,-157.53,,principal,lido
+541462094,GmBarricadeShelf,gm84_518,43311,50.74,5.51,-157.53,,Separate Ways,lido
+537658766,GmLeaningLadder,gm84_708,43311,59.74,5.36,-153.6,,principal,lido
+542310455,GmLeaningLadder,gm84_708,43311,49.83,5.36,-153.58,,principal,lido
+541462098,GmSiegeBarricade,gm82_597,43311,50.07,6.51,-157.5,,Separate Ways,lido
+542310445,GmSiegeBarricade,gm82_597,43311,59.07,6.5,-156.02,,principal,lido
+542310446,GmSiegeBarricade,gm82_597,43311,50.07,6.51,-157.5,,principal,lido
+542310447,GmSiegeBarricade,gm82_597,43311,50.11,6.51,-165.02,,principal,lido
+541786667,GmUprightLadder,gm91_304,43311,52.16,5.5,-162.19,,Separate Ways,lido
+542310417,GmUprightLadder,gm91_005,43311,52.16,5.5,-162.19,,principal,lido
+537658539,GmUprightLadder,gm91_005,43400,207.93,-4.4,-131.81,,principal,lido
+537658877,GmUprightLadder,gm91_005,43400,226.42,-3.98,-153.88,,principal,lido
+,GmKeyHole,,43410,226.95,-3.55,-133.19,,principal,lido
+537658568,GmUprightLadder,gm91_005,43410,242.07,-7.08,-141.89,,principal,lido
+541786609,GmUprightLadder,gm91_304,43850,102.6,-11.23,-24.81,,Separate Ways,lido
+537658101,GmDoor,gm80_051,43900,69.01,3.45,-73.47,,principal,lido
+537658522,GmDoor,gm80_504,43900,56.97,3.2,-89.79,,principal,lido
+537658527,GmDoor,gm80_502,43900,224.31,-3.52,-127.81,,principal,lido
+537658561,GmDoor,gm80_511,43900,69.02,6.7,-90.92,,principal,lido
+537658778,GmDoor,gm80_502,43900,62.6,9.55,-158.53,,principal,lido
+537659069,GmDoor,gm80_766,43900,53.6,5.52,-156.02,,principal,lido
+537659079,GmDoor,gm80_511,43900,68.15,3.41,-69.97,,principal,lido
+537659091,GmDoor,gm80_504,43900,220.16,-4.15,-150.1,,principal,lido
+537659647,GmDoor,gm80_795,43900,211.12,-4.13,-139.19,,principal,lido
+541464366,GmDoor,gm80_502,43900,62.6,9.55,-158.53,,Separate Ways,lido
+541786743,GmDoor,gm80_504,43900,56.97,3.2,-89.79,,Separate Ways,lido
+541786744,GmDoor,gm80_766,43900,53.6,5.52,-156.02,,Separate Ways,lido
+,GmKeyHole,,43900,211.12,-4.13,-139.19,,principal,lido
+537658102,GmPadlock,gm84_514,43900,68.3,4.47,-74.12,,principal,lido
+537658901,GmPadlock,gm84_514,43900,224.72,-2.5,-126.94,,principal,lido
+537659267,GmPadlock,gm84_514,43900,67.45,4.43,-69.24,,principal,lido
+537658448,GmBigDoor,gm80_520,44101,-13.24,8.07,92.56,,principal,lido
+540476027,GmBigDoor,gm80_520,44101,-13.24,8.07,92.56,,Separate Ways,lido
+,GmKeyHole,gm84_854,44101,-13.24,8.07,92.56,,principal,lido
+537659529,GmFoldableLadder,gm84_827,44110,10.28,12.86,102.26,Hide,principal,lido
+,GmKeyHole,,44110,4.77,12.86,107.48,,Separate Ways,lido
+537658882,GmBigDoor,gm80_580,44200,19.16,-1.11,168.25,,principal,lido
+,GmKeyHole,,44210,-2.35,-0.74,187.72,,Separate Ways,lido
+537658316,GmUprightLadder,gm91_005,44400,73.97,-7.75,229.33,,principal,lido
+537658735,GmUprightLadder,gm91_005,44400,53.91,-3.65,198.49,,principal,lido
+,GmDoor,gm80_544,44900,10.08,12.86,108.09,,principal,lido
+537658307,GmDoor,gm80_502,44900,16.53,-6.09,226.96,,principal,lido
+537658312,GmDoor,gm80_502,44900,63.04,-5.5,203.04,,principal,lido
+537658313,GmDoor,gm80_502,44900,80.5,-7.69,225.07,,principal,lido
+537658314,GmDoor,gm80_502,44900,75.16,-7.68,224.23,,principal,lido
+537658315,GmDoor,gm80_502,44900,64.46,-7.73,224.11,,principal,lido
+537658318,GmDoor,gm80_504,44900,8.73,-0.79,192.89,,principal,lido
+537658319,GmDoor,gm80_504,44900,-0.61,-0.79,197.88,,principal,lido
+537658320,GmDoor,gm80_504,44900,-2.26,-0.77,180.29,,principal,lido
+537658385,GmDoor,gm80_521,44900,10.08,8.87,98.58,,principal,lido
+537658387,GmDoor,gm80_537,44900,-0.33,8.9,100.35,,principal,lido
+537658388,GmDoor,gm80_537,44900,-0.89,8.91,102.3,,principal,lido
+537658391,GmDoor,gm80_504,44900,-0.43,-0.7,189.26,,principal,lido
+537658863,GmDoor,gm80_593,44900,6.89,-0.79,181.23,,principal,lido
+537658864,GmDoor,gm80_593,44900,5.78,-0.79,179.55,,principal,lido
+537659563,GmDoor,gm80_545,44900,13.88,8.87,99.22,,principal,lido
+540475492,GmDoor,gm80_593,44900,6.89,-0.79,181.23,,Separate Ways,lido
+540475493,GmDoor,gm80_593,44900,5.78,-0.79,179.55,,Separate Ways,lido
+540475727,GmDoor,gm80_537,44900,-0.33,8.9,100.35,,Separate Ways,lido
+540475728,GmDoor,gm80_537,44900,-0.89,8.91,102.3,,Separate Ways,lido
+540475765,GmDoor,gm80_545,44900,13.88,8.87,99.22,,Separate Ways,lido
+540476006,GmDoor,gm80_504,44900,-0.43,-0.7,189.26,,Separate Ways,lido
+540476008,GmDoor,gm80_504,44900,8.73,-0.79,192.89,,Separate Ways,lido
+540476010,GmDoor,gm80_504,44900,-2.26,-0.77,180.29,,Separate Ways,lido
+540476019,GmDoor,gm80_502,44900,16.53,-6.09,226.96,,Separate Ways,lido
+540476036,GmDoor,gm80_544,44900,10.08,12.86,108.09,,Separate Ways,lido
+540476053,GmDoor,gm80_504,44900,-0.61,-0.79,197.88,,Separate Ways,lido
+541464455,GmDoor,gm80_521,44900,10.08,8.87,98.58,,Separate Ways,lido
+537658392,GmDoorLock,gm84_529,44900,-0.99,-0.7,188.32,,principal,lido
+537659499,GmDoorLock,gm84_637,44900,-0.43,-0.7,189.26,,principal,lido
+537659500,GmDoorLock,gm84_631,44900,-0.45,-0.7,189.27,,principal,lido
+540476043,GmDoorLock,gm84_631,44900,-0.43,-0.7,189.26,,Separate Ways,lido
+537659687,GmPadlock,gm84_514,44900,63.71,-6.7,224.71,,principal,lido
+537659688,GmPadlock,gm84_514,44900,63.56,-4.47,203.85,,principal,lido
+537658330,GmBigDoor,gm80_501,45200,83.96,10.11,102.75,,principal,lido
+537658872,GmBigDoor,gm80_592,45200,89.41,10.11,84.3,,principal,lido
+541459031,GmBigDoor,gm80_501,45200,83.96,10.11,102.75,,Separate Ways,lido
+541786725,GmBigDoor,gm80_592,45200,89.41,10.11,84.3,,Separate Ways,lido
+537658576,GmBigDoorLock,gm84_601,45200,83.96,10.11,102.75,,principal,lido
+537658578,GmUprightLadder,gm91_005,45200,97.18,6.7,102.67,,principal,lido
+537658876,GmUprightLadder,gm91_005,45200,110.39,10.26,109.17,,principal,lido
+537658871,GmBigDoor,gm80_574,45210,98.25,11.18,93.09,,principal,lido
+537658878,GmBigDoorSeptum,gm84_716,45210,96.13,11.17,91.15,,principal,lido
+537658504,GmUprightLadder,gm91_005,45300,115.41,8.93,134.01,,principal,lido
+537658331,GmUprightLadder,gm91_005,45301,133.04,9.01,134.95,,principal,lido
+537658924,GmUprightLadder,gm91_005,45400,165.3,-2.47,82.57,,principal,lido
+537659295,GmUprightLadder,gm91_005,45400,124.79,-3.01,59.71,,principal,lido
+537659734,GmFoldableLadder,gm84_702,45401,108.77,16.21,96.25,LadderCommon,principal,lido
+,GmKeyHole,,45401,95.65,9.71,107.36,,principal,lido
+537659932,GmUprightLadder,gm91_005,45401,112.18,11.21,99.63,,principal,lido
+537659582,GmBigDoor,gm80_796,45500,217.52,3.92,93.53,,principal,lido
+537659089,GmUprightLadder,gm91_005,45500,222.67,0.81,78.46,,principal,lido
+537659275,GmUprightLadder,gm91_005,45500,208.62,-3.55,76.49,,principal,lido
+537658329,GmDoor,gm80_502,45900,91.39,10.25,106.14,,principal,lido
+537658502,GmDoor,gm80_502,45900,67.34,4.3,51.25,,principal,lido
+537658508,GmDoor,gm80_502,45900,206.5,-3.26,76.12,,principal,lido
+537659507,GmDoor,gm80_511,45900,117.97,-3.8,46.98,,principal,lido
+537659906,GmDoor,gm80_617,45900,102.71,16.65,107.65,,principal,lido
+541464543,GmDoor,gm80_502,45900,67.34,4.3,51.25,,Separate Ways,lido
+541464548,GmDoor,gm80_502,45900,91.39,10.25,106.14,,Separate Ways,lido
+537659524,GmPadlock,gm84_514,45900,117.34,-2.77,47.7,,principal,lido
+537658580,GmUprightLadder,gm91_005,46110,397.01,-5.79,-152.9,,principal,lido
+537658581,GmUprightLadder,gm91_005,46110,402.54,-5.81,-154.12,,principal,lido
+537658925,GmUprightLadder,gm91_005,46200,243.45,-7.31,171.87,,principal,lido
+537658926,GmUprightLadder,gm91_005,46200,266.58,-6.7,144.1,,principal,lido
+537659090,GmUprightLadder,gm91_005,46200,217.97,-5.98,110.02,,principal,lido
+,GmKeyHole,,46210,222.0,-6.05,117.83,,principal,lido
+537658622,GmDoor,gm80_504,46900,226.35,-6.86,167.79,DoorLock,principal,lido
+537658930,GmDoor,gm80_502,46900,342.91,-5.99,101.37,,principal,lido
+537658995,GmDoor,gm80_504,46900,404.63,-1.82,-152.04,,principal,lido
+537659589,GmDoor,gm80_502,46900,336.36,-5.95,97.61,,principal,lido
+537659595,GmDoor,gm80_502,46900,203.88,1.14,107.33,,principal,lido
+537659596,GmDoor,gm80_502,46900,203.57,1.14,109.31,,principal,lido
+,GmDoorLock,gm84_631,46900,404.63,-1.82,-152.04,,principal,lido
+537658623,GmDoorLock,gm84_529,46900,225.81,-6.86,166.85,,principal,lido
+537659904,GmDoorLock,gm84_637,46900,404.63,-1.82,-152.04,,principal,lido
+537659684,GmPadlock,gm84_514,46900,403.69,-0.7,-151.87,,principal,lido
+541786639,GmAppearanceDoor,gm80_501,47100,81.42,7.97,-178.29,,Separate Ways,lido
+539099729,GmBigDoor,gm80_500,47102,133.23,3.74,-227.19,,principal,lido
+537985743,GmDoor,gm80_588,47200,160.33,2.76,-226.94,,principal,lido
+537985548,GmLeaningLadder,gm84_507,47200,173.73,2.74,-212.44,,principal,lido
+537985744,GmPadlock,gm84_514,47200,160.32,3.76,-226.0,,principal,lido
+539099668,GmUprightLadder,gm91_005,47410,292.25,9.91,-215.88,,principal,lido
+539820048,GmUprightLadder,gm91_005,47410,283.02,9.9,-217.38,,principal,lido
+537985741,GmBigDoor,gm80_501,47900,92.83,7.99,-233.12,,principal,lido
+537985747,GmBigDoor,,47900,81.58,7.97,-177.44,,principal,lido
+539099813,GmBigDoor,gm80_782,47900,157.31,2.53,-197.68,,principal,lido
+539099571,GmDoor,gm80_588,47900,190.88,2.56,-191.88,,principal,lido
+539099727,GmDoor,gm80_502,47900,153.51,2.8,-225.53,,principal,lido
+539099844,GmDoor,gm80_502,47900,155.9,2.81,-217.2,,principal,lido
+539099572,GmPadlock,gm84_514,47900,191.78,3.59,-191.56,,principal,lido
+539099728,GmPadlock,gm84_514,47900,152.54,3.63,-225.57,,principal,lido
+542900318,GmDoor,gm80_051,48001,-8.73,0.08,-8.23,,principal,lido
+542900319,GmDoor,gm80_051,48001,5.7,0.99,5.91,,principal,lido
+542900320,GmDoor,gm80_051,48001,-15.15,2.83,21.65,,principal,lido
+542900321,GmDoor,gm80_511,48001,-15.03,0.24,-0.33,,principal,lido
+542900322,GmDoor,gm80_511,48001,-13.5,0.24,-1.58,,principal,lido
+542900348,GmDoor,gm80_546,48001,22.79,1.18,0.84,,principal,lido
+542900347,GmKeepBigDoor,gm80_513,48001,-33.48,0.14,9.12,,principal,lido
+543359283,GmUprightLadder,gm91_005,50202,-296.99,7.0,55.31,,Separate Ways,lido
+541656002,GmDoor,gm80_512,50300,-236.97,8.0,37.89,,Separate Ways,lido
+541655953,GmDoorLock,gm84_637,50300,-236.97,8.0,37.89,,Separate Ways,lido
+537594183,GmUprightLadder,gm91_005,50300,-234.92,2.0,48.23,,principal,lido
+540869634,GmUprightLadder,gm91_304,50300,-234.92,2.0,48.23,,Mercenários,lido
+541655816,GmUprightLadder,gm91_304,50300,-234.92,2.0,48.23,,Separate Ways,lido
+543818723,GmUprightLadder,gm91_005,50300,-234.92,2.0,48.23,,Mercenários,lido
+541655963,GmBigDoor,gm80_532,50400,-184.32,9.95,52.0,,Separate Ways,lido
+537593383,GmCrestPuzzleDoor,gm80_523,50401,-124.11,17.96,43.5,,principal,lido
+537593384,GmCrestPuzzleDoor,gm80_523,50401,-124.12,17.96,60.55,,principal,lido
+537593156,GmDoor,gm80_504,50401,-155.04,11.92,61.51,,principal,lido
+541655916,GmDoor,gm80_789,50401,-129.57,11.95,44.84,,Separate Ways,lido
+541655950,GmDoor,gm80_504,50401,-155.04,11.92,61.51,,Separate Ways,lido
+,GmDoorLock,,50401,-129.57,11.95,44.84,,Separate Ways,lido
+537593507,GmDoorLock,gm84_759,50401,-155.04,11.92,61.51,,principal,lido
+541655949,GmDoorLock,gm84_759,50401,-155.04,11.92,61.51,,Separate Ways,lido
+,GmKeyHole,,50401,-142.24,11.98,41.87,,principal,lido
+537595312,GmDeadDoor,gm80_586,50501,-116.98,8.54,22.21,,principal,lido
+,GmDoor,,50501,-123.25,8.54,16.64,Sleep,Separate Ways,lido
+537595313,GmDoorLock,,50501,-116.98,8.54,22.21,,principal,lido
+,GmKeyHole,,50501,-122.57,7.42,16.62,,Separate Ways,lido
+537594151,GmUprightLadder,gm91_005,50501,-123.24,12.04,5.06,,principal,lido
+537594831,GmUprightLadder,gm91_005,50503,-110.77,4.5,16.17,,principal,lido
+537595328,GmCrestPuzzleDoor,gm80_788,50504,-112.51,17.95,23.01,,principal,lido
+537593054,GmBigDoor,gm80_532,50900,8.5,20.92,63.0,,principal,lido
+537593337,GmBigDoor,gm80_532,50900,-184.32,9.95,52.0,,principal,lido
+537593338,GmBigDoor,gm80_532,50900,-94.19,13.92,62.96,,principal,lido
+541130837,GmBigDoor,gm80_780,50900,-124.8,14.24,51.99,,principal,lido
+537593255,GmBigDoorLock,gm84_757,50900,-124.8,14.24,51.99,,principal,lido
+537593224,GmBrokenGate,,50900,0.0,0.0,0.0,,principal,lido
+,GmDoor,,50900,-123.25,8.54,16.64,,principal,lido
+537593081,GmDoor,gm80_640,50900,-132.95,17.94,40.73,,principal,lido
+537593091,GmDoor,gm80_511,50900,-285.29,-4.93,76.65,,principal,lido
+537593092,GmDoor,gm80_511,50900,-273.58,-4.95,70.85,,principal,lido
+537593343,GmDoor,gm80_512,50900,-121.65,17.95,14.83,,principal,lido
+537594181,GmDoor,gm80_512,50900,-236.97,8.0,37.89,,principal,lido
+537594184,GmDoor,gm80_779,50900,-119.97,20.29,50.93,,principal,lido
+537594706,GmDoor,gm80_779,50900,-119.97,20.29,53.07,,principal,lido
+537594833,GmDoor,gm80_599,50900,-111.52,14.91,57.81,,principal,lido
+537594835,GmDoor,gm80_506,50900,-111.81,14.91,65.9,,principal,lido
+537595463,GmDoor,gm80_789,50900,-129.57,11.95,44.83,,principal,lido
+,GmDoorLock,,50900,-129.57,11.95,44.83,,principal,lido
+537594182,GmDoorLock,gm84_637,50900,-236.97,8.0,37.89,,principal,lido
+537595789,GmDoorLock,gm84_756,50900,-111.81,14.91,65.9,,principal,lido
+537593369,GmFoldableLadder,gm84_579,50900,-157.61,11.95,45.25,,principal,lido
+,GmKeyHole,,50900,-123.25,8.54,16.64,,principal,lido
+537595462,GmNpcMotionDoor,gm84_865,50900,-129.57,11.95,44.83,,principal,lido
+542310580,GmDoor,gm80_641,51200,86.75,27.02,15.5,,Separate Ways,lido
+537593726,GmUprightLadder,gm91_005,51200,63.51,20.95,43.77,,principal,lido
+537593728,GmUprightLadder,gm91_005,51200,86.74,20.95,53.78,,principal,lido
+541459314,GmUprightLadder,gm91_005,51200,63.57,20.95,43.77,,Separate Ways,lido
+541459315,GmUprightLadder,gm91_005,51200,86.78,20.95,53.78,,Separate Ways,lido
+542310579,GmUseItemGate,gm80_321,51200,86.25,27.02,15.63,,Separate Ways,lido
+537593614,GmUprightLadder,gm91_005,51404,9.49,24.94,8.09,,principal,lido
+,GmKeyHole,,51502,5.03,26.85,-34.6,,principal,lido
+537594708,GmBrokenGate,gm82_557,51600,76.0,27.0,2.75,,principal,lido
+542310538,GmUprightLadder,gm91_304,51600,74.41,22.98,-87.15,,Separate Ways,lido
+537594599,GmDoor,gm80_504,51611,51.64,23.0,-113.96,,principal,lido
+541983882,GmDoor,gm80_504,51611,51.64,23.0,-113.96,,Separate Ways,lido
+537594600,GmDoorLock,gm84_759,51611,51.64,23.0,-113.96,,principal,lido
+541983883,GmDoorLock,gm84_759,51611,51.64,23.0,-113.96,,Separate Ways,lido
+541983836,GmUprightLadder,gm91_304,51611,46.55,19.0,-110.98,,Separate Ways,lido
+541983837,GmUprightLadder,gm91_304,51611,56.07,27.0,-113.38,,Separate Ways,lido
+,GmKeyHole,,51612,87.18,23.02,-41.76,,principal,lido
+541459379,GmUprightLadder,gm91_005,51612,82.18,19.0,-65.91,,Separate Ways,lido
+541459388,GmUprightLadder,gm91_005,51612,83.95,23.0,-41.05,,Separate Ways,lido
+541464146,GmCrestPuzzleDoor_AO,gm80_303,51855,18.24,16.75,-7.95,,Separate Ways,lido
+541464147,GmCrestPuzzleDoor_AO,gm80_301,51855,4.85,16.75,-7.95,,Separate Ways,lido
+541464148,GmCrestPuzzleDoor_AO,gm80_302,51855,-8.11,16.75,-7.96,,Separate Ways,lido
+,GmKeyHole,,51856,3.28,17.71,-2.57,,Separate Ways,lido
+543424522,GmPedestalLinkedDoor,gm80_317,51856,14.26,17.69,6.38,,Separate Ways,lido
+543424523,GmPedestalLinkedDoor,gm80_314,51857,14.4,13.45,10.83,,Separate Ways,lido
+543424524,GmPedestalLinkedDoor,gm80_314,51857,14.4,13.45,-1.35,,Separate Ways,lido
+543424525,GmPedestalLinkedDoor,gm80_317,51857,14.4,13.45,6.6,,Separate Ways,lido
+543424526,GmPedestalLinkedDoor,gm80_317,51857,21.16,13.45,10.69,,Separate Ways,lido
+544079903,GmUprightLadder,gm91_304,51857,25.3,13.45,16.29,,Separate Ways,lido
+542310776,GmDoor,gm80_323,51858,-38.78,26.23,-20.45,,Separate Ways,lido
+542310777,GmDoor,gm80_323,51858,-38.52,6.2,-16.49,,Separate Ways,lido
+542310742,GmDummyUprightLadder,gm91_304,51858,-26.72,22.2,-18.52,,Separate Ways,lido
+542310743,GmDummyUprightLadder,gm91_304,51858,-27.18,22.22,-17.98,,Separate Ways,lido
+544342028,GmMotionHatch,gm80_305,51858,-26.7,26.21,-17.44,,Separate Ways,lido
+542310823,GmPadlock,gm84_514,51858,-38.82,27.3,-19.49,,Separate Ways,lido
+541524531,GmUprightLadder,gm91_005,51858,-48.85,20.2,-18.52,,Separate Ways,lido
+542310665,GmUprightLadder,gm91_005,51858,-27.29,14.22,-16.3,,Separate Ways,lido
+541983637,GmBackdraftDoor,gm91_316,51859,-35.75,6.2,3.38,,Separate Ways,lido
+541524918,GmDoor,gm80_789,51870,80.6,22.86,-84.23,,Separate Ways,lido
+,GmDoorLock,,51870,80.6,22.86,-84.23,,Separate Ways,lido
+542310824,GmPadlock,gm84_514,51870,80.23,23.95,-85.12,,Separate Ways,lido
+537593062,GmDoor,gm80_641,51900,86.75,27.02,15.5,,principal,lido
+537593721,GmDoor,gm80_504,51900,79.43,20.95,56.64,,principal,lido
+537594490,GmDoor,gm80_506,51900,5.74,26.83,-31.65,,principal,lido
+537594815,GmDoor,gm80_507,51900,58.16,24.92,16.59,,principal,lido
+537594817,GmDoor,gm80_599,51900,50.34,24.95,23.02,,principal,lido
+537594818,GmDoor,gm80_599,51900,48.33,24.95,23.02,,principal,lido
+537595190,GmDoor,gm80_599,51900,29.97,24.97,-10.89,,principal,lido
+537595466,GmDoor,gm80_789,51900,20.22,21.43,52.27,,principal,lido
+537595628,GmDoor,gm80_599,51900,28.47,20.95,18.41,,principal,lido
+537595649,GmDoor,gm80_789,51900,33.37,24.94,-13.5,,principal,lido
+537595860,GmDoor,gm80_642,51900,58.16,24.92,16.59,,principal,lido
+541130842,GmDoor,gm80_641,51900,29.88,26.87,-26.67,,principal,lido
+541465135,GmDoor,gm80_789,51900,20.22,21.43,52.27,,Separate Ways,lido
+542310816,GmDoor,gm80_506,51900,5.74,26.83,-31.65,,Separate Ways,lido
+542310871,GmDoor,gm80_599,51900,28.47,20.95,18.41,,Separate Ways,lido
+,GmDoorLock,,51900,20.22,21.43,52.27,,Separate Ways,lido
+,GmDoorLock,,51900,33.37,24.94,-13.5,,principal,lido
+537593724,GmDoorLock,gm84_756,51900,79.45,20.95,56.64,,principal,lido
+537594816,GmDoorLock,gm84_759,51900,58.16,24.92,16.59,,principal,lido
+537595679,GmDoorLock,gm84_759,51900,29.97,24.97,-10.89,,principal,lido
+537594989,GmLeaningLadder,gm84_507,51900,84.01,23.01,-69.53,,principal,lido
+542310581,GmMotionHatch,gm80_308,51900,-30.97,26.24,-25.48,,Separate Ways,lido
+537595465,GmNpcMotionDoor,gm84_865,51900,20.22,21.43,52.27,,principal,lido
+537595648,GmNpcMotionDoor,gm84_865,51900,33.37,24.94,-13.5,,principal,lido
+537594469,GmUprightLadder,gm91_005,51900,18.68,27.0,-120.86,,principal,lido
+537594470,GmUprightLadder,gm91_005,51900,46.55,19.0,-110.98,,principal,lido
+537594471,GmUprightLadder,gm91_005,51900,82.18,19.0,-65.91,,principal,lido
+537594472,GmUprightLadder,gm91_005,51900,83.95,23.0,-41.05,,principal,lido
+537594766,GmUprightLadder,gm91_005,51900,18.9,23.0,-115.81,,principal,lido
+537595184,GmUprightLadder,gm91_005,51900,56.07,27.0,-113.38,,principal,lido
+537595137,GmFoldableLadder,gm84_850,52101,128.2,27.25,34.33,,principal,lido
+537594476,GmDoor,gm80_504,52303,90.2,30.27,63.53,,principal,lido
+537594683,GmDoorLock,gm84_756,52303,90.2,30.27,63.53,,principal,lido
+537595260,GmUprightLadder,gm91_005,52303,74.51,27.26,73.15,,principal,lido
+537593074,GmBigDoor,gm80_532,52900,88.69,24.08,40.35,,principal,lido
+537594635,GmDoor,gm80_507,52900,107.83,24.08,50.98,,principal,lido
+537595834,GmDoor,gm80_642,52900,108.49,24.15,36.05,,principal,lido
+537595835,GmDoor,gm80_642,52900,131.01,27.23,32.5,,principal,lido
+537595836,GmDoor,gm80_642,52900,108.52,24.08,44.61,,principal,lido
+537595837,GmDoor,gm80_642,52900,105.49,30.23,32.39,,principal,lido
+537595838,GmDoor,gm80_642,52900,106.52,30.25,48.31,,principal,lido
+537593753,GmDoorLock,gm84_759,52900,108.49,24.15,36.05,,principal,lido
+537594544,GmSlideGate,gm84_769,53200,132.3,27.29,95.98,,principal,lido
+537594774,GmCrestPuzzleDoor,gm80_764,53302,58.54,12.15,108.39,,principal,lido
+537594153,GmDoor,gm80_505,53900,127.18,27.29,55.97,,principal,lido
+537594654,GmDoor,gm80_508,53900,110.52,27.29,78.94,,principal,lido
+537594655,GmDoor,gm80_508,53900,116.95,27.29,88.34,,principal,lido
+537594519,GmDoorLock,gm84_756,53900,127.18,27.29,55.97,,principal,lido
+537593829,GmElevatorDoor,,53900,90.56,13.14,108.37,,principal,lido
+537593830,GmElevatorDoor,,53900,90.56,13.14,108.37,,principal,lido
+537593834,GmElevatorDoor,gm80_564,53900,88.76,13.14,108.38,,principal,lido
+537593835,GmElevatorDoor,gm80_564,53900,88.76,13.14,108.38,,principal,lido
+537593837,GmElevatorDoor,gm80_564,53900,92.36,19.02,108.4,,principal,lido
+537593838,GmElevatorDoor,gm80_564,53900,92.36,19.02,108.4,,principal,lido
+537594611,GmElevatorDoor,,53900,131.34,27.32,63.85,,principal,lido
+537594614,GmElevatorDoor,,53900,131.34,27.32,65.49,,principal,lido
+537594615,GmElevatorDoor,,53900,131.34,27.32,65.49,,principal,lido
+537595423,GmBigDoor,gm80_791,54200,184.05,26.27,36.17,,principal,lido
+537595424,GmBigDoorLock,,54200,184.05,26.27,36.17,,principal,lido
+537593658,GmUprightLadder,gm91_005,54200,190.11,26.27,39.91,,principal,lido
+537595336,GmMultistageDrawbridge,gm84_882,54204,238.33,29.47,56.49,,principal,lido
+537593808,GmUprightLadder,gm91_005,54400,274.93,-37.19,64.4,,principal,lido
+537594902,GmDoor,gm80_504,54404,200.81,-30.39,-3.9,,principal,lido
+537594903,GmDoor,gm80_504,54404,200.06,-30.38,-14.4,,principal,lido
+537594850,GmElevatorDoor,,54404,208.77,-30.39,-18.42,,principal,lido
+537594854,GmElevatorDoor,,54404,207.87,-30.39,-16.78,,principal,lido
+537594855,GmElevatorDoor,,54404,207.87,-30.39,-16.78,,principal,lido
+537594857,GmElevatorDoor,,54404,207.83,-18.65,-16.78,,principal,lido
+537594858,GmElevatorDoor,,54404,207.83,-18.65,-16.78,,principal,lido
+541917231,GmElevatorDoor,,54404,208.77,-30.39,-18.42,,principal,lido
+537594899,GmDoor,gm80_504,54405,162.23,-30.41,8.2,,principal,lido
+537594900,GmDoor,gm80_504,54405,161.7,-30.41,-10.95,,principal,lido
+537594901,GmDoorLock,gm84_637,54405,162.23,-30.41,8.2,,principal,lido
+537593911,GmBigDoor,gm80_797,54900,281.06,30.52,56.43,,principal,lido
+537594918,GmBigDoor,gm80_532,54900,162.46,27.27,56.44,,principal,lido
+537595073,GmBigDoor,gm80_532,54900,243.71,29.47,56.42,,principal,lido
+541130838,GmBigDoor,gm80_765,54900,135.25,27.25,56.43,,principal,lido
+537594919,GmBigDoorLock,gm84_757,54900,162.46,27.27,56.44,,principal,lido
+537593655,GmDoor,gm80_502,54900,167.51,32.55,36.34,,principal,lido
+537594808,GmDoor,gm80_507,54900,181.52,32.55,35.3,,principal,lido
+537594828,GmDoor,gm80_769,54900,203.51,-30.07,31.42,,principal,lido
+537595131,GmDoor,gm80_504,54900,217.74,-30.66,57.09,,principal,lido
+539099178,GmUprightLadder,gm91_005,55100,200.07,-18.8,-11.29,,principal,lido
+537985842,GmDoor,,55103,111.36,-8.42,-16.47,,principal,lido
+539099771,GmDoorLock,gm84_529,55103,110.36,-8.42,-16.12,,principal,lido
+539099761,GmBigDoor,gm80_777,55200,147.95,-11.69,52.4,,principal,lido
+539099762,GmBigDoorLock,,55200,147.95,-11.69,52.4,,principal,lido
+537985803,GmFoldableLadder,gm84_850,55300,174.12,-78.47,78.44,,principal,lido
+539099815,GmUprightLadder,gm91_005,55300,180.74,-82.48,82.1,,principal,lido
+539099816,GmUprightLadder,gm91_005,55300,183.97,-86.47,85.32,,principal,lido
+541983712,GmUprightLadder,gm91_304,55302,207.36,-17.96,48.21,,Separate Ways,lido
+539624204,GmRailCarBarricade,gm82_578,55402,-202.12,-13.45,-126.96,,principal,lido
+539624205,GmRailCarBarricade,gm82_578,55408,-538.25,-14.69,-541.58,,principal,lido
+539624206,GmRailCarBarricade,gm82_578,55423,403.52,-59.17,-613.04,,principal,lido
+541524718,GmUprightLadder,gm91_005,55850,19.59,13.0,-120.61,,Separate Ways,lido
+541983884,GmDoor,gm80_504,55851,106.99,-29.0,-103.98,,Separate Ways,lido
+541983885,GmDoor,gm80_504,55851,122.42,-29.0,-90.18,,Separate Ways,lido
+541983887,GmDoorLock,gm84_637,55851,106.99,-29.0,-103.99,,Separate Ways,lido
+541983886,GmPadlock,gm84_514,55851,123.01,-27.86,-89.54,,Separate Ways,lido
+541983838,GmUprightLadder,gm91_304,55851,99.46,-32.0,-108.29,,Separate Ways,lido
+541983839,GmUprightLadder,gm91_304,55851,147.77,-32.0,-65.82,,Separate Ways,lido
+541983931,GmDoor,gm80_325,55852,146.78,-28.99,-57.66,,Separate Ways,lido
+,GmKeyHole,,55852,120.34,-29.0,-69.61,,Separate Ways,lido
+541983852,GmElevatorDoor,,55855,118.52,-27.0,-5.35,,Separate Ways,lido
+541983853,GmElevatorDoor,,55855,118.52,-27.0,-5.35,,Separate Ways,lido
+541983893,GmElevatorDoor,,55855,118.52,-27.0,-5.35,,Separate Ways,lido
+541983894,GmElevatorDoor,,55855,118.52,-27.0,-5.35,,Separate Ways,lido
+539099449,GmElevatorDoor,,55900,179.15,-74.39,88.33,,principal,lido
+539099450,GmElevatorDoor,,55900,179.15,-74.39,88.33,,principal,lido
+539099453,GmElevatorDoor,,56100,175.65,0.69,31.97,,principal,lido
+539099454,GmElevatorDoor,,56100,175.65,0.69,31.97,,principal,lido
+537594178,GmUprightLadder,gm91_005,56103,196.45,58.25,-108.63,,principal,lido
+537594186,GmUprightLadder,gm91_005,56103,182.41,60.02,-115.8,,principal,lido
+537594239,GmUprightLadder,gm91_005,56103,183.96,42.85,-102.62,,principal,lido
+537594409,GmUprightLadder,gm91_005,56103,190.74,63.99,-110.9,,principal,lido
+537594810,GmUprightLadder,gm91_005,56103,192.88,57.0,-102.44,,principal,lido
+537594811,GmUprightLadder,gm91_005,56103,192.45,60.95,-107.04,,principal,lido
+537594959,GmUprightLadder,gm91_005,56103,190.84,57.0,-102.38,,principal,lido
+537594960,GmUprightLadder,gm91_005,56103,190.93,60.88,-107.0,,principal,lido
+537594863,GmUprightLadder,gm91_005,56104,199.87,62.5,-87.23,,principal,lido
+541983717,GmUprightLadder,gm91_304,56104,204.8,40.29,-100.22,,Separate Ways,lido
+541983718,GmUprightLadder,gm91_304,56104,200.91,46.27,-94.2,,Separate Ways,lido
+541983719,GmUprightLadder,gm91_304,56104,242.11,56.0,-73.09,,Separate Ways,lido
+543424531,GmElevatorDoor,,56300,301.09,48.22,-105.43,,Separate Ways,lido
+543424532,GmElevatorDoor,,56300,301.09,48.22,-105.43,,Separate Ways,lido
+543424533,GmElevatorDoor,,56300,301.09,48.22,-105.43,,Separate Ways,lido
+543424534,GmElevatorDoor,,56300,301.09,48.22,-105.43,,Separate Ways,lido
+541983720,GmUprightLadder,gm91_304,56851,226.93,35.0,-195.43,,Separate Ways,lido
+537593077,GmBigDoor,gm80_048,56900,183.91,28.06,-80.07,,principal,lido
+537594168,GmBigDoor,gm80_579,56900,233.14,50.38,-110.28,,principal,lido
+537595536,GmDoor,gm80_798,56900,177.63,69.16,-93.4,,principal,lido
+537594122,GmElevatorDoor,,56900,301.09,48.22,-105.43,,principal,lido
+537594123,GmElevatorDoor,,56900,301.09,48.22,-105.43,,principal,lido
+537594124,GmElevatorDoor,,56900,301.09,48.22,-105.43,,principal,lido
+537594125,GmElevatorDoor,,56900,301.09,48.22,-105.43,,principal,lido
+537595081,GmElevatorDoor,,57900,114.67,24.13,46.98,,principal,lido
+537659260,GmElevatorDoor,,57900,203.01,1.1,115.66,,principal,lido
+542244865,GmElevatorDoor,,57900,209.75,-18.8,5.79,,principal,lido
+542244868,GmElevatorDoor,,57900,69.06,12.15,-84.17,,principal,lido
+542244871,GmElevatorDoor,,57900,-25.9,41.18,-231.23,,principal,lido
+539165492,GmElevatorDoor,,59100,-219.06,40.4,-165.25,,principal,lido
+539165493,GmElevatorDoor,,59100,-219.06,40.4,-165.25,,principal,lido
+539165494,GmElevatorDoor,,59100,-219.06,40.4,-165.25,,principal,lido
+539165495,GmElevatorDoor,,59100,-219.06,40.4,-165.25,,principal,lido
+541655789,GmElevatorDoor,gm81_511,59100,-219.06,31.46,-165.25,,Separate Ways,lido
+541655790,GmElevatorDoor,gm81_511,59100,-219.06,31.46,-165.25,,Separate Ways,lido
+541655791,GmElevatorDoor,gm81_511,59100,-219.06,31.46,-165.25,,Separate Ways,lido
+541655792,GmElevatorDoor,gm81_511,59100,-219.06,31.46,-165.25,,Separate Ways,lido
+539295805,GmDoor,gm80_601,59102,-271.36,30.51,-222.88,,principal,lido
+541465414,GmDoor,gm80_601,59102,-271.36,30.51,-222.88,,Separate Ways,lido
+541655812,GmDoor,gm80_530,59850,-308.54,26.99,-209.42,,Separate Ways,lido
+539033905,GmBigDoor,gm80_572,60102,-12.12,6.63,3.88,,principal,lido
+539165552,GmBigDoor,gm80_572,60102,-12.12,6.63,3.88,,principal,lido
+539165578,GmCh1c8z0BigDoor,gm80_800,60102,-12.12,6.63,3.88,,principal,lido
+539033900,GmUprightLadder,gm91_005,60102,-22.23,0.93,16.57,,principal,lido
+539033901,GmUprightLadder,gm91_005,60102,-40.7,1.55,-2.88,,principal,lido
+539033677,GmUprightLadder,gm91_005,60103,-12.18,5.93,46.81,,principal,lido
+541460554,GmUprightLadder,gm91_005,60103,-12.18,5.93,46.81,,Separate Ways,lido
+539165221,GmBigDoor,gm80_572,60105,16.23,17.92,-4.09,,principal,lido
+541460570,GmBigDoor,gm80_572,60105,16.23,17.92,-4.09,,Separate Ways,lido
+544407795,GmUprightLadder,gm91_304,60860,14.06,6.62,213.06,,Separate Ways,lido
+544407613,GmAutoDoor,gm80_313,60872,37.77,1.32,261.64,,Separate Ways,lido
+544407614,GmAutoDoor,gm80_313,60873,80.64,0.35,259.89,,Separate Ways,lido
+544407560,GmAutoDoor,gm80_313,60874,45.08,1.33,243.48,,Separate Ways,lido
+539033920,GmDoor,,61100,20.48,14.9,-52.2,,principal,lido
+539164999,GmUprightLadder,gm91_005,61100,24.04,14.9,-56.43,,principal,lido
+539033771,GmAutoDoor,gm80_525,61104,44.72,12.13,-70.71,,principal,lido
+539033772,GmAutoDoor,gm80_525,61104,44.72,12.13,-70.71,,principal,lido
+539164858,GmBigDoor,gm80_529,61104,57.5,12.13,-62.99,,principal,lido
+539165346,GmBigDoorLock,,61104,57.5,12.13,-62.99,,principal,lido
+542572545,GmIronPipeLockDoor,gm80_768,61104,50.54,12.13,-78.31,,principal,lido
+539164838,GmUprightLadder,,61104,53.41,12.13,-75.14,,principal,lido
+539099212,GmAutoDoor,gm80_509,61201,75.94,10.5,-45.09,,principal,lido
+539099213,GmAutoDoor,gm80_509,61201,80.38,10.53,-62.99,,principal,lido
+541460660,GmAutoDoor,gm80_509,61201,75.94,10.5,-45.09,,Separate Ways,lido
+541460661,GmAutoDoor,gm80_509,61201,80.38,10.53,-62.99,,Separate Ways,lido
+544407618,GmUprightLadder,gm91_304,61201,74.25,10.69,-65.11,,Separate Ways,lido
+539165046,GmAutoDoor,gm80_525,61203,70.81,10.5,-41.71,,principal,lido
+539165047,GmAutoDoor,gm80_525,61203,70.81,10.5,-41.71,,principal,lido
+539033739,GmDoor,gm80_000,61204,114.42,14.5,-45.68,,principal,lido
+539295776,GmDoor,gm80_530,61204,113.27,14.5,-45.72,,principal,lido
+541461450,GmDoor,gm80_530,61204,113.27,14.5,-45.72,,Separate Ways,lido
+539033765,GmAutoDoor,,61301,104.32,16.51,-57.7,,principal,lido
+539033766,GmAutoDoor,,61301,104.32,16.51,-57.7,,principal,lido
+541460676,GmAutoDoor,,61301,104.32,16.51,-57.7,,Separate Ways,lido
+544407802,GmAutoDoor,,61301,104.32,16.51,-57.7,,Separate Ways,lido
+539033717,GmAutoDoor,,61302,107.06,18.51,-84.46,,principal,lido
+539033718,GmAutoDoor,,61302,107.07,18.51,-87.26,,principal,lido
+539099209,GmAutoDoor,gm80_509,61302,116.27,18.5,-68.84,,principal,lido
+544407608,GmAutoDoor,gm80_527,61302,107.17,18.51,-85.88,,Separate Ways,lido
+544407803,GmAutoDoor,gm80_527,61302,107.17,18.51,-85.88,,Separate Ways,lido
+539099210,GmAutoDoor,gm80_509,61305,92.09,18.52,-89.57,,principal,lido
+541460696,GmAutoDoor,gm80_509,61305,92.09,18.52,-89.55,,Separate Ways,lido
+539099207,GmAutoDoor,gm80_510,61400,117.5,18.49,-95.08,,principal,lido
+539099208,GmAutoDoor,gm80_509,61400,117.43,18.49,-89.24,,principal,lido
+539165297,GmAutoDoor,gm80_509,61400,108.45,18.5,-89.55,,principal,lido
+539033735,GmDoor,,61500,91.9,16.51,-55.67,,principal,lido
+539033736,GmDoor,,61500,91.96,16.51,-57.87,,principal,lido
+539164997,GmDoor,gm80_000,61500,78.8,16.51,-64.14,,principal,lido
+539295773,GmDoor,gm80_636,61500,78.78,16.53,-64.36,,principal,lido
+539295774,GmDoor,gm80_636,61500,91.85,16.52,-55.81,,principal,lido
+539295775,GmDoor,gm80_636,61500,91.85,16.52,-57.81,,principal,lido
+544407799,GmDoor,gm80_636,61500,78.78,16.53,-64.36,,Separate Ways,lido
+544407800,GmDoor,gm80_636,61500,91.85,16.52,-55.81,,Separate Ways,lido
+544407801,GmDoor,gm80_636,61500,91.85,16.52,-57.81,,Separate Ways,lido
+539033734,GmDoor,,61502,76.42,16.44,-86.52,,principal,lido
+,GmKeyHole,,61505,66.4,16.51,-81.71,,Separate Ways,lido
+544407767,GmDoor,gm80_588,61850,55.61,21.69,-71.74,,Separate Ways,lido
+544407768,GmDoorLock,gm84_529,61850,55.69,21.69,-70.69,,Separate Ways,lido
+539033888,GmAutoDoor,,61900,88.8,18.5,-87.53,,principal,lido
+539033889,GmAutoDoor,,61900,88.8,18.5,-87.53,,principal,lido
+539099211,GmAutoDoor,gm80_509,61900,89.61,10.48,-40.04,,principal,lido
+541465559,GmAutoDoor,gm80_509,61900,89.61,10.48,-40.04,,Separate Ways,lido
+544407744,GmBigDoor,gm80_541,61900,42.3,21.68,-80.83,,Separate Ways,lido
+539033845,GmDoor,gm80_590,61900,34.88,14.9,-52.83,,principal,lido
+539295769,GmDoor,gm80_601,61900,20.48,14.9,-52.21,,principal,lido
+539295770,GmDoor,gm80_620,61900,57.43,16.52,-75.58,,principal,lido
+539295771,GmDoor,gm80_620,61900,57.43,16.52,-77.58,,principal,lido
+539295772,GmDoor,gm80_530,61900,76.4,16.5,-86.69,,principal,lido
+541465555,GmDoor,gm80_530,61900,76.4,16.5,-86.69,,Separate Ways,lido
+538902630,GmDoor,,62100,18.55,16.67,-106.71,,principal,lido
+539165026,GmLeaningLadder,gm84_707,62100,27.57,12.17,-98.9,,principal,lido
+539165027,GmLeaningLadder,gm84_707,62100,50.14,12.15,-101.32,,principal,lido
+539165028,GmLeaningLadder,gm84_707,62100,57.54,12.14,-105.05,,principal,lido
+541460735,GmLeaningLadder,gm84_707,62100,50.14,12.15,-101.32,,Separate Ways,lido
+541460736,GmLeaningLadder,gm84_707,62100,57.54,12.14,-105.05,,Separate Ways,lido
+539165338,GmUprightLadder,gm91_005,62100,60.04,12.41,-121.81,,principal,lido
+539165079,GmBigDoor,gm80_529,62200,64.6,16.4,-123.68,,principal,lido
+541786141,GmBigDoorLock,,62200,64.6,16.4,-123.68,,principal,lido
+,GmMobileCraneDoor,gm80_570,62200,51.08,16.4,-112.03,,principal,lido
+538902649,GmElevatorDoor,,62201,49.39,25.72,-144.2,,principal,lido
+538902650,GmElevatorDoor,,62201,49.39,25.72,-144.2,,principal,lido
+538902651,GmElevatorDoor,,62201,49.39,25.72,-144.2,,principal,lido
+538902652,GmElevatorDoor,,62201,49.39,25.72,-144.2,,principal,lido
+544407696,GmElevatorDoor,,62201,49.39,25.72,-144.2,,Separate Ways,lido
+544407697,GmElevatorDoor,,62201,49.39,25.72,-144.2,,Separate Ways,lido
+544407698,GmElevatorDoor,,62201,49.39,25.72,-144.2,,Separate Ways,lido
+544407699,GmElevatorDoor,,62201,49.39,25.72,-144.2,,Separate Ways,lido
+539099515,GmBigDoor,gm80_541,62900,65.12,12.06,-98.64,,principal,lido
+539295802,GmDoor,gm80_620,63100,4.02,19.26,-108.25,,principal,lido
+539165478,GmAutoDoor,gm80_787,63108,-12.51,21.72,-120.94,,principal,lido
+539165479,GmAutoDoor,gm80_787,63108,-12.51,21.72,-120.93,,principal,lido
+539295800,GmDoor,gm80_601,63900,18.55,16.69,-106.71,,principal,lido
+539295801,GmDoor,gm80_530,63900,17.2,16.69,-97.26,,principal,lido
+539295803,GmDoor,gm80_530,63900,3.16,21.81,-87.65,,principal,lido
+539295804,GmDoor,gm80_530,63900,13.24,21.41,-118.15,,principal,lido
+539165260,GmDoorLock,gm84_529,63900,16.14,16.69,-97.17,,principal,lido
+538902618,GmUprightLadder,,64103,71.85,22.96,-145.21,,principal,lido
+543359437,GmUprightLadder,gm91_304,64103,71.85,22.96,-145.23,,Separate Ways,lido
+539165104,GmAutoDoorMotion,gm80_753,64900,69.25,26.85,-173.6,,principal,lido
+541465606,GmAutoDoorMotion,gm80_753,64900,69.25,26.85,-173.6,,Separate Ways,lido
+542113809,GmBigDoor,gm80_541,64900,45.46,25.72,-160.7,,principal,lido
+544407743,GmBigDoor,gm80_541,64900,45.46,25.72,-160.7,,Separate Ways,lido
+541327748,GmUprightLadder,gm91_005,65100,174.06,15.49,-162.27,,principal,lido
+541327749,GmUprightLadder,gm91_005,65100,174.05,25.49,-165.42,,principal,lido
+541328062,GmUprightLadder,gm91_005,65100,175.85,25.49,-174.71,,principal,lido
+539165298,GmUprightLadder,gm91_005,66100,187.44,33.31,-201.8,,principal,lido
+539164840,GmUprightLadder,,66101,133.65,34.16,-243.1,,principal,lido
+539295815,GmDoor,gm80_604,66102,116.7,35.93,-282.36,,principal,lido
+539164972,GmDoorLock,gm84_529,66102,117.66,35.93,-282.8,,principal,lido
+539164841,GmUprightLadder,,66102,115.55,29.92,-295.45,,principal,lido
+539164969,GmUprightLadder,gm91_005,66102,135.33,30.41,-267.21,,principal,lido
+540869640,GmUprightLadder,gm91_304,66102,115.55,29.92,-295.45,,Mercenários,lido
+540869641,GmUprightLadder,gm91_304,66102,135.33,30.41,-267.21,,Mercenários,lido
+543819075,GmUprightLadder,gm91_005,66102,135.33,30.41,-267.21,,Mercenários,lido
+543819078,GmUprightLadder,,66102,115.55,29.92,-295.45,,Mercenários,lido
+538968146,GmUprightLadder,,66103,121.33,32.11,-253.05,,principal,lido
+539164839,GmUprightLadder,,66103,118.51,31.99,-235.56,,principal,lido
+539165107,GmUprightLadder,gm91_005,66103,92.35,31.55,-242.85,,principal,lido
+539165095,GmUprightLadder,gm91_005,66105,54.63,39.2,-256.36,,principal,lido
+541786149,GmUprightLadder,gm91_005,66105,57.58,33.77,-253.99,,principal,lido
+539295816,GmDoor,gm80_617,66900,28.84,39.19,-236.97,,principal,lido
+539295817,GmDoor,gm80_617,66900,30.84,39.19,-236.97,,principal,lido
+540868911,GmBigDoor,gm80_778,67104,-73.62,58.48,-171.49,,principal,lido
+539623987,GmUprightLadder,gm91_005,67200,-3.35,45.1,-194.21,,principal,lido
+539295807,GmDoor,gm80_502,67400,-32.77,48.08,-175.86,,principal,lido
+539295808,GmDoor,gm80_502,67400,-32.77,48.08,-177.86,,principal,lido
+539295809,GmDoor,gm80_502,67400,-33.28,48.07,-168.08,,principal,lido
+539295810,GmDoor,gm80_502,67400,-35.28,48.07,-168.08,,principal,lido
+539295811,GmDoor,gm80_620,67400,-40.52,53.59,-158.06,,principal,lido
+539295812,GmDoor,gm80_620,67400,-40.51,53.59,-160.06,,principal,lido
+539295813,GmDoor,gm80_620,67501,-44.73,53.55,-175.87,,principal,lido
+539295814,GmDoor,gm80_620,67501,-44.73,53.55,-177.87,,principal,lido
+539623964,GmUprightLadder,gm91_005,67501,-42.34,50.61,-174.38,,principal,lido
+539295818,GmDoor,gm80_617,67900,-17.02,41.07,-226.34,,principal,lido
+539165306,GmDoorInAshleyHold,gm80_561,68103,-85.88,61.56,-135.99,,principal,lido
+539099695,GmFoldableLadder,gm84_702,68103,-95.7,61.5,-132.43,,principal,lido
+539099433,GmDoor,gm80_000,68202,-122.93,65.89,-183.75,,principal,lido
+539099434,GmDoor,gm80_000,68202,-119.93,65.89,-183.7,,principal,lido
+539099256,GmDoor,,68204,-175.79,65.89,-181.45,,principal,lido
+538902869,GmElevatorDoor,gm81_511,68206,-184.82,65.89,-175.65,,principal,lido
+538902870,GmElevatorDoor,gm81_511,68206,-184.82,65.89,-175.65,,principal,lido
+538902871,GmElevatorDoor,gm81_511,68206,-184.82,65.89,-175.65,,principal,lido
+538902872,GmElevatorDoor,gm81_511,68206,-184.82,65.89,-175.65,,principal,lido
+541655840,GmElevatorDoor,gm81_511,68206,-184.82,59.97,-175.65,,Separate Ways,lido
+541655841,GmElevatorDoor,gm81_511,68206,-184.82,59.97,-175.65,,Separate Ways,lido
+541655842,GmElevatorDoor,gm81_511,68206,-184.82,59.97,-175.65,,Separate Ways,lido
+541655843,GmElevatorDoor,gm81_511,68206,-184.82,59.97,-175.65,,Separate Ways,lido
+541655846,GmElevatorDoor,gm81_511,68206,-184.82,59.97,-175.65,,Separate Ways,lido
+541655847,GmElevatorDoor,gm81_511,68206,-184.82,59.97,-175.65,,Separate Ways,lido
+541655848,GmElevatorDoor,gm81_511,68206,-184.82,59.97,-175.65,,Separate Ways,lido
+541655849,GmElevatorDoor,gm81_511,68206,-184.82,59.97,-175.65,,Separate Ways,lido
+539099432,GmDoor,gm80_000,68300,-121.9,65.87,-155.25,,principal,lido
+539099436,GmDoor,gm80_000,68300,-122.42,65.85,-183.6,,principal,lido
+539099437,GmDoor,gm80_000,68300,-120.43,65.85,-183.53,,principal,lido
+539165230,GmBigDoor,gm80_561,68900,-85.88,61.56,-135.99,,principal,lido
+538968140,GmDoor,,68900,-169.94,65.89,-185.19,,principal,lido
+539295806,GmDoor,gm80_530,68900,-175.79,65.96,-181.45,,principal,lido
+539295819,GmDoor,gm80_604,68900,-119.97,62.27,-137.02,,principal,lido
+539295820,GmDoor,gm80_604,68900,-119.97,62.27,-135.02,,principal,lido
+539295821,GmDoor,gm80_601,68900,-121.9,65.87,-155.25,,principal,lido
+541465667,GmDoor,gm80_530,68900,-175.79,65.96,-181.45,,Separate Ways,lido
+541525048,GmDoor,gm80_531,68900,-122.44,65.9,-184.6,,Separate Ways,lido
+541525049,GmDoor,gm80_531,68900,-120.44,65.9,-184.6,,Separate Ways,lido
+541786486,GmDoor,gm80_531,68900,-122.42,65.87,-183.6,,principal,lido
+541786487,GmDoor,gm80_531,68900,-120.43,65.87,-183.6,,principal,lido
+539099194,GmLeaningLadder,gm84_507,68900,-128.98,62.27,-133.52,,principal,lido
+541656021,GmElevatorDoor,gm81_511,69100,-219.05,64.0,-165.24,,Separate Ways,lido
+541656022,GmElevatorDoor,gm81_511,69100,-219.05,64.0,-165.24,,Separate Ways,lido
+541656023,GmElevatorDoor,gm81_511,69100,-219.05,64.0,-165.24,,Separate Ways,lido
+541656024,GmElevatorDoor,gm81_511,69100,-219.05,64.0,-165.24,,Separate Ways,lido
+541655641,GmDoor,gm80_588,69850,-227.17,54.0,-118.79,,Separate Ways,lido
+541655957,GmPadlock,gm84_514,69850,-226.31,55.02,-118.76,,Separate Ways,lido
+541524523,GmUprightLadder,gm91_005,69850,-207.64,53.96,-106.83,,Separate Ways,lido
+541655911,GmUprightLadder,gm91_304,69850,-232.72,52.0,-139.08,,Separate Ways,lido
+539033917,GmDrawbridge,gm84_816,69900,-209.32,52.0,-188.83,,principal,lido
+539033938,GmDrawbridgeButton,gm84_907,69900,-202.67,52.0,-190.79,,principal,lido
+543555607,GmDrawbridgeButton_cp11,gm91_335,69900,-202.7,52.1,-190.7,,Separate Ways,lido
+543555608,GmDrawbridge_cp11,gm91_336,69900,-209.33,52.01,-188.83,,Separate Ways,lido
+538903097,GmElevatorDoor,gm81_511,69900,-241.54,41.4,-221.83,,Mercenários,lido
+538903098,GmElevatorDoor,gm81_511,69900,-241.54,41.4,-221.83,,Mercenários,lido
+538903099,GmElevatorDoor,gm81_511,69900,-241.54,41.4,-221.83,,Mercenários,lido
+538903100,GmElevatorDoor,gm81_511,69900,-241.54,41.4,-221.83,,Mercenários,lido
+538903102,GmElevatorDoor,gm81_511,69900,-205.65,41.4,-239.64,,Mercenários,lido
+538903103,GmElevatorDoor,gm81_511,69900,-205.65,41.4,-239.64,,Mercenários,lido
+538903104,GmElevatorDoor,gm81_511,69900,-205.65,41.4,-239.64,,Mercenários,lido
+538903105,GmElevatorDoor,gm81_511,69900,-205.65,41.4,-239.64,,Mercenários,lido
+538903107,GmElevatorDoor,gm81_511,69900,-191.07,39.99,-171.2,,Mercenários,lido
+538903108,GmElevatorDoor,gm81_511,69900,-191.07,39.99,-171.2,,Mercenários,lido
+538903109,GmElevatorDoor,gm81_511,69900,-191.07,39.99,-171.2,,Mercenários,lido
+538903110,GmElevatorDoor,gm81_511,69900,-191.07,39.99,-171.2,,Mercenários,lido
+538903112,GmElevatorDoor,gm81_511,69900,-228.49,39.99,-177.81,,Mercenários,lido
+538903113,GmElevatorDoor,gm81_511,69900,-228.49,39.99,-177.81,,Mercenários,lido
+538903114,GmElevatorDoor,gm81_511,69900,-228.49,39.99,-177.81,,Mercenários,lido
+538903115,GmElevatorDoor,gm81_511,69900,-228.49,39.99,-177.81,,Mercenários,lido
+539099677,GmElevatorDoor,gm81_511,69900,-219.05,64.0,-165.24,,principal,lido
+539099678,GmElevatorDoor,gm81_511,69900,-219.05,64.0,-165.24,,principal,lido
+539099679,GmElevatorDoor,gm81_511,69900,-219.05,64.0,-165.24,,principal,lido
+539099680,GmElevatorDoor,gm81_511,69900,-219.05,64.0,-165.24,,principal,lido
+541461302,GmElevatorDoor,gm81_511,69900,-219.05,64.0,-165.24,,Separate Ways,lido
+541461303,GmElevatorDoor,gm81_511,69900,-219.05,64.0,-165.24,,Separate Ways,lido
+541461304,GmElevatorDoor,gm81_511,69900,-219.05,64.0,-165.24,,Separate Ways,lido
+541461305,GmElevatorDoor,gm81_511,69900,-219.05,64.0,-165.24,,Separate Ways,lido
+540868982,GmUprightLadder,gm91_005,69900,-219.05,52.0,-181.61,,principal,lido
+540868983,GmUprightLadder,gm91_005,69900,-200.03,52.0,-175.58,,principal,lido
+540868984,GmUprightLadder,gm91_005,69900,-235.2,54.0,-214.7,,principal,lido

@@ -78,6 +78,14 @@ def raiz_do_modbridge():
     return pasta
 
 
+def leitores():
+    """Onde estão os leitores de cada motor (tools/leitores, do ModBridge). O vizinho serve mesmo sem estar ligado: eles só leem o jogo, e não entram no mod."""
+    for pasta in (os.environ.get("MODBRIDGE_LEITORES"), VIZINHO / "tools" / "leitores", raiz_do_modbridge() / "tools" / "leitores"):
+        if pasta and Path(pasta).is_dir():
+            return str(pasta)
+    raise SystemExit("atualize o ModBridge ao lado deste repositório: falta tools/leitores")
+
+
 def conferir_com_o_modbridge(*argumentos):
     """Chama o ModBridge.Conector: o mesmo código que o programa usa ao baixar."""
     rodar("dotnet", "run", "--project", raiz_do_modbridge() / "host/tools/ModBridge.Conector", "-c", "Release", "-v", "q", "--", *argumentos)
