@@ -241,6 +241,11 @@ pub fn beside(place: Option<[f32; 3]>, friends: &Friends) -> Option<Stay> {
     place.and_then(|at| Some((of(at, friends)?, at)))
 }
 
+/// A mesma área para quem joga: a casa 40201 fica dentro da 40200.
+pub fn same(a: i32, b: i32) -> bool {
+    a / 100 == b / 100
+}
+
 /// A área do amigo que está mais perto deste lugar.
 pub fn of(place: [f32; 3], friends: &Friends) -> Option<i32> {
     let near = (friends.iter()).filter_map(|(at, area)| Some((far(*at, place), (*area)?)));

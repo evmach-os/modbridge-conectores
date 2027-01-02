@@ -298,6 +298,8 @@ pub struct Remake {
     pub hosts: bool,
     /// O lugar que a sala espera carregar.
     pub wanted: Option<[f32; 3]>,
+    /// O da cena a que um amigo a chama.
+    pub drawn: Option<[f32; 3]>,
     /// Onde está o amigo que quem caiu assiste: o mundo em volta dele carrega como se a pessoa estivesse lá.
     pub beside: Option<[f32; 3]>,
 }
@@ -387,6 +389,7 @@ impl Remake {
             friends: Vec::new(),
             hosts: false,
             wanted: None,
+            drawn: None,
             beside: None,
         })
     }
@@ -522,7 +525,7 @@ impl Remake {
             Goal::Load(to, _) => Some(to),
             _ => None,
         });
-        let area = asked.or(self.wanted);
+        let area = asked.or(self.wanted).or(self.drawn);
         let area = area.and_then(|to| coop::area::of(to, &self.friends));
         let mut all: Vec<_> = area.into_iter().collect();
         let (mut own, mut beside) = (None, None);
