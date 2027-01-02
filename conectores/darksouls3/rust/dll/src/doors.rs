@@ -135,6 +135,26 @@ pub fn place_of<M: Memory>(m: &M, maps: u64, entity: u32) -> Option<[f32; 3]> {
     parts.flatten().find_map(here)
 }
 
+/// Para quem testa: as peças com número até `far` metros daqui, com o nome, o número e o lugar.
+#[cfg(debug_assertions)]
+pub fn parts_near<M: Memory>(m: &M, maps: u64, here: [f32; 3], far: f32) -> Vec<String> {
+    let told = |part: u64| {
+        let block = m.block(part, PART_ENTITY + 8)?;
+        let entity = m.u32(u64_at(&block, PART_ENTITY)?)?;
+        let at = |i: usize| f32_at(&block, PART_POSITION + i * 4);
+        let to = [at(0)?, at(1)?, at(2)?];
+        let turned = f32_at(&block, PART_POSITION + 16)?;
+        let near = entity != u32::MAX && entity != 0 && crate::world::distance(here, to) < far;
+        near.then_some(())?;
+        let name = text(m, u64_at(&block, 0)?)?;
+        Some(format!("{name} {entity} {to:.2?} giro {turned:.0}"))
+    };
+    let parts = files(m, maps)
+        .into_iter()
+        .filter_map(|file| table(m, file, PARTS));
+    parts.flatten().filter_map(told).collect()
+}
+
 /// As portas que já vimos; os mapas entram e saem da memória.
 #[derive(Default)]
 pub struct Doors {

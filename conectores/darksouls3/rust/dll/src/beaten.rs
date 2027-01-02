@@ -328,11 +328,44 @@ fn due<M: Memory>(m: &M, script: u64, number: u32, line: u64, given: u64) -> boo
     })
 }
 
+/// Para quem testa: os arquivos de roteiros vistos até agora.
+#[cfg(debug_assertions)]
+static FILES: Mutex<Vec<u64>> = Mutex::new(Vec::new());
+
+/// Para quem testa: os objetos que os mapas registram como escada.
+#[cfg(debug_assertions)]
+pub fn ladders<M: Memory>(m: &M) -> Vec<u32> {
+    const LADDER: (u32, u32) = (2009, 0);
+    let files = FILES.lock().unwrap_or_else(PoisonError::into_inner).clone();
+    let of = |file: u64| {
+        let count = m.u64(file + FILE_STEPS - 8)?.min(200_000);
+        let at = file + m.u64(file + FILE_STEPS)?;
+        let values = file + m.u64(file + FILE_VALUES)?;
+        let all = m.block(at, (count * STEP) as usize)?;
+        let all = all.as_chunks::<{ STEP as usize }>().0.iter();
+        let ladders = all.filter(|s| u32_at(*s, 0).zip(u32_at(*s, 4)) == Some(LADDER));
+        // Onde começa a escada é o terceiro valor.
+        let entity =
+            |s: &[u8; STEP as usize]| m.u32(values + u64::from(u32_at(s, STEP_VALUES)?) + 8);
+        Some(ladders.filter_map(entity).collect::<Vec<_>>())
+    };
+    files.into_iter().filter_map(of).flatten().collect()
+}
+
 /// Antes de o jogo avaliar um roteiro.
 ///
 /// # Safety
 /// Só na avaliação de roteiros do jogo, com o roteiro que ele passou.
 pub unsafe fn before(script: usize, number: u32) {
+    #[cfg(debug_assertions)]
+    if let Some(file) =
+        (ProcessMemory.ptr(script as u64 + HOLDER)).and_then(|h| ProcessMemory.ptr(h + HOLDER_FILE))
+    {
+        let mut all = FILES.lock().unwrap_or_else(PoisonError::into_inner);
+        if !all.contains(&file) {
+            all.push(file);
+        }
+    }
     if !ANY.load(Acquire) {
         return;
     }

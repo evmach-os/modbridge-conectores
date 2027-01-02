@@ -166,6 +166,12 @@ fn softened(last: Option<(Vec3, Instant)>, to: Vec3, now: Instant) -> Vec3 {
     from + (to - from) * (1.0 - (-passed / SOFT).exp())
 }
 
+/// Para que lado do chão uma câmera do jogo aponta, pelo lado direito dela. A frente não serve: em lugar apertado o jogo a põe olhando reto
+/// para baixo, e aí ela não aponta para lado nenhum.
+fn ahead_of([x, _, z]: [f32; 3]) -> [f32; 3] {
+    [-z, 0.0, x]
+}
+
 /// A câmera nos olhos de quem está em `feet`, com a cabeça em `neck` (nos nossos eixos, a partir dos pés) e a vista do jogo virada para `ahead`. `near` e `far` são os do jogo.
 fn placed(
     feet: [f32; 3],
@@ -232,8 +238,8 @@ pub fn camera(m: &ProcessMemory, usual: u64) -> Option<Camera> {
         };
         let block = m.block(usual, scene::CAMERA_SIZE)?;
         let at = |i: usize| f32_at(&block, i);
-        let ahead = scene::CAMERA_AXES + 32;
-        let ahead = [at(ahead)?, at(ahead + 4)?, at(ahead + 8)?];
+        let side = scene::CAMERA_AXES;
+        let ahead = ahead_of([at(side)?, at(side + 4)?, at(side + 8)?]);
         let planes = [at(scene::CAMERA_LENS + 8)?, at(scene::CAMERA_LENS + 12)?];
         let made = Made { head, aside, lens };
         let (axes, lens) = placed(body.position, neck, ahead, made, planes)?;
@@ -486,8 +492,18 @@ mod tests {
         assert!(toward([0.1, -0.99, 0.0, 0.0]).is_none());
     }
 
+    /// Visto numa torre da Muralha Alta: a câmera do jogo olhava reto para baixo, e a pessoa caía na tela plana.
     #[test]
-    fn a_camera_looking_straight_down_has_no_heading() {
+    fn a_game_camera_looking_straight_down_still_has_a_side() {
+        for yaw in [0.0f32, 1.8, -2.5] {
+            let ahead = ahead_of([yaw.cos(), 0.0, -yaw.sin()]);
+            let want = [yaw.sin(), 0.0, yaw.cos()];
+            assert!(ahead.iter().zip(want).all(|(a, b)| (a - b).abs() < 1e-6));
+        }
+    }
+
+    #[test]
+    fn a_camera_without_a_side_is_refused() {
         let made = Made {
             head: Pose::IDENTITY,
             aside: 0.0,

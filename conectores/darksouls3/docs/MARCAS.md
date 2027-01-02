@@ -462,6 +462,10 @@ Provado no jogo em 29/12/2026, pelo caminho da sala: beber estus (50110, 50111, 
 degrau a degrau (28012, 28011, 28022, 28021) e sair em pé; o amigo que apara atordoa o inimigo daqui na hora (8500), e a pessoa que apara manda o aviso
 uma vez. Escorregar na escada foi ouvido, mas não repetido até o fim. Os outros itens usam a mesma regra e não foram vistos um a um.
 
+As escadas de cada mapa são registradas pelo roteiro dele: instrução (2009, 0), com o número da peça no terceiro valor.
+
+Em lugar apertado, a câmera do jogo olha reto para baixo (-90°) e a frente dela não aponta para lado nenhum. Em VR, a direção da vista sai do lado direito dela.
+
 ## O inimigo que vira outro
 
 Os roteiros comuns `20005415` e `20005417` (Muralha Alta, Castelo de Lothric e Cemitério das Cinzas) escondem o monstro, esperam a pessoa chegar perto e a
