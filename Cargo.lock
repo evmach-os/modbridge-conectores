@@ -793,7 +793,7 @@ checksum = "47e1ffaa40ddd1f3ed91f717a33c8c0ee23fff369e3aa8772b9605cc1d22f4c3"
 [[package]]
 name = "mb-adapter-mock"
 version = "0.0.0"
-source = "git+https://github.com/evmach-os/modbridge?rev=02fc07aed74c5d51d9d8de064339c7afeb517139#02fc07aed74c5d51d9d8de064339c7afeb517139"
+source = "git+https://github.com/evmach-os/modbridge?rev=a6e691e4108f3525f1ca06da221259f1df525cd0#a6e691e4108f3525f1ca06da221259f1df525cd0"
 dependencies = [
  "async-trait",
  "mb-core",
@@ -810,7 +810,7 @@ dependencies = [
 [[package]]
 name = "mb-adapter-vrchat"
 version = "0.0.0"
-source = "git+https://github.com/evmach-os/modbridge?rev=02fc07aed74c5d51d9d8de064339c7afeb517139#02fc07aed74c5d51d9d8de064339c7afeb517139"
+source = "git+https://github.com/evmach-os/modbridge?rev=a6e691e4108f3525f1ca06da221259f1df525cd0#a6e691e4108f3525f1ca06da221259f1df525cd0"
 dependencies = [
  "async-trait",
  "mb-core",
@@ -828,7 +828,7 @@ dependencies = [
 [[package]]
 name = "mb-coop"
 version = "0.0.0"
-source = "git+https://github.com/evmach-os/modbridge?rev=02fc07aed74c5d51d9d8de064339c7afeb517139#02fc07aed74c5d51d9d8de064339c7afeb517139"
+source = "git+https://github.com/evmach-os/modbridge?rev=a6e691e4108f3525f1ca06da221259f1df525cd0#a6e691e4108f3525f1ca06da221259f1df525cd0"
 dependencies = [
  "mb-coop-pose",
  "mb-shim",
@@ -839,12 +839,12 @@ dependencies = [
 [[package]]
 name = "mb-coop-pose"
 version = "0.0.0"
-source = "git+https://github.com/evmach-os/modbridge?rev=02fc07aed74c5d51d9d8de064339c7afeb517139#02fc07aed74c5d51d9d8de064339c7afeb517139"
+source = "git+https://github.com/evmach-os/modbridge?rev=a6e691e4108f3525f1ca06da221259f1df525cd0#a6e691e4108f3525f1ca06da221259f1df525cd0"
 
 [[package]]
 name = "mb-core"
 version = "0.0.0"
-source = "git+https://github.com/evmach-os/modbridge?rev=02fc07aed74c5d51d9d8de064339c7afeb517139#02fc07aed74c5d51d9d8de064339c7afeb517139"
+source = "git+https://github.com/evmach-os/modbridge?rev=a6e691e4108f3525f1ca06da221259f1df525cd0#a6e691e4108f3525f1ca06da221259f1df525cd0"
 dependencies = [
  "async-trait",
  "mb-proto",
@@ -1003,7 +1003,7 @@ dependencies = [
 [[package]]
 name = "mb-d3d11"
 version = "0.0.0"
-source = "git+https://github.com/evmach-os/modbridge?rev=02fc07aed74c5d51d9d8de064339c7afeb517139#02fc07aed74c5d51d9d8de064339c7afeb517139"
+source = "git+https://github.com/evmach-os/modbridge?rev=a6e691e4108f3525f1ca06da221259f1df525cd0#a6e691e4108f3525f1ca06da221259f1df525cd0"
 dependencies = [
  "mb-dlss",
  "mb-latency",
@@ -1044,12 +1044,12 @@ dependencies = [
 [[package]]
 name = "mb-detail"
 version = "0.0.0"
-source = "git+https://github.com/evmach-os/modbridge?rev=02fc07aed74c5d51d9d8de064339c7afeb517139#02fc07aed74c5d51d9d8de064339c7afeb517139"
+source = "git+https://github.com/evmach-os/modbridge?rev=a6e691e4108f3525f1ca06da221259f1df525cd0#a6e691e4108f3525f1ca06da221259f1df525cd0"
 
 [[package]]
 name = "mb-dlss"
 version = "0.0.0"
-source = "git+https://github.com/evmach-os/modbridge?rev=02fc07aed74c5d51d9d8de064339c7afeb517139#02fc07aed74c5d51d9d8de064339c7afeb517139"
+source = "git+https://github.com/evmach-os/modbridge?rev=a6e691e4108f3525f1ca06da221259f1df525cd0#a6e691e4108f3525f1ca06da221259f1df525cd0"
 dependencies = [
  "mb-loader",
  "windows",
@@ -1059,7 +1059,7 @@ dependencies = [
 [[package]]
 name = "mb-framegen"
 version = "0.0.0"
-source = "git+https://github.com/evmach-os/modbridge?rev=02fc07aed74c5d51d9d8de064339c7afeb517139#02fc07aed74c5d51d9d8de064339c7afeb517139"
+source = "git+https://github.com/evmach-os/modbridge?rev=a6e691e4108f3525f1ca06da221259f1df525cd0#a6e691e4108f3525f1ca06da221259f1df525cd0"
 dependencies = [
  "mb-dlss",
  "mb-loader",
@@ -1070,7 +1070,7 @@ dependencies = [
 [[package]]
 name = "mb-fsr2"
 version = "0.0.0"
-source = "git+https://github.com/evmach-os/modbridge?rev=02fc07aed74c5d51d9d8de064339c7afeb517139#02fc07aed74c5d51d9d8de064339c7afeb517139"
+source = "git+https://github.com/evmach-os/modbridge?rev=a6e691e4108f3525f1ca06da221259f1df525cd0#a6e691e4108f3525f1ca06da221259f1df525cd0"
 dependencies = [
  "mb-detail",
  "mb-dlss",
@@ -1081,7 +1081,7 @@ dependencies = [
 [[package]]
 name = "mb-gamelink"
 version = "0.0.0"
-source = "git+https://github.com/evmach-os/modbridge?rev=02fc07aed74c5d51d9d8de064339c7afeb517139#02fc07aed74c5d51d9d8de064339c7afeb517139"
+source = "git+https://github.com/evmach-os/modbridge?rev=a6e691e4108f3525f1ca06da221259f1df525cd0#a6e691e4108f3525f1ca06da221259f1df525cd0"
 dependencies = [
  "bytes",
  "futures",
@@ -1096,12 +1096,12 @@ dependencies = [
 [[package]]
 name = "mb-gesture"
 version = "0.0.0"
-source = "git+https://github.com/evmach-os/modbridge?rev=02fc07aed74c5d51d9d8de064339c7afeb517139#02fc07aed74c5d51d9d8de064339c7afeb517139"
+source = "git+https://github.com/evmach-os/modbridge?rev=a6e691e4108f3525f1ca06da221259f1df525cd0#a6e691e4108f3525f1ca06da221259f1df525cd0"
 
 [[package]]
 name = "mb-latency"
 version = "0.0.0"
-source = "git+https://github.com/evmach-os/modbridge?rev=02fc07aed74c5d51d9d8de064339c7afeb517139#02fc07aed74c5d51d9d8de064339c7afeb517139"
+source = "git+https://github.com/evmach-os/modbridge?rev=a6e691e4108f3525f1ca06da221259f1df525cd0#a6e691e4108f3525f1ca06da221259f1df525cd0"
 dependencies = [
  "windows",
 ]
@@ -1109,7 +1109,7 @@ dependencies = [
 [[package]]
 name = "mb-loader"
 version = "0.0.0"
-source = "git+https://github.com/evmach-os/modbridge?rev=02fc07aed74c5d51d9d8de064339c7afeb517139#02fc07aed74c5d51d9d8de064339c7afeb517139"
+source = "git+https://github.com/evmach-os/modbridge?rev=a6e691e4108f3525f1ca06da221259f1df525cd0#a6e691e4108f3525f1ca06da221259f1df525cd0"
 dependencies = [
  "iced-x86",
  "mb-detail",
@@ -1119,12 +1119,12 @@ dependencies = [
 [[package]]
 name = "mb-measure"
 version = "0.0.0"
-source = "git+https://github.com/evmach-os/modbridge?rev=02fc07aed74c5d51d9d8de064339c7afeb517139#02fc07aed74c5d51d9d8de064339c7afeb517139"
+source = "git+https://github.com/evmach-os/modbridge?rev=a6e691e4108f3525f1ca06da221259f1df525cd0#a6e691e4108f3525f1ca06da221259f1df525cd0"
 
 [[package]]
 name = "mb-media"
 version = "0.0.0"
-source = "git+https://github.com/evmach-os/modbridge?rev=02fc07aed74c5d51d9d8de064339c7afeb517139#02fc07aed74c5d51d9d8de064339c7afeb517139"
+source = "git+https://github.com/evmach-os/modbridge?rev=a6e691e4108f3525f1ca06da221259f1df525cd0#a6e691e4108f3525f1ca06da221259f1df525cd0"
 dependencies = [
  "mb-proto",
  "parking_lot",
@@ -1141,7 +1141,7 @@ dependencies = [
 [[package]]
 name = "mb-menu"
 version = "0.0.0"
-source = "git+https://github.com/evmach-os/modbridge?rev=02fc07aed74c5d51d9d8de064339c7afeb517139#02fc07aed74c5d51d9d8de064339c7afeb517139"
+source = "git+https://github.com/evmach-os/modbridge?rev=a6e691e4108f3525f1ca06da221259f1df525cd0#a6e691e4108f3525f1ca06da221259f1df525cd0"
 dependencies = [
  "mb-loader",
  "mb-shim",
@@ -1153,7 +1153,7 @@ dependencies = [
 [[package]]
 name = "mb-peer"
 version = "0.0.0"
-source = "git+https://github.com/evmach-os/modbridge?rev=02fc07aed74c5d51d9d8de064339c7afeb517139#02fc07aed74c5d51d9d8de064339c7afeb517139"
+source = "git+https://github.com/evmach-os/modbridge?rev=a6e691e4108f3525f1ca06da221259f1df525cd0#a6e691e4108f3525f1ca06da221259f1df525cd0"
 dependencies = [
  "if-addrs",
  "mb-coop-pose",
@@ -1173,7 +1173,7 @@ dependencies = [
 [[package]]
 name = "mb-proto"
 version = "0.0.0"
-source = "git+https://github.com/evmach-os/modbridge?rev=02fc07aed74c5d51d9d8de064339c7afeb517139#02fc07aed74c5d51d9d8de064339c7afeb517139"
+source = "git+https://github.com/evmach-os/modbridge?rev=a6e691e4108f3525f1ca06da221259f1df525cd0#a6e691e4108f3525f1ca06da221259f1df525cd0"
 dependencies = [
  "prost",
  "prost-build",
@@ -1186,7 +1186,7 @@ dependencies = [
 [[package]]
 name = "mb-re-types"
 version = "0.0.0"
-source = "git+https://github.com/evmach-os/modbridge?rev=02fc07aed74c5d51d9d8de064339c7afeb517139#02fc07aed74c5d51d9d8de064339c7afeb517139"
+source = "git+https://github.com/evmach-os/modbridge?rev=a6e691e4108f3525f1ca06da221259f1df525cd0#a6e691e4108f3525f1ca06da221259f1df525cd0"
 dependencies = [
  "mb-loader",
  "windows-sys 0.101.0",
@@ -1215,7 +1215,7 @@ dependencies = [
 [[package]]
 name = "mb-server"
 version = "0.0.0"
-source = "git+https://github.com/evmach-os/modbridge?rev=02fc07aed74c5d51d9d8de064339c7afeb517139#02fc07aed74c5d51d9d8de064339c7afeb517139"
+source = "git+https://github.com/evmach-os/modbridge?rev=a6e691e4108f3525f1ca06da221259f1df525cd0#a6e691e4108f3525f1ca06da221259f1df525cd0"
 dependencies = [
  "mb-core",
  "mb-media",
@@ -1231,7 +1231,7 @@ dependencies = [
 [[package]]
 name = "mb-shim"
 version = "0.0.0"
-source = "git+https://github.com/evmach-os/modbridge?rev=02fc07aed74c5d51d9d8de064339c7afeb517139#02fc07aed74c5d51d9d8de064339c7afeb517139"
+source = "git+https://github.com/evmach-os/modbridge?rev=a6e691e4108f3525f1ca06da221259f1df525cd0#a6e691e4108f3525f1ca06da221259f1df525cd0"
 dependencies = [
  "mb-detail",
  "mb-gesture",
@@ -1252,7 +1252,7 @@ dependencies = [
 [[package]]
 name = "mb-steam"
 version = "0.0.0"
-source = "git+https://github.com/evmach-os/modbridge?rev=02fc07aed74c5d51d9d8de064339c7afeb517139#02fc07aed74c5d51d9d8de064339c7afeb517139"
+source = "git+https://github.com/evmach-os/modbridge?rev=a6e691e4108f3525f1ca06da221259f1df525cd0#a6e691e4108f3525f1ca06da221259f1df525cd0"
 dependencies = [
  "mb-loader",
  "mb-shim",
@@ -1262,12 +1262,12 @@ dependencies = [
 [[package]]
 name = "mb-third-person"
 version = "0.0.0"
-source = "git+https://github.com/evmach-os/modbridge?rev=02fc07aed74c5d51d9d8de064339c7afeb517139#02fc07aed74c5d51d9d8de064339c7afeb517139"
+source = "git+https://github.com/evmach-os/modbridge?rev=a6e691e4108f3525f1ca06da221259f1df525cd0#a6e691e4108f3525f1ca06da221259f1df525cd0"
 
 [[package]]
 name = "mb-vr"
 version = "0.0.0"
-source = "git+https://github.com/evmach-os/modbridge?rev=02fc07aed74c5d51d9d8de064339c7afeb517139#02fc07aed74c5d51d9d8de064339c7afeb517139"
+source = "git+https://github.com/evmach-os/modbridge?rev=a6e691e4108f3525f1ca06da221259f1df525cd0#a6e691e4108f3525f1ca06da221259f1df525cd0"
 dependencies = [
  "cc",
  "openxr",
@@ -1280,7 +1280,7 @@ dependencies = [
 [[package]]
 name = "mb-vr-api"
 version = "0.0.0"
-source = "git+https://github.com/evmach-os/modbridge?rev=02fc07aed74c5d51d9d8de064339c7afeb517139#02fc07aed74c5d51d9d8de064339c7afeb517139"
+source = "git+https://github.com/evmach-os/modbridge?rev=a6e691e4108f3525f1ca06da221259f1df525cd0#a6e691e4108f3525f1ca06da221259f1df525cd0"
 dependencies = [
  "mb-shim",
  "mb-vr",
@@ -1290,7 +1290,7 @@ dependencies = [
 [[package]]
 name = "mb-vr-d3d12"
 version = "0.0.0"
-source = "git+https://github.com/evmach-os/modbridge?rev=02fc07aed74c5d51d9d8de064339c7afeb517139#02fc07aed74c5d51d9d8de064339c7afeb517139"
+source = "git+https://github.com/evmach-os/modbridge?rev=a6e691e4108f3525f1ca06da221259f1df525cd0#a6e691e4108f3525f1ca06da221259f1df525cd0"
 dependencies = [
  "mb-detail",
  "mb-dlss",
@@ -1309,7 +1309,7 @@ dependencies = [
 [[package]]
 name = "mb-vr-hands"
 version = "0.0.0"
-source = "git+https://github.com/evmach-os/modbridge?rev=02fc07aed74c5d51d9d8de064339c7afeb517139#02fc07aed74c5d51d9d8de064339c7afeb517139"
+source = "git+https://github.com/evmach-os/modbridge?rev=a6e691e4108f3525f1ca06da221259f1df525cd0#a6e691e4108f3525f1ca06da221259f1df525cd0"
 dependencies = [
  "mb-coop-pose",
  "mb-gesture",
@@ -1322,7 +1322,7 @@ dependencies = [
 [[package]]
 name = "mb-vr-rules"
 version = "0.0.0"
-source = "git+https://github.com/evmach-os/modbridge?rev=02fc07aed74c5d51d9d8de064339c7afeb517139#02fc07aed74c5d51d9d8de064339c7afeb517139"
+source = "git+https://github.com/evmach-os/modbridge?rev=a6e691e4108f3525f1ca06da221259f1df525cd0#a6e691e4108f3525f1ca06da221259f1df525cd0"
 dependencies = [
  "mb-gesture",
 ]
@@ -1330,7 +1330,7 @@ dependencies = [
 [[package]]
 name = "mb-xess"
 version = "0.0.0"
-source = "git+https://github.com/evmach-os/modbridge?rev=02fc07aed74c5d51d9d8de064339c7afeb517139#02fc07aed74c5d51d9d8de064339c7afeb517139"
+source = "git+https://github.com/evmach-os/modbridge?rev=a6e691e4108f3525f1ca06da221259f1df525cd0#a6e691e4108f3525f1ca06da221259f1df525cd0"
 dependencies = [
  "windows",
 ]
@@ -1403,7 +1403,7 @@ dependencies = [
 [[package]]
 name = "modbridge-bridge-app"
 version = "0.0.0"
-source = "git+https://github.com/evmach-os/modbridge?rev=02fc07aed74c5d51d9d8de064339c7afeb517139#02fc07aed74c5d51d9d8de064339c7afeb517139"
+source = "git+https://github.com/evmach-os/modbridge?rev=a6e691e4108f3525f1ca06da221259f1df525cd0#a6e691e4108f3525f1ca06da221259f1df525cd0"
 dependencies = [
  "anyhow",
  "clap",

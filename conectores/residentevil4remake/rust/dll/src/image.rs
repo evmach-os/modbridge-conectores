@@ -27,6 +27,7 @@ use mb_vr_d3d12::pace::PACE;
 use mb_vr_d3d12::stereo::{Depth, Shot};
 
 use crate::camera;
+use crate::size::{Screen, Theirs, kept};
 use scene::Camera;
 
 /// O começo do quadro, antes de o jogo ler os comandos.
@@ -80,6 +81,7 @@ static LOG: OnceLock<FileLog> = OnceLock::new();
 static STATE: Mutex<State> = Mutex::new(State {
     theirs: None,
     method: None,
+    screen: Theirs::new(),
     asked: None,
     latency: None,
     hearing: Hearing {
@@ -192,6 +194,7 @@ struct Game {
     engine: Engine,
     functions: [(Get, Set); 3],
     method: Method,
+    screen: Screen,
 }
 
 type GetConfig = extern "system-unwind" fn(Object) -> Object;
@@ -232,22 +235,10 @@ impl Method {
         if config.is_null() {
             return;
         }
-        if let Some(new) = method_for(needed, (self.read)(context, config), theirs) {
+        if let Some(new) = kept(needed, NORMAL, (self.read)(context, config), theirs) {
             (self.write)(context, config, new);
         }
     }
-}
-
-/// O que gravar no motor, se algo muda.
-fn method_for(needed: bool, now: u32, theirs: &mut Option<u32>) -> Option<u32> {
-    if !needed {
-        return theirs.take().filter(|t| *t != now);
-    }
-    // Também quando a pessoa mexe no menu com o nosso ligado: é para isto que vai voltar.
-    (now != NORMAL).then(|| {
-        *theirs = Some(now);
-        NORMAL
-    })
 }
 
 type Values = [u32; 3];
@@ -274,6 +265,7 @@ impl Game {
         Ok(Self {
             engine,
             method: Method::find(types)?,
+            screen: Screen::find(types)?,
             functions: [
                 find("getUpscalingAlgorithm", "setUpscalingAlgorithm", ALGORITHM)?,
                 find(
@@ -366,6 +358,8 @@ struct State {
     theirs: Option<Values>,
     /// Ver [`Method::keep`].
     method: Option<u32>,
+    /// Ver [`Screen::step`].
+    screen: Theirs,
     /// O que pedimos por último.
     asked: Option<Values>,
     latency: Option<Latency>,
@@ -445,6 +439,7 @@ fn frame() {
     service::sharpen(wish.sharpness);
     let needed = wish.mode.is_some() || wish.ours || wish.frames;
     game.method.keep(context, needed, &mut state.method);
+    game.screen.step(context, &mut state.screen);
     let now = game.read(context);
     RUNNING.store(
         u32::from_le_bytes([now[0] as u8, now[1] as u8, now[ENABLED] as u8, 1]),
@@ -720,21 +715,6 @@ mod tests {
             ..ours
         };
         assert_eq!(values(quality, on), Some([FSR2, 1, 1]));
-    }
-
-    #[test]
-    fn the_game_draws_in_normal_mode_only_while_ours_is_on() {
-        let mut theirs = None;
-        assert_eq!(method_for(false, 2, &mut theirs), None);
-        assert_eq!(method_for(true, 2, &mut theirs), Some(NORMAL));
-        assert_eq!(method_for(true, NORMAL, &mut theirs), None);
-        // A pessoa escolheu outro no menu.
-        assert_eq!(method_for(true, 1, &mut theirs), Some(NORMAL));
-        assert_eq!(method_for(false, NORMAL, &mut theirs), Some(1));
-        assert_eq!(method_for(false, 1, &mut theirs), None);
-        // Já era normal: não há o que devolver.
-        assert_eq!(method_for(true, NORMAL, &mut theirs), None);
-        assert_eq!(method_for(false, NORMAL, &mut theirs), None);
     }
 
     #[test]
