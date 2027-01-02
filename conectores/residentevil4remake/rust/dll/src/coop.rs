@@ -158,6 +158,14 @@ pub fn without(part: &str) -> bool {
     has_beside(&format!("sem-{part}.txt"))
 }
 
+/// Só para as provas: `do-amigo.txt` faz os arremessos tratarem todo inimigo como movido por outro jogo.
+fn theirs() -> bool {
+    #[cfg(debug_assertions)]
+    return has_beside("do-amigo.txt");
+    #[cfg(not(debug_assertions))]
+    false
+}
+
 /// Só para as provas: há um arquivo com este nome ao lado do de `MODBRIDGE_PERGUNTA`? Quem olha a pasta é outra thread: perguntar ao disco
 /// dentro do quadro já o parou por 29 ms.
 #[cfg(debug_assertions)]
@@ -964,11 +972,11 @@ impl Friends {
         });
         laps::lap("inimigos");
         if let Ok(shells) = &tools.shells {
-            shells.step(c, &all, |id| self.foes.follows(id));
+            shells.step(c, &all, |id| self.foes.follows(id) || theirs());
         }
         // Depois dos arremessos: a cópia é pedida antes de a arma sair da mão.
         if let Ok(arms) = &tools.arms {
-            (self.arms).step(game, arms, &all, |id| self.foes.follows(id));
+            (self.arms).step(game, arms, &all, |id| self.foes.follows(id) || theirs());
         }
         laps::lap("arremessos");
         let opened: Vec<_> = (self.all.values().filter(|b| !b.is_down()))

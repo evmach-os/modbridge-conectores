@@ -13,7 +13,7 @@ use mb_coop::{Throw, Toss};
 use mb_loader::memory::{Memory, ProcessMemory};
 use mb_re_types::db::{Db, Type};
 use mb_re_types::engine::Object;
-use mb_re_types::list::array;
+use mb_re_types::list::{array, targets};
 use mb_re_types::object::{Family, Four, Slot, function, keep, let_go, record_of, some};
 use mb_re_types::virtuals;
 use mb_re_types::words::Words;
@@ -49,6 +49,9 @@ const LIT: [(&str, &str); 2] = [
 ];
 /// O gerador de granadas sem o que a mão de quem joga aqui muda nele: as funções dele servem aos [`MAKERS`] da pessoa.
 const PLAIN: &str = "chainsaw.GrenadeShellGenerator";
+
+/// O componente da arma. A granada lê o número dele sem conferir se ele existe: sem um inteiro, a cópia não é pedida.
+const ARMS: &str = "chainsaw.Arms";
 
 /// Os geradores que sabemos usar para uma cópia, e se a casca precisa do que o próprio gerador prepara (`getGenerateInfo`): nos da pessoa
 /// ele pergunta pela arma na mão dela, e a casca passa sem isso. O número de cada um vai pela rede: só se acrescenta no fim.
@@ -143,6 +146,19 @@ struct Asked {
     which: usize,
     /// O dono e o que a casca leva: voltam ao que eram assim que a cópia nasce.
     before: [Option<usize>; 2],
+    /// O objeto da arma, com um dono a mais: só nos da pessoa.
+    weapon: Option<usize>,
+    /// A cabeça de quem a jogou.
+    head: usize,
+}
+
+/// De quem é uma casca que começa.
+enum Born {
+    Ours,
+    /// A cópia que se pediu: já é seguida.
+    Copy(Asked),
+    /// A cópia que se pediu, mas que não dá para seguir: não pode voar, nem ser contada como daqui.
+    Lost,
 }
 
 /// Uma cópia no ar. O objeto tem um dono a mais enquanto está aqui.
@@ -276,6 +292,18 @@ struct Game {
     victim: Slot,
     kind: Slot,
     pooled: Slot,
+    /// O que a casca avisa ao gerador que a fez, desde que nasce, e o objeto de que ela tira a arma quando começa.
+    tells: Slot,
+    from: Slot,
+    generators: Family,
+    effects: Slot,
+    /// O número de `setOwner`, e o da arma e as melhorias dela.
+    own: i16,
+    number: Slot,
+    custom: Slot,
+    part: With,
+    parent: Get,
+    words: Words,
     bodies: Family,
     get_head: Get,
     get_body: Get,
@@ -309,10 +337,69 @@ impl Game {
         Some(([x, y, z], turn.0))
     }
 
+    /// O gerador que fez esta casca. O campo que o diz só é preenchido em `onShellStart`, com o primeiro que houver no objeto do dono: a que
+    /// estoura na mão nunca passa por lá, e a cópia pode ter vindo da arma de outro inimigo.
+    fn source(&self, shell: Object) -> Option<Object> {
+        let told = self.tells.get(shell).map(targets).unwrap_or_default();
+        let told = told.into_iter().rev().find(|t| self.generators.has(*t));
+        told.or_else(|| self.makes.get(shell))
+    }
+
     fn maker_of(&self, shell: Object) -> Option<(Object, Option<usize>)> {
-        let maker = self.makes.get(shell)?;
+        let maker = self.source(shell)?;
         let record = record_of(maker)?;
         Some((maker, self.makers.iter().position(|m| m.record == record)))
+    }
+
+    /// O objeto da arma em que está este gerador, se o jogo puder usá-la: com o número dela e as melhorias, que ele lê sem conferir.
+    fn weapon(&self, c: Object, maker: Object) -> Option<Object> {
+        let class = self.words.class(c, ARMS)?;
+        let mut object = some((self.owner)(c, maker))?;
+        for _ in 0..4 {
+            if let Some(arms) = some((self.part)(c, object, class)) {
+                let number = ProcessMemory.u32(self.number.at(arms)?)? as i32;
+                return (number > 0 && self.custom.get(arms).is_some()).then_some(object);
+            }
+            let spot = some((self.transform)(c, object))?;
+            object = some((self.owner)(c, some((self.parent)(c, spot))?))?;
+        }
+        None
+    }
+
+    /// Antes de a cópia começar: a casca tira a arma do objeto de quem a jogou, e o corpo do amigo não é uma arma. Falso = ela não pode
+    /// começar, porque o jogo leria o que não existe.
+    fn dress(&self, c: Object, shell: Object, asked: &Asked) -> bool {
+        if self.head.get(shell).is_none() {
+            return false;
+        }
+        let Some(weapon) = asked.weapon.map(object) else {
+            return self.makers[asked.which].own_info.is_some();
+        };
+        let old = self.from.get(shell);
+        // SAFETY: o pedido lhe deu um dono a mais, e a casca passa a ser outro.
+        if some((self.transform)(c, weapon)).is_none() || !unsafe { keep(weapon) } {
+            return false;
+        }
+        if !self.put(&self.from, shell, &(address(weapon) as u64).to_le_bytes()) {
+            // SAFETY: o dono a mais é o de cima.
+            unsafe { let_go(weapon) };
+            return false;
+        }
+        if let Some(old) = old {
+            // SAFETY: era o campo que o tinha como dono.
+            unsafe { let_go(old) };
+        }
+        true
+    }
+
+    /// A casca acaba no próximo passo dela, sem explodir.
+    fn quench(&self, shell: Object) {
+        if self.bomb.family.has(shell) {
+            self.put(&self.bomb.ends, shell, &[1]);
+        }
+        if let Some(parts) = self.parts(shell) {
+            self.put(&parts.state, shell, &FINISH.to_le_bytes());
+        }
     }
 
     fn type_of(&self, maker: Object, which: &Maker) -> Option<u32> {
@@ -373,9 +460,20 @@ fn go_on(c: Object, shell: Object, turn: u8) {
 }
 
 extern "system-unwind" fn started(c: Object, shell: Object) {
-    let copy = claim(shell);
-    go_on(c, shell, START);
-    settle(c, shell, copy);
+    let born = claim(shell);
+    let flies = match &born {
+        Born::Ours => true,
+        Born::Copy(asked) => GAME.get().is_some_and(|g| g.dress(c, shell, asked)),
+        Born::Lost => false,
+    };
+    if flies {
+        go_on(c, shell, START);
+        settle(c, shell, matches!(born, Born::Copy(_)));
+    } else if let Some(game) = GAME.get() {
+        game.quench(shell);
+        return_all(game);
+        tell("arremesso: uma cópia não pôde começar, e some");
+    }
 }
 
 /// A granada de quem joga já estava na mão: aqui ela é solta.
@@ -396,8 +494,9 @@ extern "system-unwind" fn finished(c: Object, shell: Object) {
     };
     let at_once = |g: &Game| g.burst(shell).is_some_and(|b| b.at_once) && !g.over(shell);
     if !known && GAME.get().is_some_and(at_once) {
-        let copy = claim(shell);
-        settle(c, shell, copy);
+        if matches!(claim(shell), Born::Ours) {
+            settle(c, shell, false);
+        }
         state().begun.retain(|s| *s != addr);
     }
     go_on(c, shell, END);
@@ -439,7 +538,7 @@ extern "system-unwind" fn hits(c: Object, shell: Object, damage: Object) -> bool
         let own = state.own.iter().find(|s| s.shell == addr);
         let own = own.and_then(|s| s.hurts);
         copy.map(|s| s.hurts).or(own).or_else(|| {
-            let maker = address(GAME.get()?.makes.get(shell)?);
+            let maker = address(GAME.get()?.source(shell)?);
             let blast = state.blasts.iter().find(|(b, _)| *b == maker);
             blast.map(|(_, hurts)| *hurts)
         })
@@ -475,23 +574,32 @@ pub fn is_others(shell: Object) -> bool {
 }
 
 /// A casca que começa é uma cópia que se pediu? Passa então a ser seguida, antes de poder ferir alguém.
-fn claim(shell: Object) -> bool {
-    let Some(game) = GAME.get() else { return false };
-    let Some(maker) = game.makes.get(shell).map(address) else {
-        return false;
+fn claim(shell: Object) -> Born {
+    let Some(game) = GAME.get() else {
+        return Born::Ours;
     };
+    let Some(maker) = game.source(shell).map(address) else {
+        return Born::Ours;
+    };
+    let head = game.head.get(shell).map(address);
     let blasts = game.blasts_of(shell);
     let mut state = state();
-    let ours = |p: &Pending| p.asked.is_some_and(|a| a.maker == maker);
-    let Some(n) = state.pending.iter().position(ours) else {
-        return false;
+    // O mesmo gerador pode servir, na mesma hora, a quem joga aqui: a dele tem outra cabeça.
+    let fits = |a: Asked| a.maker == maker && head.is_none_or(|head| head == a.head);
+    let mut all = state.pending.iter();
+    let found = all.position(|p| p.asked.is_some_and(fits));
+    let Some((pending, asked)) = found.and_then(|n| {
+        let pending = state.pending.remove(n);
+        let asked = pending.asked?;
+        Some((pending, asked))
+    }) else {
+        return Born::Ours;
     };
+    state.back.push(asked);
     // SAFETY: o jogo acabou de passá-la. Sem um dono a mais, ela poderia sumir enquanto é seguida.
     if !unsafe { keep(shell) } {
-        return false;
+        return Born::Lost;
     }
-    let pending = state.pending.remove(n);
-    state.back.extend(pending.asked);
     let hurts = match pending.toss.foe {
         Some(_) => Hurts::Me,
         None => Hurts::Nobody,
@@ -505,7 +613,7 @@ fn claim(shell: Object) -> bool {
         since: pending.since,
         end: pending.end,
     });
-    true
+    Born::Copy(asked)
 }
 
 impl State {
@@ -553,14 +661,15 @@ fn settle(c: Object, shell: Object, copy: bool) {
                 toss.number, toss.at
             ));
         }
-        let back = std::mem::take(&mut state().back);
-        for asked in back {
-            give_back(game, asked);
-        }
+        return_all(game);
         return;
     }
     {
         let mut state = state();
+        // Nenhuma cópia é contada como daqui.
+        if state.copies.iter().any(|s| s.shell == addr) {
+            return;
+        }
         state.mute(game.blasts_of(shell), None);
         if state.begun.len() >= MOST {
             state.begun.remove(0);
@@ -574,8 +683,9 @@ fn settle(c: Object, shell: Object, copy: bool) {
         return;
     };
     let who = state().people.iter().find(|(h, ..)| *h == head).copied();
-    let Some(((_, id, leads), (maker, which))) = who.zip(game.maker_of(shell)) else {
-        return;
+    let Some((_, id, leads)) = who else { return };
+    let Some((maker, which)) = game.maker_of(shell) else {
+        return tell(&format!("arremesso de {id:#x} que não vai: sem gerador"));
     };
     let Some(which) = which else {
         static ONCE: Mutex<Vec<u64>> = Mutex::new(Vec::new());
@@ -697,7 +807,8 @@ struct Class {
 
 pub struct Calls {
     classes: Mutex<Vec<Class>>,
-    words: Words,
+    /// Há uma classe de granada sem a nossa função.
+    bare: AtomicBool,
     /// O que ficou de fora sem impedir o resto.
     pub lacks: Vec<String>,
     /// Os tipos de casca pelo nome, para as provas.
@@ -807,6 +918,16 @@ impl Calls {
                 victim: back("chainsaw.collision.ContactInfo", "DamageGameObject")?,
                 kind: Slot::of(types, DATA, "_ShellType")?,
                 pooled: Slot::of(types, DATA, "_ObjectPoolEnable")?,
+                tells: Slot::of(types, SHELL, "AttackEnableDelegate")?,
+                from: back(SHELL, "GenerateOwner")?,
+                generators: Family::of(types, "chainsaw.ShellGeneratorBase")?,
+                effects: back(PLAIN, "ObjectEffectManager")?,
+                own: slot_of(types, PLAIN, "setOwner", 1)?,
+                number: back(ARMS, "WeaponID")?,
+                custom: back(ARMS, "CustomLevelInWeapon")?,
+                part: function(types, OBJECT, "getComponent", &["System.Type"])?,
+                parent: function(types, SPOT, "get_Parent", &[])?,
+                words: Words::find(types)?,
                 bodies: Family::of(types, "chainsaw.CharacterBodyUpdater")?,
                 get_head: function(types, WHO, "get_HeadUpdater", &[])?,
                 get_body: function(types, WHO, "get_BodyUpdater", &[])?,
@@ -836,7 +957,7 @@ impl Calls {
         _ = GAME.set(game);
         Ok(Self {
             classes: Mutex::new(classes),
-            words: Words::find(types)?,
+            bare: AtomicBool::new(true),
             lacks,
             #[cfg(debug_assertions)]
             kinds,
@@ -908,12 +1029,23 @@ impl Calls {
                 new.push(class.name.clone());
             }
         }
+        let bare = classes.iter().filter(|c| !c.done && c.slots.len() > 1);
+        let bare: Vec<_> = bare.map(|c| c.name.as_str()).collect();
+        let people = bare.iter().any(|name| !name.starts_with("chainsaw.Em"));
+        self.bare.store(people, Release);
+        if !new.is_empty() {
+            let (n, left) = (new.len(), bare.len());
+            tell(&format!(
+                "arremesso: {n} classes prontas, faltam {left}: {:?}",
+                &bare[..left.min(5)]
+            ));
+        }
         new
     }
 
     fn in_scene(&self, c: Object, game: &Game, class: &str) -> Vec<Object> {
         let all = || {
-            let (scene, class) = (some((game.scene)(c))?, self.words.class(c, class)?);
+            let (scene, class) = (some((game.scene)(c))?, game.words.class(c, class)?);
             some((game.all)(c, scene, class))
         };
         let all = all().map(array).unwrap_or_default().into_iter();
@@ -943,14 +1075,15 @@ impl Calls {
             for shell in self.in_scene(c, game, &class) {
                 let flying = game.parts(shell).and_then(|p| p.state.at(shell));
                 if flying.and_then(|at| ProcessMemory.u32(at)) == Some(FLYING) {
-                    settle(c, shell, claim(shell));
+                    match claim(shell) {
+                        Born::Ours => settle(c, shell, false),
+                        Born::Copy(_) => settle(c, shell, true),
+                        Born::Lost => game.quench(shell),
+                    }
                 }
             }
         }
-        let back = std::mem::take(&mut state().back);
-        for asked in back {
-            give_back(game, asked);
-        }
+        return_all(game);
         self.ask(c, game, all);
         end_copies(c, game);
         #[cfg(debug_assertions)]
@@ -1005,11 +1138,13 @@ impl Calls {
             let id = toss.foe.unwrap_or(by);
             let who = all.iter().find(|b| b.code == id).map(|b| b.who);
             let owner = who.and_then(|who| some((game.get_body)(c, who)));
-            let Some(owner) = owner.filter(|b| game.bodies.has(*b)) else {
+            let head = who.and_then(|who| some((game.get_head)(c, who)));
+            let owner = owner.filter(|b| game.bodies.has(*b));
+            let Some((owner, head)) = owner.zip(head) else {
                 continue;
             };
             let found = self.maker(c, game, toss.kind, &taken);
-            let Some((maker, which)) = found else {
+            let Some((maker, which, weapon)) = found else {
                 continue;
             };
             let m = &game.makers[which];
@@ -1025,15 +1160,23 @@ impl Calls {
                 let old = slot.get(maker).filter(|old| unsafe { keep(*old) });
                 old.map(address)
             });
-            // SAFETY: está na cena. Solto quando voltar a ser de quem era.
+            // SAFETY: estão na cena. Soltos quando o gerador voltar a ser de quem era.
             if !unsafe { keep(maker) } {
                 continue;
             }
+            // SAFETY: a mesma coisa.
+            let weapon = weapon.filter(|w| unsafe { keep(*w) }).map(address);
             let asked = Asked {
                 maker: address(maker),
                 which,
                 before,
+                weapon,
+                head: address(head),
             };
+            if m.own_info.is_none() && weapon.is_none() {
+                give_back(game, asked);
+                continue;
+            }
             {
                 let mut state = state();
                 let mut all = state.pending.iter_mut();
@@ -1063,7 +1206,13 @@ impl Calls {
     }
 
     /// Um gerador deste tipo que esteja na cena e livre: na arma do próprio inimigo, na de quem joga aqui, ou no molde da arma do amigo.
-    fn maker(&self, c: Object, game: &Game, kind: u32, taken: &[usize]) -> Option<(Object, usize)> {
+    fn maker(
+        &self,
+        c: Object,
+        game: &Game,
+        kind: u32,
+        taken: &[usize],
+    ) -> Option<(Object, usize, Option<Object>)> {
         let which = (kind / EACH) as usize;
         let m = game.makers.get(which)?;
         let (name, _) = MAKERS[which];
@@ -1077,18 +1226,46 @@ impl Calls {
             let pooled = m.data.get(*o).and_then(|d| game.pooled.at(d));
             m.loader.get(*o).is_some() || pooled.and_then(|at| ProcessMemory.u8(at)) == Some(1)
         };
-        if let Some(n) = all.iter().position(ready) {
-            return Some((all.swap_remove(n), which));
-        }
-        let parked = all.pop()?;
         if m.own_info.is_some() {
+            return all.into_iter().find(ready).map(|o| (o, which, None));
+        }
+        // Com a nossa função em todas as classes de granada: é nela que a cópia ganha a arma.
+        if all.is_empty() || self.bare.load(Acquire) {
             return None;
         }
-        let (_, begin) = virtuals::entry_of(game.plain, game.begin)?;
-        // SAFETY: o banco diz que é a função deste número, com esta assinatura.
-        let begin = unsafe { std::mem::transmute::<usize, Do>(begin as usize) };
-        begin(c, parked);
-        ready(&parked).then_some((parked, which))
+        all.sort_by_key(|o| !ready(o));
+        let plain = |slot| virtuals::entry_of(game.plain, slot).map(|(_, at)| at as usize);
+        let (own, begin) = (plain(game.own)?, plain(game.begin)?);
+        // SAFETY: o banco diz que são as funções destes números, com estas assinaturas.
+        let (own, begin) = unsafe {
+            (
+                std::mem::transmute::<usize, With>(own),
+                std::mem::transmute::<usize, Do>(begin),
+            )
+        };
+        for maker in all {
+            let Some(weapon) = game.weapon(c, maker) else {
+                continue;
+            };
+            if !ready(&maker) {
+                // O molde está parado, e o jogo ainda não fez isto nele: `awake` e `start`.
+                own(c, maker, weapon);
+                begin(c, maker);
+            }
+            // O que bate no chão pede o efeito a este sem conferir.
+            if ready(&maker) && game.effects.get(maker).is_some() {
+                return Some((maker, which, Some(weapon)));
+            }
+        }
+        static ONCE: Mutex<Vec<u32>> = Mutex::new(Vec::new());
+        let mut told = ONCE.lock().unwrap_or_else(PoisonError::into_inner);
+        if !told.contains(&kind) {
+            told.push(kind);
+            tell(&format!(
+                "arremesso: a cópia do tipo {kind} não é pedida: nenhuma arma daqui está inteira"
+            ));
+        }
+        None
     }
 
     /// A sala diz que um objeto saiu, ou acabou, no jogo de um amigo.
@@ -1219,6 +1396,13 @@ impl Calls {
     }
 }
 
+fn return_all(game: &Game) {
+    let back = std::mem::take(&mut state().back);
+    for asked in back {
+        give_back(game, asked);
+    }
+}
+
 /// O gerador volta a ter o dono que tinha: a próxima granada de quem joga aqui é dele.
 fn give_back(game: &Game, asked: Asked) {
     let (maker, which) = (object(asked.maker), &game.makers[asked.which]);
@@ -1233,8 +1417,13 @@ fn give_back(game: &Game, asked: Asked) {
             unsafe { let_go(now) };
         }
     }
-    // SAFETY: o dono a mais é o que o pedido deu.
-    unsafe { let_go(maker) };
+    // SAFETY: o dono a mais de cada um é o que o pedido deu.
+    unsafe {
+        let_go(maker);
+        if let Some(weapon) = asked.weapon {
+            let_go(object(weapon));
+        }
+    }
 }
 
 /// Leva as cópias que acabaram no outro jogo ao lugar em que acabaram lá, e deixa o jogo explodi-las.

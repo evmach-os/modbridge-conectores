@@ -9,6 +9,7 @@ use mb_re_types::db::Db;
 use mb_re_types::engine::Object;
 use mb_re_types::layers::Banks;
 use mb_re_types::list::{array, by_number};
+use mb_re_types::name::number as number_of;
 use mb_re_types::object::{self, Family, Four, Slot, function, list, some, text};
 use mb_re_types::words::Words;
 
@@ -112,6 +113,9 @@ struct Kit {
     set_name: Hand,
     draw: Switch,
     update: Switch,
+    /// O número da arma e o do nome dela: quem os põe é o `Equipment` de quem a tem, e o molde não é de ninguém.
+    number: [Slot; 2],
+    names: Vec<(String, i64)>,
 }
 
 impl Kit {
@@ -144,6 +148,11 @@ impl Kit {
                 set_name: function(types, OBJECT, "set_Name", &[])?,
                 draw: function(types, OBJECT, "set_DrawSelf", &[])?,
                 update: function(types, OBJECT, "set_UpdateSelf", &[])?,
+                number: [
+                    Slot::of(types, "chainsaw.Arms", "<WeaponID>k__BackingField")?,
+                    Slot::of(types, "chainsaw.Arms", "<KeyHashWeaponID>k__BackingField")?,
+                ],
+                names: types.constants("chainsaw.WeaponID"),
             })
         }
     }
@@ -422,6 +431,15 @@ impl Calls {
         (kit.update)(c, made, false);
         step("nomear");
         (kit.set_name)(c, made, name);
+        step("numerar");
+        // Como em `setWeaponParent`. Sem isto, o que sai dela (a granada) não acha o seu ataque.
+        let called = kit.names.iter().find(|(_, n)| *n == i64::from(id));
+        if let (Some(arms), Some((called, _))) = (self.part(c, made, "chainsaw.Arms"), called) {
+            for (slot, n) in kit.number.iter().zip([id as u32, number_of(called)]) {
+                let at = slot.at(arms);
+                _ = at.is_some_and(|at| ProcessMemory.write(at, &n.to_le_bytes()));
+            }
+        }
         step("prender");
         (self.parent)(c, some((self.transform)(c, made))?, spot);
         step("pronto");
