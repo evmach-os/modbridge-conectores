@@ -10,6 +10,7 @@ use mb_darksouls3_coop::{Deed, Deeds};
 use mb_loader::hooks::InlineHook;
 use mb_loader::memory::{Memory, ProcessMemory, module_base};
 
+use crate::acts;
 use crate::world::{self, Being};
 
 /// Põe um evento na fila de um corpo: (a fila, o evento). Todo evento passa por aqui.
@@ -120,6 +121,11 @@ fn number<M: Memory>(m: &M, graph: u64, wanted: &str) -> Option<i32> {
     Some(id)
 }
 
+/// O nome do movimento deste número, neste corpo.
+pub fn name_of(chr: u64, id: i32) -> Option<String> {
+    name(&ProcessMemory, graph(&ProcessMemory, chr)?, id)
+}
+
 /// Tudo o que este corpo sabe fazer.
 #[cfg(debug_assertions)]
 pub fn names(chr: u64) -> Vec<String> {
@@ -166,10 +172,11 @@ impl Ears {
             return;
         };
         let near = |b: &&mut Being| {
-            friends && b.hostile() && world::distance(b.position, me.position) < NEAR_M
+            let close = world::distance(b.position, me.position) < NEAR_M;
+            friends && (b.is_human() || b.hostile() && close)
         };
         let near: Vec<_> = (others.iter_mut().filter(near))
-            .map(|b| (b.chr, b.kind))
+            .map(|b| (b.chr, b.kind, b.is_human().then_some(b.handle)))
             .collect();
         if friends {
             start();
@@ -177,8 +184,12 @@ impl Ears {
         let mut new = Vec::new();
         let hers = heard(me.chr).into_iter().filter(|name| is_hers(name));
         new.extend(hers.map(|name| Deed { name, kind: None }));
-        for (chr, kind) in &near {
-            for name in heard(*chr) {
+        for (chr, kind, human) in &near {
+            let all = heard_ids(*chr);
+            if let Some(handle) = human {
+                acts::heard(*chr, *handle, &all);
+            }
+            for (name, _) in all {
                 if name.starts_with(PARRIED) && startled(*chr) {
                     new.push(Deed {
                         name,
@@ -188,7 +199,7 @@ impl Ears {
             }
         }
         let hers = friends.then_some(me.chr).into_iter();
-        let queues = hers.chain(near.iter().map(|(chr, _)| *chr));
+        let queues = hers.chain(near.iter().map(|(chr, ..)| *chr));
         let queues: Vec<_> = queues.filter_map(queue_of).collect();
         let mut all = HEARD.lock().unwrap_or_else(PoisonError::into_inner);
         if !cfg!(debug_assertions) || friends {
@@ -196,6 +207,9 @@ impl Ears {
             all.0 = queues;
         }
         drop(all);
+        for b in others.iter_mut().filter(|b| b.is_human()) {
+            b.act = acts::now(b.handle, b.doing);
+        }
         let stays = world::is_ladder(me.shown);
         me.deeds = self.deeds.tell(&new, stays, now).to_string();
         if cfg!(debug_assertions) && !new.is_empty() {
@@ -245,6 +259,11 @@ pub unsafe fn stand(chr: u64) -> bool {
 
 /// O que este corpo fez desde a última pergunta, pelo nome.
 pub fn heard(chr: u64) -> Vec<String> {
+    heard_ids(chr).into_iter().map(|(name, _)| name).collect()
+}
+
+/// O mesmo, com o número de cada um.
+fn heard_ids(chr: u64) -> Vec<(String, i32)> {
     let m = &ProcessMemory;
     let Some(graph) = graph(m, chr) else {
         return vec![];
@@ -260,7 +279,9 @@ pub fn heard(chr: u64) -> Vec<String> {
     drop(heard);
     his.into_iter()
         .filter_map(|(_, id)| {
-            name(m, graph, id).or_else(|| cfg!(debug_assertions).then(|| format!("#{id}")))
+            let name = name(m, graph, id);
+            let name = name.or_else(|| cfg!(debug_assertions).then(|| format!("#{id}")));
+            Some((name?, id))
         })
         .collect()
 }

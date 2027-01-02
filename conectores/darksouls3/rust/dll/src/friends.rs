@@ -19,7 +19,8 @@ use crate::terms::{self, Balance};
 use crate::walk::{self, Course};
 use crate::world::{self, Being};
 use crate::{
-    beaten, events, fallen, frame, gentle, grab, levers, objects, open, souls, tale, texts, wake,
+    beaten, events, fallen, frame, gentle, grab, invaders, levers, objects, open, souls, tale,
+    texts, wake,
 };
 
 // Quem cria personagens a pedido: o endereço dele no mundo, o passo em que está e o pedido.
@@ -130,6 +131,19 @@ fn creator() -> Option<u64> {
 pub fn in_frame<T: Send + 'static>(work: impl FnOnce() -> T + Send + 'static) -> Result<T, String> {
     let table = objects::creator().ok_or("não achei quem cria personagens nesta versão do jogo")?;
     frame::run(table, work)
+}
+
+/// O invasor que o jogo de um amigo chamou vem aqui também, ou vai embora.
+pub fn bring(entity: u32, comes: bool) -> Result<(), String> {
+    in_frame(move || {
+        let open = objects::get(objects::FLAGS).zip(objects::get(objects::FIELD));
+        let flags = open.and_then(|(man, field)| Flags::open(&ProcessMemory, man, field));
+        let flags = flags.ok_or("o jogo está carregando")?;
+        // SAFETY: isto é um quadro do jogo, com a partida aberta.
+        unsafe { invaders::told(&flags, entity, comes) };
+        Ok::<_, &str>(())
+    })?
+    .map_err(String::from)
 }
 
 /// Tira do mundo um personagem que criamos, pelo caminho do jogo.
@@ -376,12 +390,16 @@ pub fn someone(b: &Being) -> Someone {
         health: b.health,
         striking: if b.player {
             world::is_strike(b.doing)
+        } else if b.is_human() {
+            b.act.is_some()
         } else {
             b.hostile() && repeats(b, b.doing)
         },
         attacking: asks::attacks(&asks),
         asks,
-        blow: if b.player || b.hostile() {
+        blow: if let Some(act) = b.act {
+            act.to_string()
+        } else if b.player || b.hostile() {
             b.doing.to_string()
         } else {
             String::new()
@@ -614,6 +632,9 @@ impl Engine for Friends {
         let Some(Ok(())) = objects::mover().map(walk::start) else {
             return;
         };
+        if let Some(at) = who.filter(|b| b.is_human()).and_then(|b| b.asks) {
+            asks::hush(at);
+        }
         let yaw = world::turned(way.yaw).to_radians();
         walk::steer(
             mover,
@@ -687,6 +708,20 @@ impl Engine for Friends {
 
     fn blow(&mut self, id: u32, which: &str) {
         if self.is_taken(id) {
+            return;
+        }
+        if let Some(human) = self.find(id).filter(|b| b.is_human()) {
+            let (chr, handle, Ok(act)) = (human.chr, human.handle, which.parse()) else {
+                return;
+            };
+            let done = in_frame(move || {
+                let same = ProcessMemory.u32(chr + world::CHR_HANDLE) == Some(handle);
+                // SAFETY: isto é um quadro do jogo, e o personagem ainda é o mesmo.
+                same && unsafe { crate::acts::repeat(chr, handle, act) }
+            });
+            if done != Ok(true) {
+                tracing::info!("golpe {act} de {} não repetido: {done:?}", human.kind);
+            }
             return;
         }
         if let Some(enemy) = self.find(id).filter(|b| b.hostile()) {
@@ -874,7 +909,16 @@ impl Engine for Friends {
         flags.map_or(vec![], |flags| levers::sides(|id| flags.get(id)))
     }
 
+    fn comers(&mut self) -> Vec<(u32, bool)> {
+        let flags = objects::get(objects::FLAGS).zip(objects::get(objects::FIELD));
+        let flags = flags.and_then(|(man, field)| Flags::open(&ProcessMemory, man, field));
+        flags.map_or(vec![], |flags| invaders::now(|id| flags.get(id)))
+    }
+
     fn switch(&mut self, id: u32, on: bool) -> Result<bool, String> {
+        if invaders::is_one(id) {
+            return bring(id, on).map(|()| true);
+        }
         if !levers::is_switch(id) {
             return Ok(false);
         }
