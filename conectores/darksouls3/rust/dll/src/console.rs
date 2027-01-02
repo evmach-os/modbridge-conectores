@@ -169,7 +169,9 @@ fn trace_report() -> String {
             p.draws
         )
     });
-    lines.collect::<Vec<_>>().join("\n")
+    let text = lines.collect::<Vec<_>>().join("\n");
+    tracing::info!("teste: quadro:\n{text}");
+    text
 }
 
 fn wrote(by: &str) {
