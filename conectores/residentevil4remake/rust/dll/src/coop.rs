@@ -27,6 +27,7 @@ mod moves;
 pub mod nests;
 mod pieces;
 mod press;
+mod pull;
 mod quests;
 mod rescue;
 mod roles;
@@ -228,6 +229,7 @@ pub struct Tools {
     /// Sem isto, cada um vê as cenas da história na hora em que chega a elas.
     scenes: Result<scenes::Calls, String>,
     starts: Result<starts::Starts, String>,
+    pull: Result<pull::Calls, String>,
     /// Sem isto, cada um tem o seu barco no lago.
     boats: Result<boats::Calls, String>,
 }
@@ -271,6 +273,9 @@ impl Tools {
             tell(&format!(
                 "a cena do amigo ainda precisa ser acionada à mão: {why}"
             ));
+        }
+        if let Err(why) = &self.pull {
+            tell(&format!("o salto até a cena do amigo é às claras: {why}"));
         }
         if let Err(why) = &self.failed {
             tell(&format!(
@@ -336,6 +341,7 @@ struct Friends {
     terms: terms::Terms,
     veils: veil::Veils,
     scenes: scenes::Scenes,
+    pull: pull::Pull,
     /// Os que seguram um amigo, e por isso deixam chegar perto.
     eased: press::Eased,
     /// A pessoa leu que uma cena espera os amigos.
@@ -430,6 +436,7 @@ impl Club {
                 terms: terms::Calls::find(types),
                 scenes: scenes::Calls::find(types),
                 starts: starts::Starts::find(types),
+                pull: pull::Calls::find(types),
                 boats: boats::Calls::find(types),
             },
             friends: Friends::default(),
@@ -467,6 +474,11 @@ impl Club {
             game.warm(body::sheet(""));
             tell(&format!("corpo preparado em {:?}", begun.elapsed()));
             self.tools.lacks();
+        }
+        if self.friends.pull.lights(Instant::now())
+            && let Ok(calls) = &self.tools.pull
+        {
+            pull::Pull::lighten(calls, game.context());
         }
         // Uma cena é do jogo: a lista dos amigos sai da frente, e os avisos novos esperam ela acabar.
         if self.friends.told_to_wait && !self.friends.scenes.waits() {
@@ -532,6 +544,7 @@ impl Club {
         self.friends.unveil(game);
         laps::lap("esconder");
         self.friends.step(game, &self.tools, &self.room);
+        game.drawn = self.friends.pull.wants();
         late
     }
 
@@ -787,16 +800,47 @@ impl Friends {
         *known
     }
 
-    /// A poucos passos da cena que um amigo acionou, a pessoa daqui já chegou: ela vai ao lugar certo, e a cena é acionada por ela.
+    /// Um amigo acionou uma cena: a pessoa daqui é levada para junto dele, e a cena é acionada por ela.
     fn gather(&mut self, game: &Remake, tools: &Tools, all: &[Being], me: &Being, here: [f32; 3]) {
         let busy = game.in_scene() || self.boats.is_aboard() || !held(game, all, tools).is_empty();
+        let own = game.area(me);
         let up = self.all.values().filter(|b| !b.is_down() && !busy);
-        let calls: Vec<_> = up.filter_map(|b| b.calls).collect();
-        if let Some(to) = self.scenes.joins(here, &calls) {
-            game.warp(me, to, None);
-            tell("junto da cena que um amigo acionou: levado ao lugar exato dela");
+        let calls = up.filter_map(|b| {
+            let (which, at) = b.calls?;
+            let area = b.area.unwrap_or(own);
+            mb_coop::in_reach(here, at, area::same(own, area)).then_some((which, at, area))
+        });
+        let calls: Vec<_> = calls.collect();
+        let scenes: Vec<_> = calls.iter().map(|(which, at, _)| (*which, *at)).collect();
+        let now = Instant::now();
+        if let Some(way) = self.scenes.joins(here, &scenes) {
+            let area = calls.iter().find(|(which, ..)| *which == way.which);
+            self.pull.go(way, area.map_or(own, |(.., area)| *area), now);
         }
-        if let Some(which) = self.scenes.fires(&calls)
+        let ground = ground::Here {
+            rays: &tools.rays,
+            context: game.context(),
+        };
+        match self.pull.step(|at| mb_coop::loaded(&ground, at), now) {
+            pull::Do::Wait => return,
+            pull::Do::Idle => {}
+            pull::Do::Darken => {
+                if let Ok(calls) = &tools.pull {
+                    pull::Pull::darken(calls, game.context());
+                }
+                return;
+            }
+            pull::Do::Warp(way, area) => {
+                game.warp_into(me, Some(area), way.at, None);
+                self.scenes.landed();
+                tell(&format!("levado à cena que um amigo acionou: {way:?}"));
+            }
+            pull::Do::Stay => {
+                self.scenes.stays();
+                tell("a cena de um amigo: o lugar não carregou, e a pessoa ficou onde estava");
+            }
+        }
+        if let Some(which) = self.scenes.fires(&scenes)
             && let Ok(starts) = &tools.starts
         {
             starts.fire(game.context(), me.who, which);
@@ -910,16 +954,24 @@ impl Friends {
         laps::lap("peças: o fim");
         // Onde cada amigo está no jogo dele: o corpo daqui para quando ele vai longe, e a cena o esperaria à toa.
         let up = self.all.iter().filter(|(_, b)| !b.is_down());
+        let own = game.area(me);
         let truly: Vec<_> = up
-            .map(|(id, b)| room.whereabouts(*id).unwrap_or(b.pose.at))
+            .map(|(id, b)| (room.whereabouts(*id).unwrap_or(b.pose.at), b.area))
             .collect();
+        let company = here.is_some_and(|here| {
+            let mut all = truly.iter();
+            all.any(|(at, area)| {
+                mb_coop::in_reach(here, *at, area.is_some_and(|a| area::same(own, a)))
+            })
+        });
+        let truly: Vec<_> = truly.into_iter().map(|(at, _)| at).collect();
         roles::friends(&truly);
         finds::together(!self.all.is_empty());
         if let Some(here) = here {
             self.gather(game, tools, &all, me, here);
         }
         if let Ok(calls) = &tools.scenes
-            && let Some(what) = self.scenes.step(c, calls, here, &truly)
+            && let Some(what) = self.scenes.step(c, calls, company)
         {
             tell(what);
             notice::say(what);
@@ -1325,6 +1377,7 @@ impl Friends {
         self.things.forget();
         self.story.forget();
         self.scenes.forget();
+        self.pull.forget();
         if let Ok(calls) = &tools.boats {
             self.boats.end(game.context(), calls);
         }
