@@ -38,6 +38,8 @@ Os três repositórios ficam lado a lado, na mesma pasta.
 ## 3. Um conector
 
 - Uma pasta em `conectores/<id>`, com `manifest.json`, desenho, `compilar.json` e o código. O `id` não muda depois de publicado. Guia: [docs/CONECTOR.md](docs/CONECTOR.md).
+- **Conector novo começa pelas listas do jogo**, em `dados/`: personagens, itens, mapas, portas, animações e endereços ([docs/DADOS.md](docs/DADOS.md), skill `novo-conector`).
+  Depois, **olhe primeiro na lista**; se não estiver lá ou parecer errado, extraia de novo, quantas vezes precisar, e corrija a lista.
 - O que o jogo tem e o ModBridge precisa saber vai no manifesto, e nunca no código do ModBridge.
 - `connector` fica `0.0.0`: a versão vem da tag.
 - Um conector não depende de outro. Se dois precisam da mesma coisa, ela é do ModBridge.

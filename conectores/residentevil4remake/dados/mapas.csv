@@ -1,0 +1,834 @@
+numero,codigo,nome,como,nota
+-1,invalid,,lido,
+0,st00_000,,lido,
+46,st00_046,,lido,
+50,st00_050,,lido,
+51,st00_051,,lido,
+52,st00_052,,lido,
+53,st00_053,,lido,
+54,st00_054,,lido,
+55,st00_055,,lido,
+90,st00_090,,lido,
+91,st00_091,,lido,
+92,st00_092,,lido,
+93,st00_093,,lido,
+94,st00_094,,lido,
+95,st00_095,,lido,
+96,st00_096,,lido,
+97,st00_097,,lido,
+98,st00_098,,lido,
+99,st00_099,,lido,
+900,st00_900,,lido,
+901,st00_901,,lido,
+902,st00_902,,lido,
+903,st00_903,,lido,
+904,st00_904,,lido,
+905,st00_905,,lido,
+906,st00_906,,lido,
+907,st00_907,,lido,
+908,st00_908,,lido,
+909,st00_909,,lido,
+910,st00_910,,lido,
+911,st00_911,,lido,
+912,st00_912,,lido,
+913,st00_913,,lido,
+914,st00_914,,lido,
+915,st00_915,,lido,
+916,st00_916,,lido,
+917,st00_917,,lido,
+918,st00_918,,lido,
+919,st00_919,,lido,
+920,st00_920,,lido,
+921,st00_921,,lido,
+922,st00_922,,lido,
+923,st00_923,,lido,
+924,st00_924,,lido,
+927,st00_927,,lido,
+999,st00_999,,lido,
+40000,st40_000,,lido,tem cena no jogo
+40010,st40_010,,lido,tem cena no jogo
+40100,st40_100,,lido,
+40101,st40_101,,lido,
+40102,st40_102,,lido,
+40103,st40_103,,lido,
+40104,st40_104,,lido,
+40110,st40_110,,lido,
+40200,st40_200,,lido,tem cena no jogo
+40201,st40_201,,lido,tem cena no jogo
+40210,st40_210,,lido,tem cena no jogo
+40211,st40_211,,lido,tem cena no jogo
+40212,st40_212,,lido,tem cena no jogo
+40213,st40_213,,lido,tem cena no jogo
+40220,st40_220,,lido,tem cena no jogo
+40280,st40_280,,lido,tem cena no jogo
+40500,st40_500,,lido,tem cena no jogo
+40501,st40_501,,lido,tem cena no jogo
+40502,st40_502,,lido,tem cena no jogo
+40503,st40_503,,lido,tem cena no jogo
+40504,st40_504,,lido,tem cena no jogo
+40505,st40_505,,lido,tem cena no jogo
+40510,st40_510,,lido,tem cena no jogo
+40530,st40_530,,lido,tem cena no jogo
+40840,st40_840,,lido,
+40850,st40_850,,lido,
+40901,st40_901,,lido,
+40902,st40_902,,lido,
+40903,st40_903,,lido,tem cena no jogo
+40904,st40_904,,lido,tem cena no jogo
+40905,st40_905,,lido,
+40906,st40_906,,lido,
+40907,st40_907,,lido,
+40908,st40_908,,lido,
+40909,st40_909,,lido,
+40910,st40_910,,lido,
+40911,st40_911,,lido,
+40912,st40_912,,lido,
+40913,st40_913,,lido,
+40914,st40_914,,lido,
+40915,st40_915,,lido,
+40916,st40_916,,lido,
+40917,st40_917,,lido,
+40918,st40_918,,lido,
+40919,st40_919,,lido,
+40920,st40_920,,lido,
+40921,st40_921,,lido,
+40922,st40_922,,lido,
+40923,st40_923,,lido,
+40924,st40_924,,lido,
+40925,st40_925,,lido,
+40926,st40_926,,lido,
+40927,st40_927,,lido,
+40928,st40_928,,lido,
+40929,st40_929,,lido,
+40930,st40_930,,lido,
+40931,st40_931,,lido,
+40932,st40_932,,lido,
+40933,st40_933,,lido,
+40934,st40_934,,lido,
+40935,st40_935,,lido,
+40936,st40_936,,lido,
+40937,st40_937,,lido,
+40938,st40_938,,lido,
+40939,st40_939,,lido,
+40940,st40_940,,lido,
+40941,st40_941,,lido,
+40942,st40_942,,lido,
+40943,st40_943,,lido,
+40944,st40_944,,lido,
+40945,st40_945,,lido,
+40946,st40_946,,lido,
+40947,st40_947,,lido,
+40948,st40_948,,lido,
+40949,st40_949,,lido,
+40950,st40_950,,lido,
+40951,st40_951,,lido,
+40952,st40_952,,lido,
+40953,st40_953,,lido,
+40954,st40_954,,lido,
+40955,st40_955,,lido,
+40956,st40_956,,lido,
+40957,st40_957,,lido,
+40958,st40_958,,lido,
+40959,st40_959,,lido,
+40960,st40_960,,lido,
+40961,st40_961,,lido,
+40962,st40_962,,lido,
+40963,st40_963,,lido,
+40964,st40_964,,lido,
+40965,st40_965,,lido,
+40966,st40_966,,lido,
+40967,st40_967,,lido,
+40968,st40_968,,lido,
+40969,st40_969,,lido,
+40970,st40_970,,lido,
+40971,st40_971,,lido,
+40972,st40_972,,lido,
+40973,st40_973,,lido,
+40974,st40_974,,lido,
+40975,st40_975,,lido,
+40976,st40_976,,lido,
+40977,st40_977,,lido,
+40978,st40_978,,lido,
+40979,st40_979,,lido,
+40980,st40_980,,lido,tem cena no jogo
+40981,st40_981,,lido,
+40982,st40_982,,lido,
+40983,st40_983,,lido,
+40984,st40_984,,lido,
+40985,st40_985,,lido,
+40986,st40_986,,lido,
+40987,st40_987,,lido,
+40988,st40_988,,lido,
+40989,st40_989,,lido,
+40990,st40_990,,lido,
+40991,st40_991,,lido,
+40992,st40_992,,lido,
+40993,st40_993,,lido,
+40994,st40_994,,lido,
+40995,st40_995,,lido,
+40996,st40_996,,lido,
+40997,st40_997,,lido,
+40998,st40_998,,lido,
+40999,st40_999,,lido,
+41901,st41_901,,lido,
+41902,st41_902,,lido,
+41903,st41_903,,lido,
+41904,st41_904,,lido,
+41905,st41_905,,lido,
+41906,st41_906,,lido,
+41907,st41_907,,lido,
+41908,st41_908,,lido,
+41909,st41_909,,lido,
+41910,st41_910,,lido,
+41911,st41_911,,lido,
+41912,st41_912,,lido,
+41913,st41_913,,lido,
+41914,st41_914,,lido,
+41915,st41_915,,lido,
+41916,st41_916,,lido,
+41917,st41_917,,lido,
+41918,st41_918,,lido,
+41919,st41_919,,lido,
+41920,st41_920,,lido,
+41921,st41_921,,lido,
+41922,st41_922,,lido,
+41923,st41_923,,lido,
+41924,st41_924,,lido,
+41925,st41_925,,lido,
+41926,st41_926,,lido,
+41927,st41_927,,lido,
+41928,st41_928,,lido,
+41929,st41_929,,lido,
+41930,st41_930,,lido,
+41931,st41_931,,lido,
+41932,st41_932,,lido,
+41933,st41_933,,lido,
+41934,st41_934,,lido,
+41935,st41_935,,lido,
+41936,st41_936,,lido,
+41937,st41_937,,lido,
+41938,st41_938,,lido,
+41939,st41_939,,lido,
+41940,st41_940,,lido,
+41941,st41_941,,lido,
+41942,st41_942,,lido,
+41943,st41_943,,lido,
+41944,st41_944,,lido,
+41945,st41_945,,lido,
+41946,st41_946,,lido,
+41947,st41_947,,lido,
+41948,st41_948,,lido,
+41949,st41_949,,lido,
+41950,st41_950,,lido,
+41951,st41_951,,lido,
+41952,st41_952,,lido,
+41953,st41_953,,lido,
+41954,st41_954,,lido,
+41955,st41_955,,lido,
+41956,st41_956,,lido,
+41957,st41_957,,lido,
+41958,st41_958,,lido,
+41959,st41_959,,lido,
+41960,st41_960,,lido,
+41961,st41_961,,lido,
+41962,st41_962,,lido,
+41963,st41_963,,lido,
+41964,st41_964,,lido,
+41965,st41_965,,lido,
+41966,st41_966,,lido,
+41967,st41_967,,lido,
+41968,st41_968,,lido,
+41969,st41_969,,lido,
+41970,st41_970,,lido,
+41971,st41_971,,lido,
+41972,st41_972,,lido,
+41973,st41_973,,lido,
+41974,st41_974,,lido,
+41975,st41_975,,lido,
+41976,st41_976,,lido,
+41977,st41_977,,lido,
+41978,st41_978,,lido,
+41979,st41_979,,lido,
+41980,st41_980,,lido,
+41981,st41_981,,lido,
+41982,st41_982,,lido,
+41983,st41_983,,lido,
+41984,st41_984,,lido,
+41985,st41_985,,lido,
+41986,st41_986,,lido,
+41987,st41_987,,lido,
+41988,st41_988,,lido,
+41989,st41_989,,lido,
+41990,st41_990,,lido,
+41991,st41_991,,lido,
+41992,st41_992,,lido,
+41993,st41_993,,lido,
+41994,st41_994,,lido,
+41995,st41_995,,lido,
+41996,st41_996,,lido,
+41997,st41_997,,lido,
+41998,st41_998,,lido,
+41999,st41_999,,lido,
+42901,st42_901,,lido,
+42902,st42_902,,lido,
+42903,st42_903,,lido,
+42904,st42_904,,lido,
+42905,st42_905,,lido,
+42906,st42_906,,lido,
+42907,st42_907,,lido,
+42908,st42_908,,lido,
+42909,st42_909,,lido,
+42910,st42_910,,lido,
+42911,st42_911,,lido,
+42912,st42_912,,lido,
+42913,st42_913,,lido,
+42914,st42_914,,lido,
+42915,st42_915,,lido,
+42916,st42_916,,lido,
+42917,st42_917,,lido,
+42918,st42_918,,lido,
+42919,st42_919,,lido,
+42920,st42_920,,lido,
+42921,st42_921,,lido,
+42922,st42_922,,lido,
+42923,st42_923,,lido,
+42924,st42_924,,lido,
+42925,st42_925,,lido,
+42926,st42_926,,lido,
+42927,st42_927,,lido,
+42928,st42_928,,lido,
+42929,st42_929,,lido,
+42930,st42_930,,lido,
+42931,st42_931,,lido,
+42932,st42_932,,lido,
+42933,st42_933,,lido,
+42934,st42_934,,lido,
+42935,st42_935,,lido,
+42936,st42_936,,lido,
+42937,st42_937,,lido,
+42938,st42_938,,lido,
+42939,st42_939,,lido,
+42940,st42_940,,lido,
+42941,st42_941,,lido,
+42942,st42_942,,lido,
+42943,st42_943,,lido,
+42944,st42_944,,lido,
+42945,st42_945,,lido,
+42946,st42_946,,lido,
+42947,st42_947,,lido,
+42948,st42_948,,lido,
+42949,st42_949,,lido,
+42950,st42_950,,lido,
+42951,st42_951,,lido,
+42952,st42_952,,lido,
+42953,st42_953,,lido,
+42954,st42_954,,lido,
+42955,st42_955,,lido,
+42956,st42_956,,lido,
+42957,st42_957,,lido,
+42958,st42_958,,lido,
+42959,st42_959,,lido,
+42960,st42_960,,lido,
+42961,st42_961,,lido,
+42962,st42_962,,lido,
+42963,st42_963,,lido,
+42964,st42_964,,lido,
+42965,st42_965,,lido,
+42966,st42_966,,lido,
+42967,st42_967,,lido,
+42968,st42_968,,lido,
+42969,st42_969,,lido,
+42970,st42_970,,lido,
+42971,st42_971,,lido,
+42972,st42_972,,lido,
+42973,st42_973,,lido,
+42974,st42_974,,lido,
+42975,st42_975,,lido,
+42976,st42_976,,lido,
+42977,st42_977,,lido,
+42978,st42_978,,lido,
+42979,st42_979,,lido,
+42980,st42_980,,lido,
+42981,st42_981,,lido,
+42982,st42_982,,lido,
+42983,st42_983,,lido,
+42984,st42_984,,lido,
+42985,st42_985,,lido,
+42986,st42_986,,lido,
+42987,st42_987,,lido,
+42988,st42_988,,lido,
+42989,st42_989,,lido,
+42990,st42_990,,lido,
+42991,st42_991,,lido,
+42992,st42_992,,lido,
+42993,st42_993,,lido,
+42994,st42_994,,lido,
+42995,st42_995,,lido,
+42996,st42_996,,lido,
+42997,st42_997,,lido,
+42998,st42_998,,lido,
+42999,st42_999,,lido,
+43000,st43_000,,lido,
+43300,st43_300,,lido,tem cena no jogo
+43301,st43_301,,lido,tem cena no jogo
+43302,st43_302,,lido,tem cena no jogo
+43303,st43_303,,lido,tem cena no jogo
+43310,st43_310,,lido,tem cena no jogo
+43311,st43_311,,lido,tem cena no jogo
+43400,st43_400,,lido,tem cena no jogo
+43410,st43_410,,lido,tem cena no jogo
+43411,st43_411,,lido,tem cena no jogo
+43500,st43_500,,lido,tem cena no jogo
+43850,st43_850,,lido,
+43890,st43_890,,lido,
+43900,st43_900,,lido,tem cena no jogo
+43901,st43_901,,lido,tem cena no jogo
+44000,st44_000,,lido,tem cena no jogo
+44001,st44_001,,lido,tem cena no jogo
+44002,st44_002,,lido,tem cena no jogo
+44003,st44_003,,lido,tem cena no jogo
+44100,st44_100,,lido,tem cena no jogo
+44101,st44_101,,lido,tem cena no jogo
+44102,st44_102,,lido,tem cena no jogo
+44110,st44_110,,lido,tem cena no jogo
+44200,st44_200,,lido,tem cena no jogo
+44201,st44_201,,lido,tem cena no jogo
+44210,st44_210,,lido,tem cena no jogo
+44300,st44_300,,lido,tem cena no jogo
+44400,st44_400,,lido,tem cena no jogo
+44410,st44_410,,lido,tem cena no jogo
+44850,st44_850,,lido,
+44900,st44_900,,lido,tem cena no jogo
+45000,st45_000,,lido,tem cena no jogo
+45001,st45_001,,lido,tem cena no jogo
+45100,st45_100,,lido,tem cena no jogo
+45200,st45_200,,lido,tem cena no jogo
+45210,st45_210,,lido,tem cena no jogo
+45300,st45_300,,lido,tem cena no jogo
+45301,st45_301,,lido,tem cena no jogo
+45302,st45_302,,lido,tem cena no jogo
+45303,st45_303,,lido,tem cena no jogo
+45400,st45_400,,lido,tem cena no jogo
+45401,st45_401,,lido,tem cena no jogo
+45410,st45_410,,lido,tem cena no jogo
+45500,st45_500,,lido,tem cena no jogo
+45510,st45_510,,lido,tem cena no jogo
+45850,st45_850,,lido,
+45900,st45_900,,lido,tem cena no jogo
+46100,st46_100,,lido,tem cena no jogo
+46110,st46_110,,lido,tem cena no jogo
+46111,st46_111,,lido,tem cena no jogo
+46200,st46_200,,lido,tem cena no jogo
+46201,st46_201,,lido,tem cena no jogo
+46202,st46_202,,lido,tem cena no jogo
+46203,st46_203,,lido,tem cena no jogo
+46210,st46_210,,lido,tem cena no jogo
+46900,st46_900,,lido,tem cena no jogo
+47100,st47_100,,lido,tem cena no jogo
+47101,st47_101,,lido,tem cena no jogo
+47102,st47_102,,lido,tem cena no jogo
+47200,st47_200,,lido,tem cena no jogo
+47201,st47_201,,lido,tem cena no jogo
+47210,st47_210,,lido,tem cena no jogo
+47211,st47_211,,lido,tem cena no jogo
+47300,st47_300,,lido,tem cena no jogo
+47301,st47_301,,lido,tem cena no jogo
+47400,st47_400,,lido,tem cena no jogo
+47401,st47_401,,lido,tem cena no jogo
+47410,st47_410,,lido,tem cena no jogo
+47890,st47_890,,lido,
+47900,st47_900,,lido,tem cena no jogo
+47901,st47_901,,lido,tem cena no jogo
+47902,st47_902,,lido,tem cena no jogo
+48000,st48_000,,lido,
+48001,st48_001,,lido,
+49000,st49_000,,lido,tem cena no jogo
+49001,st49_901,,lido,tem cena no jogo
+49002,st49_902,,lido,tem cena no jogo
+49003,st49_003,,lido,tem cena no jogo
+49004,st49_004,,lido,tem cena no jogo
+49111,st49_911,,lido,tem cena no jogo
+50000,st50_000,,lido,tem cena no jogo
+50001,st50_001,,lido,tem cena no jogo
+50100,st50_100,,lido,tem cena no jogo
+50200,st50_200,,lido,tem cena no jogo
+50201,st50_201,,lido,tem cena no jogo
+50202,st50_202,,lido,tem cena no jogo
+50300,st50_300,,lido,tem cena no jogo
+50301,st50_301,,lido,tem cena no jogo
+50302,st50_302,,lido,tem cena no jogo
+50400,st50_400,,lido,tem cena no jogo
+50401,st50_401,,lido,tem cena no jogo
+50500,st50_500,,lido,tem cena no jogo
+50501,st50_501,,lido,tem cena no jogo
+50502,st50_502,,lido,tem cena no jogo
+50503,st50_503,,lido,tem cena no jogo
+50504,st50_504,,lido,tem cena no jogo
+50505,st50_505,,lido,tem cena no jogo
+50600,st50_600,,lido,tem cena no jogo
+50601,st50_601,,lido,tem cena no jogo
+50700,st50_700,,lido,tem cena no jogo
+50840,st50_840,,lido,
+50850,st50_850,,lido,
+50900,st50_900,,lido,tem cena no jogo
+50901,st50_901,,lido,tem cena no jogo
+50980,st50_980,,lido,tem cena no jogo
+51100,st51_100,,lido,tem cena no jogo
+51101,st51_101,,lido,tem cena no jogo
+51200,st51_200,,lido,tem cena no jogo
+51201,st51_201,,lido,tem cena no jogo
+51202,st51_202,,lido,tem cena no jogo
+51300,st51_300,,lido,tem cena no jogo
+51301,st51_301,,lido,tem cena no jogo
+51400,st51_400,,lido,tem cena no jogo
+51401,st51_401,,lido,tem cena no jogo
+51402,st51_402,,lido,tem cena no jogo
+51403,st51_403,,lido,tem cena no jogo
+51404,st51_404,,lido,tem cena no jogo
+51500,st51_500,,lido,tem cena no jogo
+51501,st51_501,,lido,tem cena no jogo
+51502,st51_502,,lido,tem cena no jogo
+51503,st51_503,,lido,tem cena no jogo
+51504,st51_504,,lido,tem cena no jogo
+51600,st51_600,,lido,tem cena no jogo
+51610,st51_610,,lido,tem cena no jogo
+51611,st51_611,,lido,tem cena no jogo
+51612,st51_612,,lido,tem cena no jogo
+51613,st51_613,,lido,tem cena no jogo
+51850,st51_850,,lido,
+51851,st51_851,,lido,
+51852,st51_852,,lido,
+51853,st51_853,,lido,
+51854,st51_854,,lido,
+51855,st51_855,,lido,
+51856,st51_856,,lido,
+51857,st51_857,,lido,
+51858,st51_858,,lido,
+51859,st51_859,,lido,
+51860,st51_860,,lido,
+51870,st51_870,,lido,
+51880,st51_880,,lido,
+51900,st51_900,,lido,tem cena no jogo
+52100,st52_100,,lido,tem cena no jogo
+52101,st52_101,,lido,tem cena no jogo
+52200,st52_200,,lido,tem cena no jogo
+52201,st52_201,,lido,tem cena no jogo
+52202,st52_202,,lido,tem cena no jogo
+52203,st52_203,,lido,tem cena no jogo
+52204,st52_204,,lido,tem cena no jogo
+52300,st52_300,,lido,tem cena no jogo
+52301,st52_301,,lido,tem cena no jogo
+52302,st52_302,,lido,tem cena no jogo
+52303,st52_303,,lido,tem cena no jogo
+52304,st52_304,,lido,tem cena no jogo
+52400,st52_400,,lido,tem cena no jogo
+52401,st52_401,,lido,tem cena no jogo
+52500,st52_500,,lido,tem cena no jogo
+52850,st52_850,,lido,
+52900,st52_900,,lido,tem cena no jogo
+52901,st52_901,,lido,tem cena no jogo
+52902,st52_902,,lido,tem cena no jogo
+52903,st52_903,,lido,tem cena no jogo
+52904,st52_904,,lido,tem cena no jogo
+52905,st52_905,,lido,tem cena no jogo
+52906,st52_906,,lido,tem cena no jogo
+52907,st52_907,,lido,tem cena no jogo
+52908,st52_908,,lido,tem cena no jogo
+52909,st52_909,,lido,tem cena no jogo
+52910,st52_910,,lido,tem cena no jogo
+52911,st52_911,,lido,tem cena no jogo
+53100,st53_100,,lido,tem cena no jogo
+53101,st53_101,,lido,tem cena no jogo
+53102,st53_102,,lido,tem cena no jogo
+53200,st53_200,,lido,tem cena no jogo
+53201,st53_201,,lido,tem cena no jogo
+53202,st53_202,,lido,tem cena no jogo
+53300,st53_300,,lido,tem cena no jogo
+53301,st53_301,,lido,tem cena no jogo
+53302,st53_302,,lido,tem cena no jogo
+53303,st53_303,,lido,tem cena no jogo
+53304,st53_304,,lido,tem cena no jogo
+53900,st53_900,,lido,tem cena no jogo
+54100,st54_100,,lido,tem cena no jogo
+54101,st54_101,,lido,tem cena no jogo
+54102,st54_102,,lido,tem cena no jogo
+54200,st54_200,,lido,tem cena no jogo
+54201,st54_201,,lido,tem cena no jogo
+54202,st54_202,,lido,tem cena no jogo
+54203,st54_203,,lido,tem cena no jogo
+54204,st54_204,,lido,tem cena no jogo
+54300,st54_300,,lido,tem cena no jogo
+54301,st54_301,,lido,tem cena no jogo
+54400,st54_400,,lido,tem cena no jogo
+54401,st54_401,,lido,tem cena no jogo
+54402,st54_402,,lido,tem cena no jogo
+54403,st54_403,,lido,tem cena no jogo
+54404,st54_404,,lido,tem cena no jogo
+54405,st54_405,,lido,tem cena no jogo
+54406,st54_406,,lido,tem cena no jogo
+54407,st54_407,,lido,tem cena no jogo
+54850,st54_850,,lido,
+54900,st54_900,,lido,tem cena no jogo
+55100,st55_100,,lido,tem cena no jogo
+55101,st55_101,,lido,tem cena no jogo
+55102,st55_102,,lido,tem cena no jogo
+55103,st55_103,,lido,tem cena no jogo
+55200,st55_200,,lido,tem cena no jogo
+55201,st55_201,,lido,tem cena no jogo
+55202,st55_202,,lido,tem cena no jogo
+55300,st55_300,,lido,tem cena no jogo
+55301,st55_301,,lido,tem cena no jogo
+55302,st55_302,,lido,tem cena no jogo
+55400,st55_400,,lido,tem cena no jogo
+55401,st55_401,,lido,tem cena no jogo
+55402,st55_402,,lido,tem cena no jogo
+55403,st55_403,,lido,tem cena no jogo
+55404,st55_404,,lido,tem cena no jogo
+55405,st55_405,,lido,tem cena no jogo
+55406,st55_406,,lido,tem cena no jogo
+55407,st55_407,,lido,tem cena no jogo
+55408,st55_408,,lido,tem cena no jogo
+55409,st55_409,,lido,tem cena no jogo
+55410,st55_410,,lido,tem cena no jogo
+55411,st55_411,,lido,tem cena no jogo
+55412,st55_412,,lido,tem cena no jogo
+55413,st55_413,,lido,tem cena no jogo
+55414,st55_414,,lido,tem cena no jogo
+55415,st55_415,,lido,tem cena no jogo
+55416,st55_416,,lido,tem cena no jogo
+55417,st55_417,,lido,tem cena no jogo
+55418,st55_418,,lido,tem cena no jogo
+55419,st55_419,,lido,tem cena no jogo
+55420,st55_420,,lido,tem cena no jogo
+55421,st55_421,,lido,tem cena no jogo
+55422,st55_422,,lido,tem cena no jogo
+55423,st55_423,,lido,tem cena no jogo
+55424,st55_424,,lido,tem cena no jogo
+55425,st55_425,,lido,tem cena no jogo
+55426,st55_426,,lido,tem cena no jogo
+55427,st55_427,,lido,tem cena no jogo
+55428,st55_428,,lido,tem cena no jogo
+55429,st55_429,,lido,tem cena no jogo
+55430,st55_430,,lido,tem cena no jogo
+55431,st55_431,,lido,tem cena no jogo
+55432,st55_432,,lido,tem cena no jogo
+55433,st55_433,,lido,tem cena no jogo
+55434,st55_434,,lido,tem cena no jogo
+55435,st55_435,,lido,tem cena no jogo
+55436,st55_436,,lido,tem cena no jogo
+55850,st55_850,,lido,
+55851,st55_851,,lido,
+55852,st55_852,,lido,
+55853,st55_853,,lido,
+55854,st55_854,,lido,
+55855,st55_855,,lido,
+55860,st55_860,,lido,
+55900,st55_900,,lido,tem cena no jogo
+56000,st56_000,,lido,tem cena no jogo
+56100,st56_100,,lido,tem cena no jogo
+56101,st56_101,,lido,tem cena no jogo
+56102,st56_102,,lido,tem cena no jogo
+56103,st56_103,,lido,tem cena no jogo
+56104,st56_104,,lido,tem cena no jogo
+56200,st56_200,,lido,tem cena no jogo
+56201,st56_201,,lido,tem cena no jogo
+56300,st56_300,,lido,tem cena no jogo
+56301,st56_301,,lido,tem cena no jogo
+56302,st56_302,,lido,tem cena no jogo
+56850,st56_850,,lido,
+56851,st56_851,,lido,
+56900,st56_900,,lido,tem cena no jogo
+57101,st57_101,,lido,tem cena no jogo
+57102,st57_102,,lido,tem cena no jogo
+57103,st57_103,,lido,tem cena no jogo
+57104,st57_104,,lido,tem cena no jogo
+57105,st57_105,,lido,tem cena no jogo
+57900,st57_900,,lido,tem cena no jogo
+58001,st58_001,,lido,tem cena no jogo
+58002,st58_002,,lido,tem cena no jogo
+58003,st58_003,,lido,tem cena no jogo
+58004,st58_004,,lido,tem cena no jogo
+58005,st58_005,,lido,tem cena no jogo
+58006,st58_006,,lido,tem cena no jogo
+58007,st58_007,,lido,tem cena no jogo
+58008,st58_008,,lido,tem cena no jogo
+59000,st59_000,,lido,tem cena no jogo
+59100,st59_100,,lido,tem cena no jogo
+59101,st59_101,,lido,tem cena no jogo
+59102,st59_102,,lido,tem cena no jogo
+59103,st59_103,,lido,tem cena no jogo
+59200,st59_200,,lido,tem cena no jogo
+59201,st59_201,,lido,tem cena no jogo
+59202,st59_202,,lido,tem cena no jogo
+59203,st59_203,,lido,tem cena no jogo
+59204,st59_204,,lido,tem cena no jogo
+59205,st59_205,,lido,tem cena no jogo
+59206,st59_206,,lido,tem cena no jogo
+59207,st59_207,,lido,tem cena no jogo
+59208,st59_208,,lido,tem cena no jogo
+59209,st59_209,,lido,tem cena no jogo
+59210,st59_210,,lido,tem cena no jogo
+59211,st59_211,,lido,tem cena no jogo
+59212,st59_212,,lido,tem cena no jogo
+59213,st59_213,,lido,tem cena no jogo
+59214,st59_214,,lido,tem cena no jogo
+59215,st59_215,,lido,tem cena no jogo
+59216,st59_216,,lido,tem cena no jogo
+59217,st59_217,,lido,tem cena no jogo
+59218,st59_218,,lido,tem cena no jogo
+59219,st59_219,,lido,tem cena no jogo
+59220,st59_220,,lido,tem cena no jogo
+59221,st59_221,,lido,tem cena no jogo
+59222,st59_222,,lido,tem cena no jogo
+59223,st59_223,,lido,tem cena no jogo
+59224,st59_224,,lido,tem cena no jogo
+59850,st59_850,,lido,
+59900,st59_900,,lido,tem cena no jogo
+60000,st60_000,,lido,tem cena no jogo
+60100,st60_100,,lido,tem cena no jogo
+60101,st60_101,,lido,tem cena no jogo
+60102,st60_102,,lido,tem cena no jogo
+60103,st60_103,,lido,tem cena no jogo
+60104,st60_104,,lido,tem cena no jogo
+60105,st60_105,,lido,tem cena no jogo
+60110,st60_110,,lido,tem cena no jogo
+60200,st60_200,,lido,tem cena no jogo
+60201,st60_201,,lido,tem cena no jogo
+60850,st60_850,,lido,
+60851,st60_851,,lido,
+60852,st60_852,,lido,
+60860,st60_860,,lido,
+60861,st60_861,,lido,
+60862,st60_862,,lido,
+60863,st60_863,,lido,
+60864,st60_864,,lido,
+60865,st60_865,,lido,
+60866,st60_866,,lido,
+60870,st60_870,,lido,
+60871,st60_871,,lido,
+60872,st60_872,,lido,
+60873,st60_873,,lido,
+60874,st60_874,,lido,
+60875,st60_875,,lido,
+60880,st60_880,,lido,
+60881,st60_881,,lido,
+60900,st60_900,,lido,tem cena no jogo
+60980,st60_980,,lido,tem cena no jogo
+61000,st61_000,,lido,tem cena no jogo
+61100,st61_100,,lido,tem cena no jogo
+61101,st61_101,,lido,tem cena no jogo
+61102,st61_102,,lido,tem cena no jogo
+61103,st61_103,,lido,tem cena no jogo
+61104,st61_104,,lido,tem cena no jogo
+61105,st61_105,,lido,tem cena no jogo
+61106,st61_106,,lido,tem cena no jogo
+61107,st61_107,,lido,tem cena no jogo
+61200,st61_200,,lido,tem cena no jogo
+61201,st61_201,,lido,tem cena no jogo
+61202,st61_202,,lido,tem cena no jogo
+61203,st61_203,,lido,tem cena no jogo
+61204,st61_204,,lido,tem cena no jogo
+61300,st61_300,,lido,tem cena no jogo
+61301,st61_301,,lido,tem cena no jogo
+61302,st61_302,,lido,tem cena no jogo
+61303,st61_303,,lido,tem cena no jogo
+61304,st61_304,,lido,tem cena no jogo
+61305,st61_305,,lido,tem cena no jogo
+61400,st61_400,,lido,tem cena no jogo
+61401,st61_401,,lido,tem cena no jogo
+61402,st61_402,,lido,tem cena no jogo
+61500,st61_500,,lido,tem cena no jogo
+61501,st61_501,,lido,tem cena no jogo
+61502,st61_502,,lido,tem cena no jogo
+61503,st61_503,,lido,tem cena no jogo
+61504,st61_504,,lido,tem cena no jogo
+61505,st61_505,,lido,tem cena no jogo
+61850,st61_850,,lido,
+61851,st61_851,,lido,
+61852,st61_852,,lido,
+61853,st61_853,,lido,
+61900,st61_900,,lido,tem cena no jogo
+62000,st62_000,,lido,tem cena no jogo
+62100,st62_100,,lido,tem cena no jogo
+62200,st62_200,,lido,tem cena no jogo
+62201,st62_201,,lido,tem cena no jogo
+62850,st62_850,,lido,
+62900,st62_900,,lido,tem cena no jogo
+63100,st63_100,,lido,tem cena no jogo
+63101,st63_101,,lido,tem cena no jogo
+63102,st63_102,,lido,tem cena no jogo
+63103,st63_103,,lido,tem cena no jogo
+63104,st63_104,,lido,tem cena no jogo
+63105,st63_105,,lido,tem cena no jogo
+63106,st63_106,,lido,tem cena no jogo
+63107,st63_107,,lido,tem cena no jogo
+63108,st63_108,,lido,tem cena no jogo
+63109,st63_109,,lido,tem cena no jogo
+63900,st63_900,,lido,tem cena no jogo
+64000,st64_000,,lido,tem cena no jogo
+64100,st64_100,,lido,tem cena no jogo
+64101,st64_101,,lido,tem cena no jogo
+64102,st64_102,,lido,tem cena no jogo
+64103,st64_103,,lido,tem cena no jogo
+64104,st64_104,,lido,tem cena no jogo
+64200,st64_200,,lido,tem cena no jogo
+64900,st64_900,,lido,tem cena no jogo
+65000,st65_000,,lido,tem cena no jogo
+65100,st65_100,,lido,tem cena no jogo
+65200,st65_200,,lido,tem cena no jogo
+65900,st65_900,,lido,tem cena no jogo
+66000,st66_000,,lido,tem cena no jogo
+66100,st66_100,,lido,tem cena no jogo
+66101,st66_101,,lido,tem cena no jogo
+66102,st66_102,,lido,tem cena no jogo
+66103,st66_103,,lido,tem cena no jogo
+66104,st66_104,,lido,tem cena no jogo
+66105,st66_105,,lido,tem cena no jogo
+66200,st66_200,,lido,tem cena no jogo
+66900,st66_900,,lido,tem cena no jogo
+67000,st67_000,,lido,tem cena no jogo
+67100,st67_100,,lido,tem cena no jogo
+67101,st67_101,,lido,tem cena no jogo
+67102,st67_102,,lido,tem cena no jogo
+67103,st67_103,,lido,tem cena no jogo
+67104,st67_104,,lido,tem cena no jogo
+67200,st67_200,,lido,tem cena no jogo
+67201,st67_201,,lido,tem cena no jogo
+67300,st67_300,,lido,tem cena no jogo
+67301,st67_301,,lido,tem cena no jogo
+67400,st67_400,,lido,tem cena no jogo
+67500,st67_500,,lido,tem cena no jogo
+67501,st67_501,,lido,tem cena no jogo
+67900,st67_900,,lido,tem cena no jogo
+68000,st68_000,,lido,tem cena no jogo
+68100,st68_100,,lido,tem cena no jogo
+68101,st68_101,,lido,tem cena no jogo
+68102,st68_102,,lido,tem cena no jogo
+68103,st68_103,,lido,tem cena no jogo
+68104,st68_104,,lido,tem cena no jogo
+68105,st68_105,,lido,tem cena no jogo
+68200,st68_200,,lido,tem cena no jogo
+68201,st68_201,,lido,tem cena no jogo
+68202,st68_202,,lido,tem cena no jogo
+68203,st68_203,,lido,tem cena no jogo
+68204,st68_204,,lido,tem cena no jogo
+68205,st68_205,,lido,tem cena no jogo
+68206,st68_206,,lido,tem cena no jogo
+68300,st68_300,,lido,tem cena no jogo
+68900,st68_900,,lido,tem cena no jogo
+69100,st69_100,,lido,tem cena no jogo
+69850,st69_850,,lido,
+69851,st69_851,,lido,
+69900,st69_900,,lido,tem cena no jogo
+71900,st71_900,,lido,
+72900,st72_900,,lido,
+73900,st73_900,,lido,
+74900,st74_900,,lido,
+76900,st76_900,,lido,
+76901,st76_901,,lido,
+78900,st78_900,,lido,
+78901,st78_901,,lido,
+79900,st79_900,,lido,
+79901,st79_901,,lido,
+80000,st80_000,,lido,
+90000,st90_000,,lido,
