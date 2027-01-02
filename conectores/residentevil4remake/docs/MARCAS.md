@@ -379,19 +379,23 @@ de quem não a fez (*lido no código do jogo; no jogo, só o que está dito*):
 | `GmChurchEmblemHolder`, `GmCrestPuzzleDoor`, `GmHeptaPuzzle`, `GmVillageShrine`, `GmAttachWindowBoard` | marca e o passo de quando o save carrega |
 | As outras | só a marca: elas a ouvem ou olham para ela a cada quadro, ou não são passagem |
 
-### Com marca própria e fora do co-op: 26 (lido)
+### Peças que entraram em 02/01/2027
 
-`GmAntiAircraftGun`, `GmBreakMove`, `GmBreakPadlockWithStoneDoor`, `GmBreakableByEm`, `GmButton`, `GmCesspoolLid`, `GmCesspoolStick`, `GmChalkOutline`,
-`GmChicken`, `GmElectricChair`, `GmFish`, `GmFreezingShowerPipe`, `GmInstalledMachineGun`, `GmLaserTurret`, `GmLegHoldTrap`, `GmPortrayal`,
-`GmPowerSwitchingLever`, `GmRailCarCollapsedTower`, `GmRailCarFallingPillar`, `GmRailCarStalactite`, `GmSeveredHead`, `GmShiftStage`, `GmSrRamon`,
-`GmStrikeRock`, `GmWindmill`, `GmWindow`.
+A regra de cada uma está em `ONCE`, em `coop/things.rs`. O teste `every_function_we_call_is_in_the_game` confere que todas existem no jogo.
 
-| Grupo | Peças | O que fazer |
-| --- | --- | --- |
-| Muda o caminho: dividir | `GmBreakPadlockWithStoneDoor`, `GmButton`, `GmCesspoolLid`, `GmPowerSwitchingLever`, `GmShiftStage`, `GmFreezingShowerPipe`, `GmStrikeRock` | marca |
-| Conta para um pedido do mercador | `GmPortrayal` (retrato), `GmChalkOutline` (a conferir); e, da lista seguinte, `GmBlueCoin` (medalhão azul), `GmMouse` (rato) e `GmTwinTomb` (lápide) | marca (**suposto**) |
-| Perigo do momento: quem comanda mostra | `GmLegHoldTrap`, `GmLaserTurret`, `GmInstalledMachineGun`, `GmAntiAircraftGun`, `GmRailCar…`, `GmBreakableByEm`, `GmBreakMove` | não vai para o save |
-| Cada um o seu | `GmChicken`, `GmFish`, `GmSrRamon`, `GmSeveredHead`, `GmWindow`, `GmWindmill`, `GmElectricChair`, `GmCesspoolStick` | nada, por enquanto (**suposto**) |
+| Situação | Peças |
+| --- | --- |
+| *Vistas no jogo*, feitas pela amiga simulada | `GmBlueCoin` (a marca e o passo; a foto não pegou a medalha), `GmFallPicture` (com foto), `GmHoldHandle` (com foto), `GmAtticLid`, `GmDialLock`, `GmSrRamon`, `GmWallClock` (estas quatro, só a marca e o passo) |
+| Só lidas no código do jogo | `GmCatapult`, `GmCh1d3z0Generator`, `GmFreezingShowerPipe`, `GmMonitorRoomControlDevice`, `GmShiftStage`, `GmSwordWall`, `GmFallChandelier`, `GmFallTopBoard`, `GmKennel`, `GmManualMoveControllerBase`, `GmPuzzleBooks`, `GmPuzzleChair2Control`, `GmPuzzleLantern2`, `GmStainedGlassShutter`, `GmTimingShutter`, `GmWeighingWeight`, `GmWindow` |
+| Vai e volta (`coop/lifts.rs`) | `GmElevator` de dois andares: *visto no jogo*, o pedido do amigo o leva e o traz. `GmBlastFurnaceCover`, a tampa da fornalha: só lida |
+
+**Ainda sem regra:** `GmFreezingShowerButton`, `GmPowerSwitchingLever` (troca a luz das salas), `GmQuarryScaffold`, `GmStatueOfRamon`, `GmAntiAircraftGun`,
+`GmIronBallCrane`, `GmGondola`, `GmLaserTurret`, `GmCh1d4z0Capsule`, `GmLiftPanel`, `GmLiftFloor`, `GmLiftHouse`, `GmGarbageDumpScaffold` e os elevadores de mais
+de dois andares. `GmBreakDoor`, `GmBreakWall` e `GmDrawbridge` só aparecem feitas quando o jogo as carrega de novo.
+
+**Fora de propósito:** `GmPortrayal`, `GmPitfall`, `GmThrone`, `GmPainting`, `GmHidingLocker` e `GmElevatorShootingGallery` são de cada um. `GmCrestButton` segue o
+portão que ele abre. `GmImmediatelyShutter`, `GmFallShutter`, `GmOpenCloseShutter`, `GmPortOnOffFlag` e `GmObstacle` seguem condições do próprio jogo.
+`GmCoopMoveUp`, `GmCoopJump2` e `GmPrincessCatchForce3` são ações com a Ashley.
 
 ### Outras classes fora do co-op: 380 (lido)
 
@@ -639,7 +643,7 @@ O jogo tem mensagens de rede prontas que a campanha não usa (**lido**). Mostram
 
 ## 7. Pontos a sincronizar
 
-"Situação" é a do nosso código em 30/12/2026 (caminhos dentro de `conectores/residentevil4remake/rust/dll/src/`). Outras frentes mexem nele: confira a linha.
+"Situação" é a do nosso código em 02/01/2027 (caminhos dentro de `conectores/residentevil4remake/rust/dll/src/`). Outras frentes mexem nele: confira a linha.
 
 | O quê | Função ou marca do jogo | Quem decide | Peça comum | Situação |
 | --- | --- | --- | --- | --- |
@@ -661,38 +665,39 @@ O jogo tem mensagens de rede prontas que a campanha não usa (**lido**). Mostram
 | Morte de inimigo | `Dead`, `onDead` | quem comanda | `foe` | pronto: `coop.rs:748` |
 | O que cai do inimigo | `dropItem` (204 e 205) | cada um, o seu | nenhuma: é de propósito | pronto assim; avisar que os itens são diferentes |
 | Susto do amigo | dano | quem leva | `body` | pronto: `coop/hurt.rs:61` |
-| **Agarrão de inimigo** | `requestGrapple`; `GrappleTarget` e `TargetJacked` | quem é agarrado | `Grab` + `Engine::perform` | **falta**: `perform` não existe no RE4 |
-| **Soltar-se do agarrão** | `requestReleaseGrapple` | quem é agarrado | `Grab` com fim | **falta** |
-| **Ajudar o amigo agarrado** | `onHitDamageFromGrappleSave` (179) | quem bate | nenhuma: o jogo solta quem apanha de outro | falta testar: `coop/rescue.rs` dá o botão do chute (`isEnableFatal`, 182, e `getAvailableFatalType`, 184) |
+| **Agarrão de inimigo** | `requestGrapple`; `GrappleTarget` e `TargetJacked` | quem é agarrado | `Grab` + `Engine::perform` | feito: `coop/grips.rs` |
+| **Soltar-se do agarrão** | `requestReleaseGrapple` | quem é agarrado | `Grab` com fim | feito: `coop/grips.rs` |
+| **Ajudar o amigo agarrado** | `onHitDamageFromGrappleSave` (179) | quem bate | nenhuma: o jogo solta quem apanha de outro | feito: `coop/rescue.rs`; o tiro foi visto pela pessoa, e a faca e o chute, com a amiga simulada |
 | **Chute** | `FatalKick`, ainda sem a função que o liga | quem chuta | `Grab` | **falta** |
-| **Facada fatal e pelas costas** | `forceApplyAction(KnifeKill_…)`, `StealthKill_A` | quem ataca | `Grab` | **falta** |
-| Aparar | `onHitActionSign` (106), `onParry` (192) | quem apara | `Deeds` | **falta** avisar quem comanda o inimigo |
+| Facada fatal e pelas costas | `forceApplyAction(KnifeKill_…)`, `StealthKill_A` | quem ataca | `Grab` | feito: `coop/grips.rs` |
+| Aparar | `onHitActionSign` (106), `onParry` (192) | quem apara | `Deeds` | feito: `coop/foes.rs` |
 | Porta comum | `requestOpenBase` (50), `OpenValue` | quem empurra | `Someone` (texto da porta) | pronto: `coop/things.rs:474` e `:495`; a mão do amigo na porta, falta |
-| Porta aberta por inimigo | `OpenDoor`, `setKickOpen` | quem comanda o inimigo | falta peça | **falta**, e ninguém trata |
-| Portão, alavanca, enigma | marca da peça | quem fez | `Progress` | parcial: `coop/things.rs:32`; faltam as da parte 4 |
+| Porta aberta por inimigo | `OpenDoor`, `setKickOpen` | quem comanda o inimigo | `Progress` | feito: `coop/things.rs` |
+| Portão, alavanca, enigma | marca da peça | quem fez | `Progress` | feito, menos as "ainda sem regra" da parte 4: `coop/things.rs` |
 | Caixa, baú, armário | marca da peça | quem quebrou | `Progress` | pronto: `coop/things.rs:88` |
-| **Escada** | `tryUse` (57), `onUseEnd` (54) | um dono por escada | `Engine::perform` + falta peça: "lugar ocupado" | **falta** |
+| **Escada** | `tryUse` (57), `onUseEnd` (54) | um dono por escada | `Engine::perform` + falta peça: "lugar ocupado" | feito: `coop/ladders.rs` |
 | **Salto, degrau, janela** | `GmTerrainActBase.tryUse` (44) | quem salta | `Engine::perform` | **falta**: hoje só o movimento |
 | Empurrar algo em dupla | `GmCoopMoveUp`, `GmDoubleInteract` | os dois prontos | falta peça: "esperar os dois" | **falta**, e ninguém trata |
-| Elevador e veículo | `GmElevator…`, `GmBoat`, `GmJetSki`, `GmRailCar` | quem conduz | `mb_coop::ride` | barco **feito** (`coop/boats.rs`), visto com a amiga simulada; os outros **faltam** |
-| Canhão, metralhadora fixa, catapulta | `GmCannon`, `GmGunTurret`, `GmCatapult` | quem usa | falta peça: "lugar ocupado" | **falta**, e ninguém trata |
+| Veículo | `GmBoat`, `GmJetSki`, `GmRailCar` | quem conduz | `mb_coop::ride` | barco **feito** (`coop/boats.rs`), visto com a amiga simulada; os outros **faltam** |
+| Elevador e tampa da fornalha | `requestFloor`, `setGmFlag` | o último que mexe | `Engine::switch` | feito: `coop/lifts.rs`; o elevador foi visto no jogo |
+| Canhão, metralhadora fixa, catapulta | `GmCannon`, `GmGunTurret`, `GmCatapult` | quem usa | falta peça: "lugar ocupado" | feito: `coop/seats.rs`, um de cada vez; a catapulta conta quando é usada, pela marca |
 | Armadilha de urso, laser, sensor | marca da peça | quem pisou | `Progress`, sem save | **falta**, e ninguém trata |
 | Item-chave | marca do item, `isKeyItem` | quem pegou | `loot` | parcial: `coop/things.rs:542`; cuidado com o mesmo item em dois lugares |
 | Tesouro, munição, erva | item no chão | cada um, o seu | nenhuma | pronto assim |
-| Chefe vencido | tempo final do chefe | quem comanda | `Progress` | parcial: `coop/story.rs:77` só sabe três nomes |
+| Chefe vencido | tempo final do chefe | quem comanda | `Progress` | feito: `coop/story.rs`; só três têm o nome no aviso, e os outros saem como "um chefe" |
 | Marcas da história | grupos do `ScenarioFlagManager` | o host | `Progress`, `Chapter` | em teste: `coop/story.rs:110` e `:566` |
 | Voltar de capítulo | `requestToChangeGameState` | o host | `Chapter` | em teste: `coop/story.rs:607` |
-| **Cenas da história** | `ClapperboardMediator` | todos prontos | falta peça: "todos carregaram" | **falta**, e ninguém trata |
+| **Cenas da história** | `ClapperboardMediator` | todos prontos | falta peça: "todos carregaram" | feito: `coop/scenes.rs` e `coop/pull.rs`, que leva também quem está longe |
 | Pausa, mapa e maleta abertos | `InventoryPause`, `MapPause` | cada um | falta peça: "está ocupado" | **falta** conferir que o jogo do outro não para |
-| **Pedidos do mercador** | `QuestManager.updateQuest` | quem fez | `campaign` (marca) | **falta** |
+| **Pedidos do mercador** | `QuestManager.updateQuest` | quem fez | `campaign` (marca) | feito: `coop/quests.rs` |
 | Loja: o que abriu para vender | grupo `ShopItemUnlock` | feito vence | `Progress` | pronto: `coop/story.rs:110` |
 | Dinheiro e melhorias | loja | cada um, o seu | nenhuma | pronto assim |
 | Desafios e conquistas | `GameRecordManager` | cada um, o seu | nenhuma | pronto assim: não transmitir |
 | Ashley: ordens e vida | ordens do companheiro | o host, com um dono por vez | `Ally` | parcial: `coop/ally.rs:75` e `:133` |
-| **Ashley levada ou carregada** | `Kidnapped`, `KidnapStartMove`, `GrabAshley` | quem comanda o inimigo | `Ally` + `Grab` | **falta**, e ninguém trata |
-| Companheiro da história (Luis) | `IntelligentActionHash` | o host | `Ally` | **falta**: só a Ashley |
+| **Ashley levada ou carregada** | `Kidnapped`, `KidnapStartMove`, `GrabAshley` | quem comanda o inimigo | `Ally` + `Grab` | feito: `coop/ally.rs`; só lido no código do jogo |
+| Companheiro da história (Luis) | `IntelligentActionHash` | o host | `Ally` | feito pela mesma regra da Ashley (`coop/ally.rs`); não visto no jogo |
 | Queda e volta | vida, último save | quem caiu | `fallen` | pronto: `coop/fallen.rs:185` |
-| **Inimigos em volta de um amigo longe** | área ligada (`StageID`) | cada área, quem está nela | `Rules::around` | parcial: `coop/area.rs:61` liga a área; `coop.rs:59` está em 0,0 |
+| **Inimigos em volta de um amigo longe** | área ligada (`StageID`) | cada área, quem está nela | `Rules::around` | feito: `coop/area.rs` mantém a área do amigo |
 | Salvar | `saveGameSaveData` | cada um, o seu | `campaign` | parcial: gravar as marcas da sala antes |
 
 ## O que foi provado
